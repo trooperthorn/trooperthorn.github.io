@@ -1,0 +1,8 @@
+repo = "ha_int_demo_fork"
+title = "Demo Fork"
+kind = "integration"
+origin = "fork"
+tier = "table"
+order = 1
+group = "forks"
+summary = "A fork that adds a missing retry."

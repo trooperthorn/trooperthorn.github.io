@@ -180,6 +180,18 @@ Claim: `{id, control, status, text, code?, test?, scope?, verify?, rank?}`
 | `intent` | Documented design or analysis that no code enforces. |
 | `unverified` | Implemented or claimed, but untested or not exercised in the target environment. |
 
+Loading is `content.load_content(root)`, which returns
+`({"site", "projects", "excluded"}, problems)` and never raises on bad content:
+every violation is one `SCHEMA` problem (`<RULE> <file>: <message>`) naming the
+file relative to the root. A file stem that is not a slug, a missing file and
+unparseable TOML are also `SCHEMA` problems. Tier rules (`featured` needs
+`problem`, `why`, `built`, `known_limits`; `table` needs `group`; `rework` needs
+`upstream_ref`) are checked after the key and type checks, and only when those
+pass. Path fields (`docs`, `decisions`, claim `code` and `test`, `promote.when_paths`,
+`image`) must be relative with forward slashes, no `..` segment and no drive
+letter. `content.prose_fields(site, projects)` yields `(file, field_path, text)`
+for every prose field; `[[career]]` is not prose.
+
 ### `content/excluded.toml`
 
 ```toml
@@ -207,7 +219,13 @@ Prose fields (`summary`, `problem`, `why`, `built`, `known_limits`, claim
   www.linkedin.com, developers.home-assistant.io, www.home-assistant.io,
   nvd.nist.gov, cwe.mitre.org, csrc.nist.gov).
 
-Everything else is text and is HTML-escaped. Numbers render with thousands
+Everything else is text and is HTML-escaped. All input is escaped first and the
+inline forms are added afterwards, so no `<` from content can reach the output.
+A link whose URL is not allowlisted renders as its plain label and yields a
+`LINK` problem; a token that does not resolve is left as escaped text and yields
+a `TOKEN` problem. The functions are `markup.render_prose(text, resolver, file)`
+returning `(html, problems)`, and `tokens.find_tokens`, `tokens.resolve_token`
+and `tokens.make_resolver(facts)`. Numbers render with thousands
 separators inside `<span class="num">`.
 
 **Bare-number rule.** In prose, an integer of 10 or more must be inside a token,
