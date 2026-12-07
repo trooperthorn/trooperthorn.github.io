@@ -326,6 +326,25 @@ Field rules:
   step. `grype_gate` means `anchore/scan-action` or `grype` with a fail-on
   severity. `sbom` and `attestation` come from release workflow steps
   (`anchore/sbom-action` or `spdx`; `attest-build-provenance` or `attest`).
+  `analyze.workflows(root)` lists the sorted `.yml` and `.yaml` file names, and
+  `analyze.controls(root)` returns the eight booleans (comments are stripped before
+  matching; local `./` and `docker://` references are excluded from the pin check).
+  `grype_gate` is `anchore/scan-action` without `fail-build: false`, or a `grype`
+  command with `--fail-on`. `bandit` is the word `bandit` in a workflow.
+- `probes`: `analyze.probes(root, probe_list)` returns `({id: count}, problems)`. A
+  missing file, invalid path, unparseable Python, bad regular expression or unknown
+  method yields a `PROBE` problem and no value for that id.
+- `anchors`: `analyze.anchors(root, repo, sha, claims)` returns
+  `({"<id>.code" | "<id>.test": {path, start, end, url}}, problems)`; every failure
+  (invalid path, missing file, literal not exactly once, test not found) is an
+  `ANCHOR` problem. A Python test resolves to its `def` through `end_lineno`; a
+  TypeScript test or non-Python literal resolves to its single line (`#L<n>`
+  instead of `#L<n>-L<m>`). When a test name matches more than once, the first
+  match is used. The URL is `https://github.com/trooperthorn/<repo>/blob/<sha>/<path>`.
+  `analyze.paths_exist(root, paths)` returns `{path: bool}` using the same path
+  validation as content (`content.path_error`) and never follows a path out of the root.
+- `license_holders`: `analyze.license_holders(root)` returns the unique names, in order,
+  from `Copyright (c) YEAR[-YEAR] NAME` lines of `LICENSE`, else `LICENSE.md`.
 - `commits`: classified by `tools/authors.toml` name patterns. For forks,
   commits reachable from the merge base are `upstream`. `agent_coauthored`
   counts owner commits whose message has a `Co-authored-by:` trailer matching an
@@ -336,6 +355,9 @@ Field rules:
   path only, never the matched text. Rules: `rfc1918`, `cgnat`, `link_local`,
   `ula`, `internal_host` (`.local`, `.lan`, `.internal`, `.home.arpa`, except
   `homeassistant.local`), `vendor_binary` (`.exe`, `.msi`, `.dll`).
+  `analyze.hygiene(root)` scans every file except under `.git`, skipping files over
+  2 MB, files containing a NUL byte and files that are not UTF-8, and returns the
+  sorted unique `[{rule, path}]`.
 - `aggregates`: over shown repos (tier featured, table or footnote).
   `featured_test_functions` sums `tests.functions` for featured originals and
   reworks and `fork_added_functions` for featured forks.
