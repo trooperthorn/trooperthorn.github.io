@@ -1,0 +1,15 @@
+# Commit author classification for facts.json "commits" counts.
+# Patterns are shell-style globs (fnmatch, case-sensitive) matched against the
+# git author name. Only the resulting counts are written to facts.json; names
+# and emails never are. A commit that matches nothing counts as "other".
+# For forks, commits reachable from the merge base count as "upstream" first.
+
+[classes]
+owner = ["trooperthorn", "Sean", "sean", "Sean T. Martinez", "Sean Martinez"]
+agent = ["Claude", "Claude *", "Codex", "Codex*", "CodexSandboxOffline"]
+bot = ["*[bot]", "github-actions", "dependabot"]
+
+# A Co-authored-by trailer whose name matches one of these patterns marks an
+# owner commit as agent co-authored.
+[coauthor]
+agent = ["Claude", "Claude *", "Codex", "Codex*"]

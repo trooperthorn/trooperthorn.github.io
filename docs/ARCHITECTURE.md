@@ -1,0 +1,507 @@
+# Architecture
+
+This repository builds https://trooperthorn.github.io, a portfolio of Sean T.
+Martinez's Home Assistant integrations, apps, dashboard cards and fork
+improvements, and the security engineering behind them. It is read by two
+audiences: a hiring manager who gives the first screen about a minute, and a
+security engineer who will click every claim. The design rule that follows from
+the second audience is simple: **no number or security claim on the site is
+typed by hand.** Numbers come from the public repositories through a collector,
+and each security claim links to the code and the test that back it, at a
+pinned commit.
+
+## Principles
+
+1. **Python standard library only.** `tomllib`, `json`, `ast`, `re`, `hashlib`,
+   `html`, `string`, `subprocess`, `urllib`, `tempfile`, `pathlib`. No
+   `requirements.txt`, no third-party packages, Python 3.11 or later.
+2. **The collector is the only network stage.** `tools/collect.py` talks to
+   GitHub. `check.py` and `build.py` are offline and read only `content/`,
+   `data/`, `templates/` and `static/`.
+3. **Facts come from public GitHub, never from local clones.** Sean's machine has
+   clones with unpushed branches and uncommitted work. The collector clones the
+   public default branch into a temporary folder outside every repository.
+4. **Deterministic output.** The same inputs produce byte-identical `dist/`.
+   Sorted keys, sorted lists, no timestamps other than `collected_at` from
+   `facts.json`, LF line endings everywhere (`newline="\n"`), UTF-8.
+5. **No JavaScript on the site.** Static HTML and CSS only, so the Content
+   Security Policy can be `default-src 'none'`.
+6. **Honest labels.** Every security claim has one status from the vocabulary
+   below. Untested is never Enforced.
+7. **House style for every committed file and every rendered page:** complete
+   sentences; explain why; no em dash characters (U+2014) or their HTML
+   entities; no attribution footers, generator notices or AI model names in site
+   content or output; sanitized examples (no private IP addresses, internal host
+   names or credentials).
+8. **Tests never touch the network.** Git behaviour is tested against temporary
+   repositories created by the test; GitHub API behaviour is tested through an
+   injected fetch function and JSON fixtures in `tests/fixtures/`.
+
+## Repository layout
+
+```
+content/
+  site.toml              person, contact, AI disclosure mode, copy, career
+  excluded.toml          public repos deliberately not shown, with a reason
+  projects/<slug>.toml   one file per shown project
+data/
+  facts.json             written by collect.py, committed
+  images/<repo>/<file>   reviewed screenshots copied by collect.py
+templates/               string.Template HTML skeletons
+static/
+  site.css  print.css  favicon.svg
+  fonts/                 self-hosted WOFF2, OFL.txt, LOCK (sha256 per file)
+tools/
+  collect.py  check.py  build.py  drift.py
+  authors.toml           commit-author classification patterns
+  sitelib/               shared modules (schema, tokens, markup, etc.)
+tests/
+  __init__.py            puts tools/ on sys.path
+  fixtures/              fixture content, facts, API JSON, dist trees
+  test_*.py
+dist/                    build output, never committed (.gitignore)
+.github/workflows/       ci.yml  deploy.yml  refresh.yml
+```
+
+Scripts are run as `python tools/<name>.py`; Python puts `tools/` on `sys.path`,
+so they import shared code with `import sitelib.<module>`. Tests import the same
+way because `tests/__init__.py` inserts the `tools/` folder into `sys.path`.
+
+Test command (works from any folder):
+
+```
+python -m unittest discover -s C:/Users/sean.LAB/repos/trooperthorn.github.io/tests -t C:/Users/sean.LAB/repos/trooperthorn.github.io
+```
+
+Lint: `ruff check C:/Users/sean.LAB/repos/trooperthorn.github.io` (configured in
+`pyproject.toml`, which exists only for tool configuration).
+
+## Content schema
+
+TOML. Unknown keys are an error. Paths are repository-relative with forward
+slashes. Repository names are bare names under the `trooperthorn` owner, for
+example `ha_Int_soc`, matching GitHub's case exactly.
+
+### `content/site.toml`
+
+```toml
+[person]
+name = "Sean T. Martinez"
+handle = "trooperthorn"
+role = "Senior Solutions Architect"
+site_url = "https://trooperthorn.github.io"
+site_repo = "trooperthorn.github.io"
+
+[contact]
+linkedin = "__SET_ME__"        # deploy sentinel until Sean supplies it
+email = "__SET_ME__"
+
+[ai]
+disclosure = "process"         # process | summary | off
+
+[copy]
+pitch = "..."                  # first-screen paragraph
+how_i_build = "..."            # AI and process paragraph
+about = ["paragraph", "..."]
+method = ["paragraph", "..."]  # method.html intro
+
+[[career]]                     # self-reported; the only place number words and
+role = "..."                   # bare numbers are allowed outside tokens
+org = "..."
+from = 2003
+to = 2010                      # optional; omitted means present
+note = "..."
+```
+
+### `content/projects/<slug>.toml`
+
+The file stem is the slug (lower-case letters, digits, dashes).
+
+| Key | Type | Required | Meaning |
+|---|---|---|---|
+| `repo` | string | yes | Repository name under `trooperthorn`. |
+| `title` | string | yes | Display name. |
+| `kind` | enum | yes | `integration`, `app`, `card`, `analysis`, `docs`. |
+| `origin` | enum | yes | `original`, `fork` (GitHub fork with a parent), `rework` (derived from code without a GitHub parent, for example a copy of a core integration). |
+| `upstream_ref` | string | for `rework` | Plain text naming what it was derived from, for example "Home Assistant core `cast` at 2026.9.2". |
+| `tier` | enum | yes | `featured`, `table`, `footnote`. |
+| `order` | int | yes | Sort order within its tier. |
+| `group` | enum | for `table` | `integrations`, `apps`, `cards`, `forks`, `analysis`. |
+| `summary` | string | yes | One sentence: what it does. |
+| `problem` | string | featured | Two or three plain sentences for a hiring manager. |
+| `why` | string | featured | One sentence: why it matters (index row). |
+| `built` | list of string | featured | "What I built": mechanisms, not adjectives. |
+| `known_limits` | list of string | featured | Required and non-empty for featured projects. |
+| `transports` | list of table | no | `{kind, to, label?, aux?}`; see the hero diagram. |
+| `docs` | list of table | no | `{label, path}` links for "Read the code". |
+| `decisions` | list of table | no | `{label, path, anchor?}` links into decision records. |
+| `promote` | table | no | `{when_paths = [...], replaces = "<slug>"}`: becomes featured, taking the named project's slot, once every path exists at the pinned SHA. |
+| `probe` | list of table | no | Derived counts; see below. |
+| `claim` | list of table | no | Security claims; see below. |
+| `image` | list of table | no | `{path, alt, sha256, reviewed}` reviewed screenshots. |
+
+Transport kinds: `serial`, `ble`, `lan_tcp`, `lan_udp`, `cloud_https`,
+`internal`. `to` is the far end (for example "Elk-M1 panel"). `aux = true` marks
+an edge that the manifest's `iot_class` would not imply, such as HA SOC calling
+the NVD API or Phyn controlling its valve over the LAN while its manifest says
+`cloud_push`.
+
+Probe: `{id, path, method, arg}` where `method` is one of
+
+- `ast_decorated`: number of functions in `path` decorated with a decorator whose
+  name (or call name) is `arg`.
+- `ast_call_count`: number of calls to a function named `arg` in `path`.
+- `regex_count`: number of matches of the regular expression `arg` in `path`.
+- `literal_count`: number of occurrences of the literal string `arg` in `path`.
+
+Claim: `{id, control, status, text, code?, test?, scope?, verify?, rank?}`
+
+- `control`: `access`, `audit`, `secrets`, `input`, `transport`, `supply_chain`.
+- `status`: see the vocabulary below.
+- `code`: `{path, anchor}`; `anchor` is a literal string that must occur exactly
+  once in the file at the pinned SHA. For Python files the linked line range is
+  the enclosing function or class (from `ast` `end_lineno`); otherwise it is the
+  matching line.
+- `test`: `{path, name}`; `name` is a Python test function (`def name(` or
+  `async def name(`) or a TypeScript test title (`it("name"` or `test("name"`,
+  either quote style).
+- `scope`: required for `advisory` and `intent`; states the limit of the claim.
+- `verify`: required for `unverified`; states how it would be verified.
+- `rank`: optional 1 to 5; ranked `enforced` claims appear on the index.
+
+### Status vocabulary
+
+| Status | Meaning |
+|---|---|
+| `enforced` | A code path refuses or performs the action, and a named test asserts it. Both resolve at the pinned SHA. |
+| `best_effort` | Enforced where the platform allows; not guaranteed. |
+| `cosmetic` | Changes only what a UI renders; an API caller can bypass it. |
+| `advisory` | Produces findings for a person; never blocks. |
+| `intent` | Documented design or analysis that no code enforces. |
+| `unverified` | Implemented or claimed, but untested or not exercised in the target environment. |
+
+### `content/excluded.toml`
+
+```toml
+[[repo]]
+name = "ha_int_BTSensors"
+reason = "scaffold"
+```
+
+Reasons: `scaffold`, `not-ready`, `untested`, `unverified`, `sanitize`,
+`auth-bypass`, `trivial-fork`, `library-fork`, `reference-clone`, `non-ha`,
+`self`, `upstream-mirror`, `docs-only`. Only public repositories may appear
+here; private repositories are never named anywhere in the site repository.
+
+## Tokens and prose markup
+
+Prose fields (`summary`, `problem`, `why`, `built`, `known_limits`, claim
+`text`, `scope`, `verify`, and every `[copy]` string) may contain:
+
+- `{n:<repo>.<dotted.path>}`: a number from `facts.json` under
+  `repos.<repo>`, for example `{n:ha_Int_soc.tests.functions}` or
+  `{n:ha_Int_soc.probes.ws_owner}`.
+- `{n:agg.<name>}`: a number from `facts.json` under `aggregates`.
+- `*emphasis*`, `` `code` ``, and `[label](url)` where the URL host is on the
+  allowlist in `sitelib/markup.py` (github.com under `/trooperthorn/`,
+  www.linkedin.com, developers.home-assistant.io, www.home-assistant.io,
+  nvd.nist.gov, cwe.mitre.org, csrc.nist.gov).
+
+Everything else is text and is HTML-escaped. Numbers render with thousands
+separators inside `<span class="num">`.
+
+**Bare-number rule.** In prose, an integer of 10 or more must be inside a token,
+unless it is a year (1990 to 2099), part of an ISO date, part of a version
+(`2026.12`), a CWE or NIST identifier (`CWE-295`, `800-53`), inside a code span,
+or immediately followed by an allowlisted unit (`baud`, `bit`, `bits`, `byte`,
+`bytes`, `KB`, `KiB`, `MB`, `MiB`, `GB`, `ms`, `s`, `seconds`, `minute`,
+`minutes`, `hour`, `hours`, `day`, `days`, `digits`, `px`, `%`) or preceded by
+an allowlisted prefix (`port`, `uid`, `HTTP`, `v`). Integers below 10 are
+allowed. `[[career]]` entries are exempt and render with a "self-reported" mark.
+
+## `data/facts.json`
+
+Written only by `collect.py`. Sorted keys, two-space indent, LF, trailing
+newline. Schema version 1:
+
+```json
+{
+  "schema": 1,
+  "owner": "trooperthorn",
+  "collected_at": "2026-12-06T18:00:00Z",
+  "public_repos": ["..."],
+  "repos": {
+    "ha_Int_soc": {
+      "sha": "<40 hex>",
+      "default_branch": "main",
+      "html_url": "https://github.com/trooperthorn/ha_Int_soc",
+      "created_at": "...", "pushed_at": "...",
+      "first_commit_date": "2026-08-21",
+      "fork": null,
+      "manifest": {"domain": "ha_soc", "version": "...", "iot_class": "...",
+                   "quality_scale": null, "requirements": [], "dependencies": []},
+      "app_configs": [{"path": "ha_soc_probe/config.yaml", "flags": {"host_network": true}}],
+      "tests": {"method": "python-ast", "files": 103, "functions": 1389,
+                "fork_added_functions": null},
+      "quality": null,
+      "coverage_gate": null,
+      "workflows": ["release.yml", "security.yml"],
+      "controls": {"actions_sha_pinned": true, "dependabot": true, "codeql": true,
+                   "bandit": true, "grype_gate": true, "sbom": true,
+                   "attestation": true, "security_md": true},
+      "release": {"tag": "...", "published_at": "...", "immutable": true,
+                  "assets": [{"name": "SHA256SUMS", "digest": "sha256:..."}],
+                  "has_sbom": true, "has_sha256sums": true, "attested": true},
+      "license_holders": ["..."],
+      "commits": {"total": 0, "owner": 0, "agent_authored": 0,
+                  "agent_coauthored": 0, "bot": 0, "upstream": 0, "other": 0},
+      "probes": {"ws_owner": 46},
+      "anchors": {"ws-gating.code": {"path": "...", "start": 212, "end": 251,
+                  "url": "https://github.com/trooperthorn/ha_Int_soc/blob/<sha>/...#L212-L251"}},
+      "paths": {"docs/security.md": true},
+      "hygiene": [{"rule": "rfc1918", "path": "docs/x.md"}],
+      "images": {"Screenshots/main-ui.png": "<sha256>"}
+    }
+  },
+  "aggregates": {"shown_repos": 0, "codeql": 0, "dependabot": 0, "bandit": 0,
+                 "grype_gate": 0, "attestation": 0, "sbom": 0, "security_md": 0,
+                 "actions_sha_pinned": 0, "with_workflows": 0,
+                 "featured_test_functions": 0, "public_repos": 0}
+}
+```
+
+Field rules:
+
+- `fork` for GitHub forks: `{"parent": "owner/name", "parent_branch": "...",
+  "merge_base": "<sha>", "ahead": n, "behind": n, "shortstat": {"files": n,
+  "insertions": n, "deletions": n}, "diff_complete": true}`. Computed locally by
+  fetching the parent branch into the temporary clone, so there is no API file
+  cap. `null` for originals and reworks.
+- `manifest` is the first `custom_components/*/manifest.json`, or `null`.
+- `app_configs`: every `*/config.yaml` that has a top-level `slug:` key, with the
+  boolean or list flags `host_network`, `privileged`, `full_access`,
+  `docker_api`, `hassio_role`, `apparmor`, `ingress`, `homeassistant_config`
+  read by line parsing (no YAML library).
+- `tests.method`: `python-ast` counts `def test_*` and `async def test_*`
+  functions under any `tests*/` folder; `ts-regex` counts `it(` and `test(`
+  calls in `*.test.ts`, `*.spec.ts` and `test/**/*.ts`; both are summed when both
+  exist and the method is `python-ast+ts-regex`. `fork_added_functions` is the
+  count at HEAD minus the count at the merge base, for forks.
+- `quality`: counts of `done`, `exempt`, `todo` from `quality_scale.yaml`
+  (scalar `rule: done` form and mapping `rule:\n  status: done` form, tracked by
+  indentation). `null` when the file does not exist.
+- `coverage_gate`: the integer from `fail_under` in `pyproject.toml` or
+  `.coveragerc`, or `--cov-fail-under=N` in any workflow, only if a workflow
+  actually runs pytest with `--cov`; otherwise `null`.
+- `controls`: from `.github/dependabot.yml`, `SECURITY.md`, and the `uses:`
+  lines of workflow files. `actions_sha_pinned` is true when every `uses:`
+  reference to a remote action ends in a 40-hex SHA, false when any does not,
+  `null` when there are no workflows. `codeql` means a `codeql-action/analyze`
+  step. `grype_gate` means `anchore/scan-action` or `grype` with a fail-on
+  severity. `sbom` and `attestation` come from release workflow steps
+  (`anchore/sbom-action` or `spdx`; `attest-build-provenance` or `attest`).
+- `commits`: classified by `tools/authors.toml` name patterns. For forks,
+  commits reachable from the merge base are `upstream`. `agent_coauthored`
+  counts owner commits whose message has a `Co-authored-by:` trailer matching an
+  agent pattern. Only counts are written; names and emails never are.
+- `paths`: existence at the pinned SHA of every path the content references
+  (`docs`, `decisions`, claim paths, `promote.when_paths`, images).
+- `hygiene`: findings from scanning text files at the pinned SHA, by rule and
+  path only, never the matched text. Rules: `rfc1918`, `cgnat`, `link_local`,
+  `ula`, `internal_host` (`.local`, `.lan`, `.internal`, `.home.arpa`, except
+  `homeassistant.local`), `vendor_binary` (`.exe`, `.msi`, `.dll`).
+- `aggregates`: over shown repos (tier featured, table or footnote).
+  `featured_test_functions` sums `tests.functions` for featured originals and
+  reworks and `fork_added_functions` for featured forks.
+
+## Tools
+
+### `tools/collect.py`
+
+`python tools/collect.py [--out data/facts.json] [--hygiene] [--only <repo>...]`
+
+1. Token from the `GITHUB_TOKEN` environment variable, else `gh auth token`
+   through `subprocess`. Never printed or logged.
+2. List public, non-archived repositories of `trooperthorn` with
+   `GET /users/trooperthorn/repos?type=owner&per_page=100` (paginated). Private
+   repositories are filtered out, never asserted on.
+3. For each shown repository (from `content/projects/*.toml`): repository
+   metadata, latest release (`GET .../releases/latest`, 404 means none), asset
+   digests, attestations by digest (`GET .../attestations/sha256:<hex>`, 404
+   means none).
+4. Blobless clone (`git clone --filter=blob:none --no-checkout`) into
+   `tempfile.mkdtemp()`, checkout the default-branch SHA, run the local analysis
+   (`sitelib/analyze.py`) and git analysis (`sitelib/gitfacts.py`), copy listed
+   images into `data/images/<repo>/`. Temporary folders are removed.
+5. Write `data/facts.json`.
+
+`--hygiene` prints a report of hygiene findings (rule and path) for shown repos.
+The GitHub client in `sitelib/github.py` takes an injectable `fetch(url) ->
+(status, json)` so tests run offline.
+
+### `tools/check.py`
+
+`python tools/check.py --pre | --post [--strict] [--root <repo root>]`
+
+Exits non-zero on any failure and prints one line per failure:
+`<RULE-ID> <file>: <message>`. Rule IDs are stable; `tests/` has one fixture
+per rule that fails exactly that rule.
+
+Pre-build rules:
+
+| ID | Rule |
+|---|---|
+| `SCHEMA` | Content matches the schema; unknown keys, wrong types and bad enums fail. |
+| `TOKEN` | Every `{n:...}` token resolves to a number in `facts.json`. |
+| `BARE-NUMBER` | The bare-number rule above. |
+| `CLAIM-ENFORCED` | An `enforced` claim has `code` and `test`, and both anchors resolved in `facts.json`. |
+| `CLAIM-SCOPE` | `advisory` and `intent` claims have `scope`; `unverified` claims have `verify`. |
+| `KNOWN-LIMITS` | Featured projects have non-empty `known_limits`. |
+| `COMPLETE` | Every repository in `facts.public_repos` is either shown or in `excluded.toml`; nothing is both; nothing in `excluded.toml` is absent from `public_repos`. |
+| `LINK` | No link targets an excluded repository, a path missing at the pinned SHA, or a path with a hygiene finding; markup links use allowlisted hosts. |
+| `DIAGRAM` | For integrations with a manifest: a `cloud_*` iot_class needs a `cloud_https` transport; a `local_*` iot_class has no `cloud_https` transport unless `aux = true`; `serialx` or `pyserial` in requirements needs a `serial` transport; `bluetooth_adapters` in dependencies needs a `ble` transport. |
+| `IMAGE-HASH` | Each `[[image]]` sha256 equals the hash in `facts.json`. |
+| `FONT-HASH` | Every file in `static/fonts/` other than `OFL.txt` and `LOCK` is listed in `LOCK` with a matching sha256. |
+| `CONTRAST` | Text token pairs in `static/site.css` reach 4.5:1 and graphic tokens 3:1, in light and dark. |
+| `AUTHORSHIP` | Prose does not contain sole-authorship wording: "hand-written", "handwritten", "every line", "single-handedly", "I review every", "entirely by me". |
+| `FRESH` | With `--strict` only: `collected_at` is no older than 21 days. |
+
+Post-build rules (over `dist/`):
+
+| ID | Rule |
+|---|---|
+| `EMDASH` | No U+2014, `&mdash;` or `&#8212;` in any file. |
+| `ATTRIBUTION` | No AI model or vendor names, generator meta tags or attribution trailers in output. |
+| `PRIVATE-ADDR` | No RFC1918, CGNAT, link-local, ULA or loopback addresses; no internal host names. |
+| `SENTINEL` | With `--strict` only: no `__SET_ME__` anywhere in `dist/` or `content/`. |
+| `CSP` | Every HTML file's `<head>` starts with the CSP meta tag (exact value below) followed by the referrer meta tag. |
+| `NO-SCRIPT` | No `<script`, `style=` attributes, `on*=` attributes, or `src`/`href` to another origin for scripts, styles, fonts or images. |
+| `INTERNAL-LINK` | Every root-absolute or relative link in `dist/` resolves to a file in `dist/`. |
+| `HTML-BASICS` | `<html lang="en">`, exactly one `<h1>`, a `<title>`, a meta description. |
+
+Gate source files build their search patterns from escapes (for example
+`"\u2014"`, model names assembled from parts) so that `check.py` and its tests do
+not trip the repository-wide rules on themselves. `tests/fixtures/` and
+`static/fonts/OFL.txt` are exempt from content rules.
+
+### `tools/build.py`
+
+`python tools/build.py [--out dist]`
+
+Offline. Reads content, facts, templates and static files and writes `dist/`:
+`index.html`, `security.html`, `method.html`, `404.html`,
+`projects/<slug>.html` for featured projects, `static/` (CSS, favicon, fonts),
+`images/` (copied from `data/images`), `facts.json`, `.nojekyll`, and
+`SHA256SUMS` (sha256 of every other file, sorted by path, excluding itself).
+All internal links are root-absolute (`/static/site.css`). Every value is
+HTML-escaped; prose passes through `sitelib/markup.py`. SVG diagrams use classes
+only (no `style` attributes) so the CSP holds.
+
+### `tools/drift.py`
+
+`python tools/drift.py <old facts.json> <new facts.json>` prints a Markdown
+report of every token used in content whose value changed (old, new, and the
+sentence it renders in). The refresh workflow uses it as the pull request body.
+
+## Pages
+
+Every page `<head>` begins with:
+
+```html
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+```
+
+(`charset` must come first per the HTML specification; the CSP rule checks the
+CSP and referrer tags are the first two after it.) Then viewport, title, meta
+description, Open Graph `og:title`, `og:description`, `og:url`, `og:type`,
+stylesheets, favicon.
+
+- **index.html**: header bar (name; Work, Security, Method, About, Contact);
+  first screen with H1 name, role line, pitch, three fact lines (one career line
+  marked self-reported, two numbers from tokens), a LinkedIn button and an Email
+  link, and the hero diagram; Selected work (featured rows); five ranked
+  enforced claims linking to `security.html`; How I build; Everything else
+  table; About; Contact; footer ("Facts collected <date> from public default
+  branches", Method, facts.json, site source).
+- **projects/<slug>.html**: header (title, origin, status, repo link, release,
+  pinned short SHA, collection date, fork ahead/behind and diffstat or the
+  `upstream_ref`), The problem, What I built, Security claims, Known limits,
+  Evidence (tests and counting method, quality scale or "not declared",
+  coverage gate, controls, release assets, `gh attestation verify` command when
+  attested, commit authorship), Decisions, reviewed images, Credit (license
+  holders other than Sean), Read the code.
+- **security.html**: status definitions, the full diagram and its text table,
+  the claims register grouped by control family, the threat-model index, and the
+  controls matrix as an HTML table (symbol plus visually hidden text per cell).
+- **method.html**: how facts are collected and counted, authorship totals,
+  the selection rule, how to verify the site: `curl -sO` the `SHA256SUMS` file,
+  `gh attestation verify SHA256SUMS --repo trooperthorn/trooperthorn.github.io
+  --signer-workflow trooperthorn/trooperthorn.github.io/.github/workflows/deploy.yml`,
+  then `sha256sum -c`. States GitHub Pages limits: no response headers, so no
+  `frame-ancestors`.
+- **404.html**: root-absolute links only (Pages serves it at any depth).
+
+## Hero diagram
+
+Inline SVG generated by `sitelib/diagram.py` from the `transports` of the shown
+projects in scope (featured only on the index; all shown on `security.html`).
+
+- Zones, left to right on wide screens: Devices (serial, BLE), Home Assistant
+  host (Core, app containers), LAN (browser running dashboard cards, LAN
+  devices), Vendor cloud. A red dashed vertical line labelled "Trust boundary"
+  separates LAN from Vendor cloud.
+- Node zone by transport kind: `serial` and `ble` to Devices, `internal` to the
+  host, `lan_tcp` and `lan_udp` to LAN, `cloud_https` to Vendor cloud. Card
+  projects attach to the Browser node. Nodes are evenly spaced within a zone in
+  project `order`; nothing is placed by hand.
+- Edge style by kind (CSS classes): `serial` heavy line with tick marks, `ble`
+  dotted, `lan_tcp` thin solid, `lan_udp` long dash, `cloud_https` double line,
+  `internal` thin.
+- Code-delivery edges: "HACS: code, unsigned" from a GitHub node into Core; for
+  apps whose release is attested, "App image: attested" into the app container.
+- Two variants from one model: wide (viewBox 600 by 440) and narrow (viewBox 360
+  wide, zones stacked vertically, 14px labels). CSS shows one per breakpoint.
+  Each has `role="img"`, a `<title>`, `aria-labelledby`, and IDs prefixed by
+  variant so markers do not collide. A `<details>` text table lists every edge.
+
+## Visual system
+
+- Ground pure white, dark theme near-black; near-black ink; one muted ink;
+  hairline rules; one deep link colour; the trust-boundary red as the single
+  sharp accent. Status colours each pair with a word and a shape so colour is
+  never the only signal. Theme follows `prefers-color-scheme`.
+- Type: IBM Plex Sans and IBM Plex Mono when self-hosted fonts are present,
+  falling back to `system-ui, "Segoe UI", Roboto, sans-serif` and
+  `ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace`.
+- Layout: 72rem maximum width, 12-column grid, prose at most 68ch with an
+  evidence rail beside it on wide screens; ruled rows, no cards, shadows, icons
+  or gradients; H2s are sentence-case statements. Works at 360px wide with no
+  horizontal scroll; long code, SHAs and repository names wrap
+  (`overflow-wrap: anywhere`); tables either fit or stack as definition lists.
+- Accessibility: skip link, visible `:focus-visible`, one H1 per page, `lang`,
+  reduced motion respected (there is no motion).
+- Print stylesheet: the index becomes a resume-style summary (name, role,
+  contact, featured rows, About), SVGs hidden, link URLs printed in full
+  (absolute URLs are present in `data-href` attributes for print).
+
+## Workflows
+
+All actions pinned to full commit SHAs with a version comment; top-level
+`permissions: {}`; jobs request only what they need.
+
+- `ci.yml` (pull request, push): unittest, ruff, `check --pre`, build,
+  `check --post`, build again into a second folder, byte comparison.
+- `deploy.yml` (push to main, manual): build job runs `check --pre --strict`,
+  build, `check --post --strict`, attests `dist/SHA256SUMS`, uploads the Pages
+  artifact; deploy job deploys it. Concurrency group `pages`.
+- `refresh.yml` (weekly, manual): collect, check, build, then open a pull request
+  with `drift.py` output as the body. It never deploys; Sean merges.
+
+## Security posture of the site itself
+
+No JavaScript, cookies, analytics or third-party requests. CSP as above.
+`referrer: no-referrer`. Fonts self-hosted with pinned hashes. Facts and
+`SHA256SUMS` published with the site, and `SHA256SUMS` carries a build
+provenance attestation that a reader can verify.
