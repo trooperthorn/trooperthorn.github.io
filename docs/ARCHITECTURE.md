@@ -349,6 +349,11 @@ Field rules:
   commits reachable from the merge base are `upstream`. `agent_coauthored`
   counts owner commits whose message has a `Co-authored-by:` trailer matching an
   agent pattern. Only counts are written; names and emails never are.
+  `gitfacts.authorship(dir, authors_toml_path, merge_base=None)` returns
+  `{total, owner, agent_authored, agent_coauthored, bot, upstream, other}`; the
+  classes are exclusive and tried in the order upstream, owner, agent, bot, other.
+  Patterns are `fnmatch` globs with `[` taken literally, so `*[bot]` means a name
+  ending in `[bot]`.
 - `paths`: existence at the pinned SHA of every path the content references
   (`docs`, `decisions`, claim paths, `promote.when_paths`, images).
 - `hygiene`: findings from scanning text files at the pinned SHA, by rule and
@@ -382,6 +387,15 @@ Field rules:
    (`sitelib/analyze.py`) and git analysis (`sitelib/gitfacts.py`), copy listed
    images into `data/images/<repo>/`. Temporary folders are removed.
 5. Write `data/facts.json`.
+
+`sitelib/gitfacts.py` runs every git call through `run_git(args, cwd)` (argument
+list, `check=True`, `GIT_TERMINAL_PROMPT=0`). `clone(url, dest, full=False)` is
+blobless unless `full`; `head_sha`, `first_commit_date` (earliest root commit,
+author date); `fork_facts(dir, parent_url, parent_branch)` adds a `parent`
+remote, fetches the parent branch and returns `merge_base`, `ahead`, `behind`,
+`shortstat`, `diff_complete` and `fork_added_functions` (`test_count_at` at HEAD
+minus at the merge base, from `git archive` extracted to a temporary folder);
+`remove_clone(path)` deletes a clone including read-only pack files.
 
 `--hygiene` prints a report of hygiene findings (rule and path) for shown repos.
 The GitHub client in `sitelib/github.py` takes an injectable `fetch(url) ->
