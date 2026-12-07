@@ -453,6 +453,24 @@ Exits non-zero on any failure and prints one line per failure:
 `<RULE-ID> <file>: <message>`. Rule IDs are stable; `tests/` has one fixture
 per rule that fails exactly that rule.
 
+Implemented so far: `--pre` with the content rules `SCHEMA`, `TOKEN`,
+`BARE-NUMBER`, `AUTHORSHIP`, `CLAIM-ENFORCED`, `CLAIM-SCOPE` and `KNOWN-LIMITS`.
+`--post` exits 2 with a message on standard error until the post-build rules
+exist, and `--strict` is accepted and does nothing yet. The rule functions live
+in `sitelib/prerules.py` and take already loaded content: `check_tokens`,
+`check_bare_numbers`, `check_authorship`, `check_claim_enforced`,
+`check_claim_scope`, `check_known_limits`, plus `bare_numbers(text)`.
+`check.run_pre(root)` returns every problem at once, in the order above.
+A missing or unparseable `data/facts.json` is one `SCHEMA` problem and skips the
+rules that need facts (`TOKEN`, `CLAIM-ENFORCED`). A claim is checked against
+`facts.repos.<repo>.anchors["<id>.code"]` and `["<id>.test"]`. A featured
+project with no `known_limits` key reports `KNOWN-LIMITS` as well as the
+`SCHEMA` problem for the missing key. The bare-number allowlist treats a number
+followed by a unit (optional space or dash) or preceded by a prefix as allowed,
+case-insensitively, and treats any dotted number as a version or decimal.
+`tests/fixtures/check_pre/base/` is a passing content and facts tree; each test
+copies it and applies one mutation.
+
 Pre-build rules:
 
 | ID | Rule |

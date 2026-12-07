@@ -1,0 +1,64 @@
+repo = "ha_int_demo"
+title = "Demo Panel"
+kind = "integration"
+origin = "original"
+tier = "featured"
+order = 1
+summary = "Talks to a demo alarm panel over a serial line."
+problem = "The panel has no network interface. This integration gives Home Assistant a safe way to read it."
+why = "It shows serial and cloud edges in one diagram."
+built = ["A reader task with {n:ha_int_demo.tests.functions} tests.", "An allowlist of `ws` commands."]
+known_limits = ["Only one panel per instance."]
+
+[[transports]]
+kind = "serial"
+to = "Demo panel"
+label = "RS-232"
+
+[[transports]]
+kind = "cloud_https"
+to = "Vendor API"
+aux = true
+
+[[docs]]
+label = "Security notes"
+path = "docs/security.md"
+
+[[decisions]]
+label = "Why serial"
+path = "docs/decisions/001-serial.md"
+anchor = "context"
+
+[[probe]]
+id = "ws_owner"
+path = "custom_components/demo/ws.py"
+method = "ast_decorated"
+arg = "owner_only"
+
+[[claim]]
+id = "ws-gating"
+control = "access"
+status = "enforced"
+text = "Write commands refuse non-owners; see [the code](https://github.com/trooperthorn/ha_int_demo)."
+rank = 1
+
+[claim.code]
+path = "custom_components/demo/ws.py"
+anchor = "def require_owner("
+
+[claim.test]
+path = "tests/test_ws.py"
+name = "test_non_owner_refused"
+
+[[claim]]
+id = "log-redaction"
+control = "audit"
+status = "intent"
+text = "Logs are meant to omit secrets."
+scope = "No test asserts this yet."
+
+[[image]]
+path = "Screenshots/main-ui.png"
+alt = "Main panel view"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+reviewed = true

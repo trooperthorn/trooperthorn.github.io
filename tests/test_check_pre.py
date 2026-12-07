@@ -1,0 +1,183 @@
+"""Pre-build gate tests: a base tree passes, and each mutation fails exactly one rule."""
+
+import contextlib
+import io
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+import check
+from sitelib import prerules
+
+BASE = Path(__file__).resolve().parent / "fixtures" / "check_pre" / "base"
+
+
+def run(root: Path) -> tuple[int, list[str]]:
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+        code = check.main(["--pre", "--root", str(root)])
+    return code, out.getvalue().splitlines()
+
+
+class PreCase(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name) / "site"
+        shutil.copytree(BASE, self.root)
+
+    def edit(self, rel: str, old: str, new: str) -> None:
+        path = self.root / rel
+        text = path.read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, new, 1), encoding="utf-8", newline="\n")
+
+    def edit_facts(self, mutate) -> None:
+        path = self.root / "data" / "facts.json"
+        facts = json.loads(path.read_text(encoding="utf-8"))
+        mutate(facts)
+        path.write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+    def assert_only(self, rule: str) -> list[str]:
+        code, lines = run(self.root)
+        self.assertEqual(code, 1, lines)
+        self.assertTrue(lines)
+        for line in lines:
+            self.assertTrue(line.startswith(rule + " "), lines)
+        return lines
+
+
+DEMO = "content/projects/demo-panel.toml"
+
+
+class BaseTest(PreCase):
+    def test_base_tree_passes_with_exit_zero(self):
+        code, lines = run(self.root)
+        self.assertEqual((code, lines), (0, []))
+
+    def test_career_entry_may_hold_bare_numbers(self):
+        self.edit("content/site.toml", 'note = "Self-reported."', 'note = "Ran 450 servers."')
+        self.assertEqual(run(self.root), (0, []))
+
+    def test_missing_facts_file_is_reported_once_as_schema(self):
+        (self.root / "data" / "facts.json").unlink()
+        lines = self.assert_only("SCHEMA")
+        self.assertEqual(lines, ["SCHEMA data/facts.json: file is missing; run collect.py"])
+
+
+class RuleFixtureTest(PreCase):
+    def test_schema(self):
+        self.edit(DEMO, 'kind = "integration"', 'kind = "gadget"')
+        lines = self.assert_only("SCHEMA")
+        self.assertIn(f"SCHEMA {DEMO}: ", lines[0])
+
+    def test_token(self):
+        self.edit(DEMO, "{n:ha_int_demo.tests.functions}", "{n:ha_int_demo.tests.missing}")
+        lines = self.assert_only("TOKEN")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("{n:ha_int_demo.tests.missing}", lines[0])
+
+    def test_bare_number(self):
+        self.edit(DEMO, "A reader task with", "A reader task with 117 commands and")
+        lines = self.assert_only("BARE-NUMBER")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("117", lines[0])
+
+    def test_authorship(self):
+        self.edit(DEMO, "Only one panel per instance.", "Every Line is Hand-Written by me.")
+        self.assertEqual(len(self.assert_only("AUTHORSHIP")), 2)
+
+    def test_claim_enforced_without_test(self):
+        table = '[claim.test]\npath = "tests/test_ws.py"\nname = "test_non_owner_refused"\n'
+        self.edit(DEMO, table, "")
+        lines = self.assert_only("CLAIM-ENFORCED")
+        self.assertIn("has no test", lines[0])
+
+    def test_claim_enforced_unresolved_anchor(self):
+        self.edit_facts(lambda f: f["repos"]["ha_int_demo"]["anchors"].pop("ws-gating.code"))
+        lines = self.assert_only("CLAIM-ENFORCED")
+        self.assertIn("code anchor is not resolved", lines[0])
+
+    def test_claim_enforced_repo_missing_from_facts(self):
+        self.edit_facts(lambda f: f["repos"].pop("ha_int_demo"))
+        code, lines = run(self.root)
+        self.assertEqual(code, 1)
+        self.assertEqual({line.split()[0] for line in lines}, {"TOKEN", "CLAIM-ENFORCED"})
+
+    def test_claim_scope_intent(self):
+        self.edit(DEMO, 'scope = "No test asserts this yet."\n', "")
+        lines = self.assert_only("CLAIM-SCOPE")
+        self.assertIn("needs scope", lines[0])
+
+    def test_claim_scope_unverified(self):
+        self.edit(DEMO, 'status = "intent"', 'status = "unverified"')
+        lines = self.assert_only("CLAIM-SCOPE")
+        self.assertIn("needs verify", lines[0])
+
+    def test_known_limits(self):
+        self.edit(DEMO, 'known_limits = ["Only one panel per instance."]', "known_limits = []")
+        lines = self.assert_only("KNOWN-LIMITS")
+        message = "featured project needs a non-empty known_limits"
+        self.assertEqual(lines, [f"KNOWN-LIMITS {DEMO}: {message}"])
+
+    def test_every_problem_is_reported_in_one_run(self):
+        self.edit(DEMO, 'kind = "integration"', 'kind = "gadget"')
+        self.edit(DEMO, 'known_limits = ["Only one panel per instance."]', "known_limits = []")
+        code, lines = run(self.root)
+        self.assertEqual(code, 1)
+        self.assertEqual({line.split()[0] for line in lines}, {"SCHEMA", "KNOWN-LIMITS"})
+
+
+class OutputFormatTest(PreCase):
+    def test_lines_are_rule_file_colon_message(self):
+        self.edit(DEMO, "A reader task with", "A reader task with 117 commands and")
+        _, lines = run(self.root)
+        self.assertRegex(lines[0], r"^[A-Z-]+ [^ :]+: .+$")
+
+    def test_post_is_not_implemented_yet(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(check.main(["--post", "--root", str(self.root)]), 2)
+
+    def test_pre_and_post_are_exclusive_and_required(self):
+        for argv in ([], ["--pre", "--post"]):
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                check.main(argv)
+
+
+class BareNumberRuleTest(unittest.TestCase):
+    def test_allowed_forms(self):
+        allowed = [
+            "Since 2024 and 1990 and 2099.",
+            "Released 2026-12-06 today.",
+            "Version 2026.12 and 1.2.3 and 3.14159.",
+            "See CWE-295 and CWE-20 and NIST 800-53 controls.",
+            "Use `117 commands` in a span and `{n:x.y}` too.",
+            "Only 9 items and 0 errors.",
+            "Runs at 115200 baud, 64 KB, 250 ms, 30 seconds, 24 hours, 7 days, 16 digits.",
+            "Width 120px and 95% done, 10-minute window, 4096 bytes.",
+            "Listens on port 8123 as uid 1000 returning HTTP 404 from v12.",
+            "A token {n:ha_int_demo.tests.functions} is fine.",
+            "A [link](https://github.com/trooperthorn/ha_int_demo/pull/123) label.",
+        ]
+        for text in allowed:
+            with self.subTest(text=text):
+                self.assertEqual(prerules.bare_numbers(text), [])
+
+    def test_rejected_forms(self):
+        rejected = {
+            "It has 117 commands.": ["117"],
+            "Handles 1,200 requests and 450 users": ["1,200", "450"],
+            "In 1989 and 2100 things": ["1989", "2100"],
+            "Took 50 sessions": ["50"],
+            "(117) commands": ["117"],
+            "A [label 117](https://github.com/trooperthorn/x) here": ["117"],
+        }
+        for text, expected in rejected.items():
+            with self.subTest(text=text):
+                self.assertEqual(prerules.bare_numbers(text), expected)
+
+
+if __name__ == "__main__":
+    unittest.main()

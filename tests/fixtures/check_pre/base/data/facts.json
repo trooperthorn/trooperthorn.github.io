@@ -1,0 +1,38 @@
+{
+  "aggregates": {
+    "shown_repos": 2
+  },
+  "collected_at": "2026-12-06T18:00:00Z",
+  "owner": "trooperthorn",
+  "public_repos": [
+    "ha_int_demo",
+    "ha_int_demo_fork"
+  ],
+  "repos": {
+    "ha_int_demo": {
+      "anchors": {
+        "ws-gating.code": {
+          "end": 12,
+          "path": "custom_components/demo/ws.py",
+          "start": 4,
+          "url": "https://github.com/trooperthorn/ha_int_demo/blob/0123456789abcdef0123456789abcdef01234567/custom_components/demo/ws.py#L4-L12"
+        },
+        "ws-gating.test": {
+          "end": 30,
+          "path": "tests/test_ws.py",
+          "start": 20,
+          "url": "https://github.com/trooperthorn/ha_int_demo/blob/0123456789abcdef0123456789abcdef01234567/tests/test_ws.py#L20-L30"
+        }
+      },
+      "probes": {
+        "ws_owner": 3
+      },
+      "tests": {
+        "files": 2,
+        "functions": 14,
+        "method": "python-ast"
+      }
+    }
+  },
+  "schema": 1
+}

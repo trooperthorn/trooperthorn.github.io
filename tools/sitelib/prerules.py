@@ -1,0 +1,169 @@
+"""Pre-build content rules: TOKEN, BARE-NUMBER, AUTHORSHIP, CLAIM-*, KNOWN-LIMITS.
+
+Each function takes already-loaded content (and facts where needed) and returns a list of
+Problem records. They tolerate schema-invalid data: wrong-typed values are skipped, because
+SCHEMA reports them.
+"""
+
+import re
+from typing import Any
+
+from sitelib import content, markup, tokens
+from sitelib.problems import Problem
+
+UNITS = (
+    "baud", "bit", "bits", "byte", "bytes", "KB", "KiB", "MB", "MiB", "GB", "ms", "s",
+    "seconds", "minute", "minutes", "hour", "hours", "day", "days", "digits", "px",
+)  # fmt: skip
+PREFIXES = ("port", "uid", "HTTP", "v")
+YEAR_RANGE = range(1990, 2100)
+SMALLEST_BARE = 10
+
+_WORD_UNITS = "|".join(sorted((re.escape(u) for u in UNITS), key=len, reverse=True))
+_UNIT_AFTER = re.compile(rf"[ \-]?(?:(?:{_WORD_UNITS})(?![A-Za-z0-9_])|%)", re.IGNORECASE)
+_PREFIX_BEFORE = re.compile(
+    r"(?:(?:" + "|".join(re.escape(p) for p in PREFIXES) + r")[ \-]?)$", re.IGNORECASE
+)
+_CWE_BEFORE = re.compile(r"CWE-$", re.IGNORECASE)
+_CODE_SPAN = re.compile(r"`[^`]+`")
+_LINK_URL = re.compile(r"(?<=\])\([^)\s]*\)")
+_NUMBER = re.compile(
+    r"(?<![A-Za-z0-9_.])(?:(?P<date>\d{4}-\d{2}-\d{2})|(?P<nist>800-53)"
+    r"|(?P<num>\d+(?:[.,]\d+)*))"
+)
+# Built from escapes and fragments so this file does not trip its own rule.
+_SOLE_AUTHORSHIP = re.compile(
+    r"hand[- ]?written|every line|single[- ]handedly|I review every|entirely by me",
+    re.IGNORECASE,
+)
+_NEEDS = {"advisory": "scope", "intent": "scope", "unverified": "verify"}
+
+
+def _blank(text: str, pattern: re.Pattern[str]) -> str:
+    """Replace each match with spaces of equal length so offsets and word breaks survive."""
+    return pattern.sub(lambda m: " " * len(m.group(0)), text)
+
+
+def _strip_exempt(text: str) -> str:
+    text = _blank(text, _CODE_SPAN)
+    text = _blank(text, _LINK_URL)
+    return _blank(text, tokens.TOKEN_RE)
+
+
+def _bare_value(match: re.Match[str], text: str) -> str | None:
+    """Return the offending number text, or None when the number is allowed."""
+    raw = match.group("num")
+    if raw is None or "." in raw:
+        return None  # dates, 800-53 and versions or decimals are allowed
+    digits = raw.replace(",", "")
+    value = int(digits)
+    if value < SMALLEST_BARE:
+        return None
+    if "," not in raw and value in YEAR_RANGE:
+        return None
+    if _UNIT_AFTER.match(text, match.end()):
+        return None
+    before = text[: match.start()]
+    if _CWE_BEFORE.search(before) or _PREFIX_BEFORE.search(before):
+        return None
+    return raw
+
+
+def bare_numbers(text: str) -> list[str]:
+    """Return each integer of 10 or more in text that is not inside a token or otherwise allowed."""
+    stripped = _strip_exempt(text)
+    found = (_bare_value(m, stripped) for m in _NUMBER.finditer(stripped))
+    return [value for value in found if value is not None]
+
+
+def check_bare_numbers(site: Any, projects: Any) -> list[Problem]:
+    problems: list[Problem] = []
+    for file, field, text in content.prose_fields(site, projects):
+        for number in bare_numbers(text):
+            message = f"{field}: bare number {number}; use a {{n:...}} token or a code span"
+            problems.append(Problem("BARE-NUMBER", file, message))
+    return problems
+
+
+def check_tokens(site: Any, projects: Any, facts: dict[str, Any]) -> list[Problem]:
+    resolver = tokens.make_resolver(facts)
+    problems: list[Problem] = []
+    for file, field, text in content.prose_fields(site, projects):
+        _, found = markup.render_prose(text, resolver, file)
+        problems.extend(
+            Problem("TOKEN", p.file, f"{field}: {p.message}") for p in found if p.rule == "TOKEN"
+        )
+    return problems
+
+
+def check_authorship(site: Any, projects: Any) -> list[Problem]:
+    problems: list[Problem] = []
+    for file, field, text in content.prose_fields(site, projects):
+        for match in _SOLE_AUTHORSHIP.finditer(text):
+            message = f"{field}: sole-authorship wording '{match.group(0)}'"
+            problems.append(Problem("AUTHORSHIP", file, message))
+    return problems
+
+
+def _claims(projects: Any) -> list[tuple[str, str, dict[str, Any], dict[str, Any]]]:
+    """Return (slug, repo, project, claim) for every well-formed claim table."""
+    found = []
+    for slug in sorted(projects if isinstance(projects, dict) else {}):
+        project = projects[slug]
+        claims = project.get("claim") if isinstance(project, dict) else None
+        for claim in claims if isinstance(claims, list) else []:
+            if isinstance(claim, dict):
+                found.append((slug, str(project.get("repo")), project, claim))
+    return found
+
+
+def _enforced_problems(claim: dict[str, Any], anchors: Any) -> list[str]:
+    cid = claim.get("id")
+    errors = []
+    for part in ("code", "test"):
+        if not isinstance(claim.get(part), dict):
+            errors.append(f"claim '{cid}' is enforced but has no {part}")
+        elif not isinstance(anchors, dict) or f"{cid}.{part}" not in anchors:
+            errors.append(f"claim '{cid}' {part} anchor is not resolved in facts.json")
+    return errors
+
+
+def check_claim_enforced(projects: Any, facts: dict[str, Any]) -> list[Problem]:
+    repos = facts.get("repos")
+    problems: list[Problem] = []
+    for slug, repo, _project, claim in _claims(projects):
+        if claim.get("status") != "enforced":
+            continue
+        file = content.project_file(slug)
+        facts_repo = repos.get(repo) if isinstance(repos, dict) else None
+        if not isinstance(facts_repo, dict):
+            facts_repo = {}
+        for message in _enforced_problems(claim, facts_repo.get("anchors")):
+            problems.append(Problem("CLAIM-ENFORCED", file, message))
+    return problems
+
+
+def check_claim_scope(projects: Any) -> list[Problem]:
+    problems: list[Problem] = []
+    for slug, _repo, _project, claim in _claims(projects):
+        key = _NEEDS.get(str(claim.get("status")))
+        value = claim.get(key) if key else None
+        if key and not (isinstance(value, str) and value.strip()):
+            message = f"claim '{claim.get('id')}' is {claim['status']} and needs {key}"
+            problems.append(Problem("CLAIM-SCOPE", content.project_file(slug), message))
+    return problems
+
+
+def check_known_limits(projects: Any) -> list[Problem]:
+    problems: list[Problem] = []
+    for slug in sorted(projects if isinstance(projects, dict) else {}):
+        project = projects[slug]
+        if not isinstance(project, dict) or project.get("tier") != "featured":
+            continue
+        limits = project.get("known_limits")
+        if limits is not None and not isinstance(limits, list):
+            continue  # wrong type is a SCHEMA problem
+        if not any(isinstance(item, str) and item.strip() for item in limits or []):
+            message = "featured project needs a non-empty known_limits"
+            problems.append(Problem("KNOWN-LIMITS", content.project_file(slug), message))
+    return problems
