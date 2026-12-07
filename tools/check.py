@@ -102,7 +102,8 @@ def run_post(root: Path, strict: bool = False) -> list[Problem]:
         return [Problem(htmlrules.HTML_BASICS, DIST, "directory is missing; run build.py")]
     built = list(postrules.text_files(root, DIST))
     source = list(postrules.text_files(root, CONTENT))
-    problems = postrules.check_emdash(built)
+    problems = postrules.unreadable_text(root, DIST) + postrules.unreadable_text(root, CONTENT)
+    problems += postrules.check_emdash(built)
     problems += postrules.check_attribution(built)
     problems += postrules.check_private_addr(built + source)
     if strict:

@@ -168,20 +168,29 @@ def _resolve(dist: Path, page_rel: str, url: str) -> Path | None:
         return dist / "outside-dist" / "missing"
     if path.endswith("/") or clean == ".":
         clean = posixpath.join(clean, "index.html")
-    return dist.joinpath(*clean.split("/"))
+    parts = clean.split("/")
+    if any("\\" in part or ":" in part for part in parts):
+        return dist / "outside-dist" / "missing"
+    return dist.joinpath(*parts)
 
 
-def _exists(target: Path) -> bool:
-    if target.is_dir():
-        return (target / "index.html").is_file()
-    return target.is_file()
+def _exists(target: Path, dist: Path) -> bool:
+    """True when the target is a file in dist, matching letter case exactly like Pages."""
+    current = dist
+    for part in target.relative_to(dist).parts:
+        if not current.is_dir() or part not in {entry.name for entry in current.iterdir()}:
+            return False
+        current = current / part
+    if current.is_dir():
+        return _exists(current / "index.html", dist)
+    return current.is_file()
 
 
 def check_internal_links(name: str, page: Page, dist: Path, page_rel: str) -> list[Problem]:
     problems = []
     for url in _link_urls(page):
         target = _resolve(dist, page_rel, url)
-        if target is not None and not _exists(target):
+        if target is not None and not _exists(target, dist):
             problems.append(Problem(INTERNAL_LINK, name, f"link does not resolve to a file: {url}"))
     return problems
 

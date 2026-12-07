@@ -1,0 +1,2 @@
+:root { --ink: #111; }
+body { color: var(--ink); }

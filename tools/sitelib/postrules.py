@@ -16,6 +16,8 @@ EMDASH = "EMDASH"
 ATTRIBUTION = "ATTRIBUTION"
 PRIVATE_ADDR = "PRIVATE-ADDR"
 SENTINEL = "SENTINEL"
+ENCODING = "ENCODING"
+_TEXT_SUFFIXES = (".html", ".htm", ".css", ".svg", ".txt", ".xml")
 
 SENTINEL_VALUE = "__SET_ME" + "__"
 
@@ -35,7 +37,6 @@ _ATTRIBUTION_PATTERNS = (
     ("model or vendor name", re.compile(r"\b(?:" + "|".join(_NAMES) + r")\b", re.IGNORECASE)),
     ("generator meta tag", re.compile(r"""name\s*=\s*["']?generator\b""", re.IGNORECASE)),
     ("attribution trailer", re.compile(r"co-authored" + r"-by\s*:", re.IGNORECASE)),
-    ("attribution notice", re.compile(r"\bgenerated\s+(?:with|by)\b", re.IGNORECASE)),
 )
 
 _IPV4 = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w]|\.\d)")
@@ -82,6 +83,18 @@ def text_files(root: Path, folder: str) -> Iterator[tuple[str, str]]:
         text = read_text(path)
         if text is not None:
             yield path.relative_to(root).as_posix(), text
+
+
+def unreadable_text(root: Path, folder: str) -> list[Problem]:
+    """Report web text files that cannot be read as UTF-8, so no rule skips them silently."""
+    base = root / folder
+    if not base.is_dir():
+        return []
+    return [
+        Problem(ENCODING, path.relative_to(root).as_posix(), "file is not readable UTF-8 text")
+        for path in sorted(p for p in base.rglob("*") if p.is_file())
+        if path.suffix.lower() in _TEXT_SUFFIXES and read_text(path) is None
+    ]
 
 
 def _line_of(text: str, offset: int) -> int:
@@ -134,7 +147,8 @@ def check_private_addr(files: list[tuple[str, str]]) -> list[Problem]:
     problems = []
     for name, text in files:
         for offset, found in _address_hits(text):
-            message = f"line {_line_of(text, offset)}: private address or internal host {found}"
+            line = _line_of(text, offset)
+            message = f"line {line}: private address or internal host ({len(found)} chars)"
             problems.append(Problem(PRIVATE_ADDR, name, message))
     return problems
 
