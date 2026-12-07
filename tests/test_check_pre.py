@@ -85,6 +85,34 @@ class RuleFixtureTest(PreCase):
         self.assertEqual(len(lines), 1)
         self.assertIn("117", lines[0])
 
+    def test_malformed_token(self):
+        self.edit(DEMO, "{n:ha_int_demo.tests.functions}", "{n:ha_int_demo.tests.functions }")
+        lines = self.assert_only("TOKEN")
+        self.assertIn("malformed", lines[0])
+
+    def test_claim_enforced_stale_anchor_path(self):
+        old = 'path = "custom_components/demo/ws.py"\nanchor'
+        new = 'path = "custom_components/demo/o.py"\nanchor'
+        self.edit(DEMO, old, new)
+        lines = self.assert_only("CLAIM-ENFORCED")
+        self.assertIn("different path", lines[0])
+
+    def test_authorship_phrases(self):
+        for phrase in ("handwritten", "single-handedly", "I review every", "ENTIRELY BY ME"):
+            with self.subTest(phrase=phrase):
+                self.assertTrue(prerules._SOLE_AUTHORSHIP.search(f"It is {phrase} here."))
+        for fine in ("Covers every linear path.", "Written entirely by members."):
+            self.assertIsNone(prerules._SOLE_AUTHORSHIP.search(fine))
+
+    def test_claim_scope_advisory(self):
+        self.edit(DEMO, 'scope = "No test asserts this yet."\n', "")
+        self.edit(DEMO, 'status = "intent"', 'status = "advisory"')
+        self.assertIn("needs scope", self.assert_only("CLAIM-SCOPE")[0])
+
+    def test_unparseable_facts_is_schema(self):
+        (self.root / "data" / "facts.json").write_text("{", encoding="utf-8")
+        self.assert_only("SCHEMA")
+
     def test_authorship(self):
         self.edit(DEMO, "Only one panel per instance.", "Every Line is Hand-Written by me.")
         self.assertEqual(len(self.assert_only("AUTHORSHIP")), 2)
@@ -160,6 +188,8 @@ class BareNumberRuleTest(unittest.TestCase):
             "Listens on port 8123 as uid 1000 returning HTTP 404 from v12.",
             "A token {n:ha_int_demo.tests.functions} is fine.",
             "A [link](https://github.com/trooperthorn/ha_int_demo/pull/123) label.",
+            "Maps to SC-28 and AC-17 and NIST SP 800-171.",
+            "Uses SHA256 and x117 here.",
         ]
         for text in allowed:
             with self.subTest(text=text):
@@ -171,6 +201,13 @@ class BareNumberRuleTest(unittest.TestCase):
             "Handles 1,200 requests and 450 users": ["1,200", "450"],
             "In 1989 and 2100 things": ["1989", "2100"],
             "Took 50 sessions": ["50"],
+            "We support 450 devices": ["450"],
+            "Report 300 findings": ["300"],
+            "Import 20 modules": ["20"],
+            "Export 50 rows": ["50"],
+            "A fluid 55 units": ["55"],
+            "Dev 117 builds": ["117"],
+            "Uses SHA-256 and RS-232": ["256", "232"],
             "(117) commands": ["117"],
             "A [label 117](https://github.com/trooperthorn/x) here": ["117"],
         }

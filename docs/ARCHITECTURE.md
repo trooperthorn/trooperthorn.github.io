@@ -467,7 +467,14 @@ rules that need facts (`TOKEN`, `CLAIM-ENFORCED`). A claim is checked against
 project with no `known_limits` key reports `KNOWN-LIMITS` as well as the
 `SCHEMA` problem for the missing key. The bare-number allowlist treats a number
 followed by a unit (optional space or dash) or preceded by a prefix as allowed,
-case-insensitively, and treats any dotted number as a version or decimal.
+case-insensitively, and treats any dotted number as a version or decimal. A prefix
+only counts as a whole word (`port 8123`, not `support 450`). A number glued to a
+preceding letter, digit, underscore or dot (`SHA256`, `x117`) is not matched, a
+number inside a link URL is ignored, and NIST identifiers are `800-` plus two or
+three digits (`800-53`, `800-171`) and control ids such as `SC-28` or `AC-17`.
+`TOKEN` also reports any `{n:` that is not a well-formed token. `CLAIM-ENFORCED`
+also fails when the anchor's path differs from the claim's `code.path` or
+`test.path`. `--strict` prints a notice on standard error until it has rules.
 `tests/fixtures/check_pre/base/` is a passing content and facts tree; each test
 copies it and applies one mutation.
 

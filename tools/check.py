@@ -67,6 +67,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.post:
         print("post-build rules are not implemented yet", file=sys.stderr)
         return 2
+    if args.strict:
+        print("--strict rules are not implemented yet", file=sys.stderr)
     problems = run_pre(args.root)
     for problem in problems:
         print(format_problem(problem))

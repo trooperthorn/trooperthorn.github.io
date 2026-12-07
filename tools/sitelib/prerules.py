@@ -22,18 +22,21 @@ SMALLEST_BARE = 10
 _WORD_UNITS = "|".join(sorted((re.escape(u) for u in UNITS), key=len, reverse=True))
 _UNIT_AFTER = re.compile(rf"[ \-]?(?:(?:{_WORD_UNITS})(?![A-Za-z0-9_])|%)", re.IGNORECASE)
 _PREFIX_BEFORE = re.compile(
-    r"(?:(?:" + "|".join(re.escape(p) for p in PREFIXES) + r")[ \-]?)$", re.IGNORECASE
+    r"(?<![A-Za-z0-9_])(?:" + "|".join(re.escape(p) for p in PREFIXES) + r")[ \-]?$",
+    re.IGNORECASE,
 )
+_NIST_FAMILIES = "AC|AT|AU|CA|CM|CP|IA|IR|MA|MP|PE|PL|PM|PS|PT|RA|SA|SC|SI|SR"
+_NIST_CONTROL_BEFORE = re.compile(rf"(?<![A-Za-z0-9_])(?:{_NIST_FAMILIES})-$")
 _CWE_BEFORE = re.compile(r"CWE-$", re.IGNORECASE)
+_MALFORMED_TOKEN = re.compile(r"\{n:")
 _CODE_SPAN = re.compile(r"`[^`]+`")
 _LINK_URL = re.compile(r"(?<=\])\([^)\s]*\)")
 _NUMBER = re.compile(
-    r"(?<![A-Za-z0-9_.])(?:(?P<date>\d{4}-\d{2}-\d{2})|(?P<nist>800-53)"
+    r"(?<![A-Za-z0-9_.])(?:(?P<date>\d{4}-\d{2}-\d{2})|(?P<nist>800-\d{2,3})"
     r"|(?P<num>\d+(?:[.,]\d+)*))"
 )
-# Built from escapes and fragments so this file does not trip its own rule.
 _SOLE_AUTHORSHIP = re.compile(
-    r"hand[- ]?written|every line|single[- ]handedly|I review every|entirely by me",
+    r"\b(?:hand[- ]?written|every line|single[- ]handedly|I review every|entirely by me)\b",
     re.IGNORECASE,
 )
 _NEEDS = {"advisory": "scope", "intent": "scope", "unverified": "verify"}
@@ -64,7 +67,9 @@ def _bare_value(match: re.Match[str], text: str) -> str | None:
     if _UNIT_AFTER.match(text, match.end()):
         return None
     before = text[: match.start()]
-    if _CWE_BEFORE.search(before) or _PREFIX_BEFORE.search(before):
+    if _CWE_BEFORE.search(before) or _NIST_CONTROL_BEFORE.search(before):
+        return None
+    if _PREFIX_BEFORE.search(before):
         return None
     return raw
 
@@ -93,6 +98,9 @@ def check_tokens(site: Any, projects: Any, facts: dict[str, Any]) -> list[Proble
         problems.extend(
             Problem("TOKEN", p.file, f"{field}: {p.message}") for p in found if p.rule == "TOKEN"
         )
+        if _MALFORMED_TOKEN.search(_strip_exempt(text)):
+            message = f"{field}: malformed {{n:...}} token"
+            problems.append(Problem("TOKEN", file, message))
     return problems
 
 
@@ -117,6 +125,12 @@ def _claims(projects: Any) -> list[tuple[str, str, dict[str, Any], dict[str, Any
     return found
 
 
+def _anchor_stale(claim: dict[str, Any], part: str, anchors: dict[str, Any]) -> bool:
+    anchor = anchors.get(f"{claim.get('id')}.{part}")
+    path = claim[part].get("path")
+    return isinstance(anchor, dict) and isinstance(path, str) and anchor.get("path") != path
+
+
 def _enforced_problems(claim: dict[str, Any], anchors: Any) -> list[str]:
     cid = claim.get("id")
     errors = []
@@ -125,6 +139,8 @@ def _enforced_problems(claim: dict[str, Any], anchors: Any) -> list[str]:
             errors.append(f"claim '{cid}' is enforced but has no {part}")
         elif not isinstance(anchors, dict) or f"{cid}.{part}" not in anchors:
             errors.append(f"claim '{cid}' {part} anchor is not resolved in facts.json")
+        elif _anchor_stale(claim, part, anchors):
+            errors.append(f"claim '{cid}' {part} anchor in facts.json is for a different path")
     return errors
 
 
