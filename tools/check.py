@@ -14,10 +14,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from sitelib import assets, content, estate, prerules
+from sitelib import assets, content, estate, htmlrules, postrules, prerules
 from sitelib.problems import Problem, format_problem
 
 FACTS_FILE = "data/facts.json"
+DIST = "dist"
+CONTENT = "content"
 
 
 def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
@@ -75,12 +77,45 @@ def run_pre(root: Path, strict: bool = False, now: datetime | None = None) -> li
     return problems
 
 
+def _html_problems(root: Path) -> list[Problem]:
+    """Run the HTML rules over every page in dist/, grouped by rule."""
+    dist = root / DIST
+    pages = [
+        (name, htmlrules.parse_page(text), name[len(DIST) + 1 :])
+        for name, text in postrules.text_files(root, DIST)
+        if name.lower().endswith((".html", ".htm"))
+    ]
+    problems = [p for name, page, _ in pages for p in htmlrules.check_csp(name, page)]
+    problems += [p for name, page, _ in pages for p in htmlrules.check_no_script(name, page)]
+    for name, page, rel in pages:
+        problems += htmlrules.check_internal_links(name, page, dist, rel)
+    problems += [p for name, page, _ in pages for p in htmlrules.check_basics(name, page)]
+    return problems
+
+
+def run_post(root: Path, strict: bool = False) -> list[Problem]:
+    """Run every post-build rule over dist/ (and content/ for addresses and sentinels).
+
+    strict adds the release-only SENTINEL rule.
+    """
+    if not (root / DIST).is_dir():
+        return [Problem(htmlrules.HTML_BASICS, DIST, "directory is missing; run build.py")]
+    built = list(postrules.text_files(root, DIST))
+    source = list(postrules.text_files(root, CONTENT))
+    problems = postrules.check_emdash(built)
+    problems += postrules.check_attribution(built)
+    problems += postrules.check_private_addr(built + source)
+    if strict:
+        problems += postrules.check_sentinel(built + source)
+    return problems + _html_problems(root)
+
+
 def main(argv: Sequence[str] | None = None, now: datetime | None = None) -> int:
     args = parse_args(argv)
     if args.post:
-        print("post-build rules are not implemented yet", file=sys.stderr)
-        return 2
-    problems = run_pre(args.root, args.strict, now)
+        problems = run_post(args.root, args.strict)
+    else:
+        problems = run_pre(args.root, args.strict, now)
     for problem in problems:
         print(format_problem(problem))
     if problems:

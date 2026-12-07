@@ -166,9 +166,9 @@ class OutputFormatTest(PreCase):
         _, lines = run(self.root)
         self.assertRegex(lines[0], r"^[A-Z-]+ [^ :]+: .+$")
 
-    def test_post_is_not_implemented_yet(self):
-        with contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(check.main(["--post", "--root", str(self.root)]), 2)
+    def test_post_without_dist_fails(self):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(check.main(["--post", "--root", str(self.root)]), 1)
 
     def test_pre_and_post_are_exclusive_and_required(self):
         for argv in ([], ["--pre", "--post"]):

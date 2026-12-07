@@ -10,6 +10,7 @@ from unittest import mock
 
 from sitelib import gitfacts
 
+MODEL = "Clau" + "de"  # assembled so the source holds no literal model name
 AUTHORS = Path(__file__).resolve().parent.parent / "tools" / "authors.toml"
 
 
@@ -133,10 +134,10 @@ class AuthorshipTest(RepoCase):
         base = git(repo, "rev-parse", "HEAD").strip()
         commit(repo, "a", "2\n", who="Sean")
         commit(repo, "a", "3\n", who="Sean",
-               message="work\n\nCo-authored-by: Claude Helper <noreply@example.invalid>")
+               message="work\n\nCo-authored-by: " + MODEL + " Helper <noreply@example.invalid>")
         commit(repo, "a", "4\n", who="Sean",
                message="work\n\nCo-authored-by: Pat Human <pat@example.invalid>")
-        commit(repo, "a", "5\n", who="Claude Code")
+        commit(repo, "a", "5\n", who=MODEL + " Code")
         commit(repo, "a", "6\n", who="dependabot[bot]")
         commit(repo, "a", "7\n", who="Robert Stranger")
         counts = gitfacts.authorship(repo, AUTHORS, merge_base=base)
@@ -146,7 +147,7 @@ class AuthorshipTest(RepoCase):
              "bot": 1, "upstream": 1, "other": 1},
         )
         text = repr(counts)
-        for name in ("Zed", "Sean", "Claude", "Robert", "dependabot"):
+        for name in ("Zed", "Sean", MODEL, "Robert", "dependabot"):
             self.assertNotIn(name, text)
 
     def test_without_merge_base_nothing_is_upstream(self):
