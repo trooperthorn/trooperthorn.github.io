@@ -71,6 +71,20 @@ class MarkupTest(unittest.TestCase):
         html, _ = render("`*x* {n:agg.shown_repos}`")
         self.assertEqual(html, "<code>*x* {n:agg.shown_repos}</code>")
 
+    def test_github_dot_segments_refused(self):
+        for url in (
+            "https://github.com/trooperthorn/../evil/repo",
+            "https://github.com/trooperthorn/%2e%2e/evil/repo",
+        ):
+            self.assertFalse(link_allowed(url), url)
+            html, problems = render(f"[x]({url})")
+            self.assertNotIn("<a", html)
+            self.assertEqual([p.rule for p in problems], ["LINK"])
+
+    def test_token_in_link_label(self):
+        html, problems = render("[{n:agg.missing} repos](https://nvd.nist.gov/x)")
+        self.assertEqual([p.rule for p in problems], ["TOKEN"])
+
     def test_allowlisted_links(self):
         for url in (
             "https://github.com/trooperthorn/ha_int_demo/blob/abc/x.py#L1-L2",

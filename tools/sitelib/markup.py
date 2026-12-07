@@ -2,7 +2,7 @@
 
 import html
 import re
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from sitelib.problems import Problem
 from sitelib.tokens import Resolver
@@ -29,13 +29,21 @@ _INLINE_RE = re.compile(
 )
 
 
+def _github_path_ok(path: str) -> bool:
+    decoded = unquote(path)
+    if not path.startswith(GITHUB_PREFIX) or "\\" in decoded:
+        return False
+    segments = decoded.split("/")[1:]
+    return all(seg not in (".", "..") for seg in segments) and segments[0] == "trooperthorn"
+
+
 def link_allowed(url: str) -> bool:
     """True when url is https on an allowlisted host (and path, for GitHub)."""
     parts = urlsplit(url)
     if parts.scheme != "https" or not parts.hostname or parts.netloc != parts.hostname:
         return False
     if parts.hostname == GITHUB_HOST:
-        return parts.path.startswith(GITHUB_PREFIX)
+        return _github_path_ok(parts.path)
     return parts.hostname in ALLOWED_HOSTS
 
 
@@ -54,7 +62,8 @@ def _inline(escaped: str, resolver: Resolver, file: str, problems: list[Problem]
                 return match.group(0)
             return f'<span class="num">{format_number(value)}</span>'
         if match.group("label") is not None:
-            return _link(match.group("label"), match.group("url"), file, problems)
+            label = _inline(match.group("label"), resolver, file, problems)
+            return _link(label, match.group("url"), file, problems)
         inner = _inline(match.group("em"), resolver, file, problems)
         return f"<em>{inner}</em>"
 

@@ -115,6 +115,37 @@ class SchemaViolationTest(ContentCase):
         (self.root / "content/site.toml").unlink()
         self.assert_one_schema("site.toml")
 
+    def test_non_string_enum_values_do_not_raise(self):
+        self.edit(self.P, 'kind = "integration"', 'kind = ["integration"]')
+        self.assert_one_schema("demo-panel.toml")
+
+    def test_inline_table_group_does_not_raise(self):
+        self.edit(self.F, 'group = "forks"', "group = {a = 1}")
+        self.assert_one_schema("demo-fork.toml")
+
+    def test_directory_named_toml_is_reported(self):
+        (self.root / "content/projects/odd.toml").mkdir()
+        self.assert_one_schema("odd.toml")
+
+    def test_missing_projects_folder_is_reported(self):
+        shutil.rmtree(self.root / "content/projects")
+        self.assert_one_schema("content/projects")
+
+    def test_bad_repo_name(self):
+        self.edit(self.F, 'repo = "ha_int_demo_fork"', 'repo = "../x"')
+        self.assert_one_schema("demo-fork.toml")
+
+    def test_independent_errors_all_reported(self):
+        self.edit(self.P, "why = ", "whyx = ")
+        self.edit(self.P, 'status = "', 'status = "bogus-')
+        _, problems = load_content(self.root)
+        self.assertGreaterEqual(len(problems), 3, problems)
+
+    def test_misspelled_key_not_double_reported(self):
+        self.edit(self.F, 'group = "forks"', 'group = "forks"\nupstream-ref = "x"')
+        self.edit(self.F, 'origin = "fork"', 'origin = "rework"')
+        self.assert_one_schema("demo-fork.toml")
+
     def test_path_error_helper(self):
         self.assertIsNone(path_error("docs/a.md"))
         self.assertIsNotNone(path_error(""))
@@ -153,3 +184,11 @@ class ProseFieldsTest(ContentCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProseFieldsTolerantTest(ContentCase):
+    def test_invalid_shapes_are_skipped(self):
+        site = {"copy": "x"}
+        projects = {"a": {"built": [1, "ok"], "summary": 5, "claim": {"text": "t"}}}
+        expected = [("content/projects/a.toml", "built[1]", "ok")]
+        self.assertEqual(list(prose_fields(site, projects)), expected)

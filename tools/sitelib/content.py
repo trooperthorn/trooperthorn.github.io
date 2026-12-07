@@ -27,7 +27,8 @@ EXCLUDE_REASONS = frozenset(
     }
 )  # fmt: skip
 
-SLUG_RE = re.compile(r"^[a-z0-9-]+$")
+SLUG_RE = re.compile(r"[a-z0-9-]+")
+REPO_RE = re.compile(r"[A-Za-z0-9._-]+")
 DRIVE_RE = re.compile(r"^[A-Za-z]:")
 
 # A kind is a name ("str", "int", "bool", "strlist", "path", "pathlist", "rank"),
@@ -69,7 +70,7 @@ _IMAGE: Spec = {
     "reviewed": ("bool", True),
 }
 PROJECT_SPEC: Spec = {
-    "repo": ("str", True),
+    "repo": ("reponame", True),
     "title": ("str", True),
     "kind": (("enum", KINDS), True),
     "origin": (("enum", ORIGINS), True),
@@ -99,7 +100,7 @@ SITE_SPEC: Spec = {
                 "handle": ("str", True),
                 "role": ("str", True),
                 "site_url": ("str", True),
-                "site_repo": ("str", True),
+                "site_repo": ("reponame", True),
             },
         ),
         True,
@@ -136,7 +137,7 @@ EXCLUDED_SPEC: Spec = {
     "repo": (
         (
             "tables",
-            {"name": ("str", True), "reason": (("enum", EXCLUDE_REASONS), True)},
+            {"name": ("reponame", True), "reason": (("enum", EXCLUDE_REASONS), True)},
         ),
         False,
     ),
@@ -174,8 +175,11 @@ def _check_value(value: Any, kind: Any, where: str) -> list[str]:
     if kind == "bool":
         return [] if isinstance(value, bool) else [f"{where} must be true or false"]
     if kind == "slug":
-        ok = isinstance(value, str) and SLUG_RE.match(value)
+        ok = isinstance(value, str) and SLUG_RE.fullmatch(value)
         return [] if ok else [f"{where} must be a slug of lower-case letters, digits, dashes"]
+    if kind == "reponame":
+        ok = isinstance(value, str) and REPO_RE.fullmatch(value) and value not in (".", "..")
+        return [] if ok else [f"{where} must be a bare repository name"]
     if kind == "path":
         if not isinstance(value, str):
             return [f"{where} must be a string path"]
@@ -197,7 +201,7 @@ def _check_list(value: Any, kind: str, where: str) -> list[str]:
 def _check_composite(value: Any, kind: tuple[str, Any], where: str) -> list[str]:
     name, arg = kind
     if name == "enum":
-        if value in arg and isinstance(value, str):
+        if isinstance(value, str) and value in arg:
             return []
         return [f"{where} must be one of {', '.join(sorted(arg))}"]
     if name == "table":
@@ -225,14 +229,16 @@ def check_table(value: Any, spec: Spec, where: str) -> list[str]:
 
 
 def _tier_errors(project: dict[str, Any]) -> list[str]:
+    """Tier-dependent rules. A key present under a misspelled name is not also reported missing."""
+    present = set(project) | {str(key).replace("-", "_") for key in project}
     errors: list[str] = []
-    if project.get("origin") == "rework" and "upstream_ref" not in project:
+    if project.get("origin") == "rework" and "upstream_ref" not in present:
         errors.append("origin 'rework' requires upstream_ref")
-    if project.get("tier") == "table" and "group" not in project:
+    if project.get("tier") == "table" and "group" not in present:
         errors.append("tier 'table' requires group")
     if project.get("tier") == "featured":
         errors.extend(
-            f"tier 'featured' requires {key}" for key in FEATURED_REQUIRED if key not in project
+            f"tier 'featured' requires {key}" for key in FEATURED_REQUIRED if key not in present
         )
     return errors
 
@@ -244,6 +250,8 @@ def _read_toml(path: Path, rel: str, problems: list[Problem]) -> dict[str, Any] 
         problems.append(Problem(RULE, rel, "file is missing"))
     except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
         problems.append(Problem(RULE, rel, f"cannot parse TOML: {exc}"))
+    except OSError as exc:
+        problems.append(Problem(RULE, rel, f"cannot read file: {exc.strerror or exc}"))
     return None
 
 
@@ -254,8 +262,8 @@ def _load_checked(
     if raw is None:
         return {}
     errors = check_table(raw, spec, "document")
-    if not errors and extra is not None:
-        errors = extra(raw)
+    if extra is not None and isinstance(raw, dict):
+        errors = errors + extra(raw)
     problems.extend(Problem(RULE, rel, message) for message in errors)
     return raw
 
@@ -271,9 +279,11 @@ def load_content(root: Path) -> tuple[dict[str, Any], list[Problem]]:
     )
     projects: dict[str, dict[str, Any]] = {}
     folder = root / "content" / "projects"
+    if not folder.is_dir():
+        problems.append(Problem(RULE, "content/projects", "folder is missing"))
     for path in sorted(folder.glob("*.toml")) if folder.is_dir() else []:
         rel = f"content/projects/{path.name}"
-        if not SLUG_RE.match(path.stem):
+        if not SLUG_RE.fullmatch(path.stem):
             message = "slug (file stem) must be lower-case letters, digits, dashes"
             problems.append(Problem(RULE, rel, message))
             continue
@@ -286,34 +296,43 @@ def project_file(slug: str) -> str:
     return f"content/projects/{slug}.toml"
 
 
-def _site_prose(site: dict[str, Any]) -> Iterator[tuple[str, str, str]]:
-    file = "content/site.toml"
-    for key, value in sorted(site.get("copy", {}).items()):
-        if isinstance(value, str):
-            yield file, f"copy.{key}", value
-        elif isinstance(value, list):
-            for index, item in enumerate(value):
-                yield file, f"copy.{key}[{index}]", item
+def _strings(file: str, field: str, value: Any) -> Iterator[tuple[str, str, str]]:
+    """Yield value as prose when it is a string, or each string item when it is a list."""
+    if isinstance(value, str):
+        yield file, field, value
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            if isinstance(item, str):
+                yield file, f"{field}[{index}]", item
 
 
-def _project_prose(slug: str, project: dict[str, Any]) -> Iterator[tuple[str, str, str]]:
+def _site_prose(site: Any) -> Iterator[tuple[str, str, str]]:
+    copy = site.get("copy") if isinstance(site, dict) else None
+    if not isinstance(copy, dict):
+        return
+    for key, value in sorted(copy.items()):
+        yield from _strings("content/site.toml", f"copy.{key}", value)
+
+
+def _project_prose(slug: str, project: Any) -> Iterator[tuple[str, str, str]]:
+    if not isinstance(project, dict):
+        return
     file = project_file(slug)
-    for key in ("summary", "problem", "why"):
-        if key in project:
-            yield file, key, project[key]
-    for key in ("built", "known_limits"):
-        for index, item in enumerate(project.get(key, [])):
-            yield file, f"{key}[{index}]", item
-    for index, claim in enumerate(project.get("claim", [])):
-        for key in ("text", "scope", "verify"):
-            if key in claim:
-                yield file, f"claim[{index}].{key}", claim[key]
+    for key in ("summary", "problem", "why", "built", "known_limits"):
+        yield from _strings(file, key, project.get(key))
+    claims = project.get("claim")
+    for index, claim in enumerate(claims if isinstance(claims, list) else []):
+        if isinstance(claim, dict):
+            for key in ("text", "scope", "verify"):
+                yield from _strings(file, f"claim[{index}].{key}", claim.get(key))
 
 
-def prose_fields(
-    site: dict[str, Any], projects: dict[str, dict[str, Any]]
-) -> Iterator[tuple[str, str, str]]:
-    """Yield (file, field_path, text) for every prose field, site first, then by slug."""
+def prose_fields(site: Any, projects: Any) -> Iterator[tuple[str, str, str]]:
+    """Yield (file, field_path, text) for every string prose field, site first, then by slug.
+
+    Tolerates schema-invalid data: wrong-typed values are skipped (SCHEMA reports them).
+    """
     yield from _site_prose(site)
-    for slug in sorted(projects):
-        yield from _project_prose(slug, projects[slug])
+    if isinstance(projects, dict):
+        for slug in sorted(projects):
+            yield from _project_prose(slug, projects[slug])
