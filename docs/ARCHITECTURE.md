@@ -397,9 +397,53 @@ remote, fetches the parent branch and returns `merge_base`, `ahead`, `behind`,
 minus at the merge base, from `git archive` extracted to a temporary folder);
 `remove_clone(path)` deletes a clone including read-only pack files.
 
-`--hygiene` prints a report of hygiene findings (rule and path) for shown repos.
-The GitHub client in `sitelib/github.py` takes an injectable `fetch(url) ->
-(status, json)` so tests run offline.
+`collect.main(argv, deps=None)` takes a `Deps` object holding the injectable
+`fetch`, `clone`, `fork_facts` and `now` functions, so tests run offline against
+a fake fetch and temporary git repositories. Options: `--root` (repository root,
+default the folder above `tools/`), `--out` (default `<root>/data/facts.json`),
+`--hygiene`, `--only`.
+
+- Shown repositories are the distinct `repo` values of `content/projects/*.toml`
+  (every tier). Content that fails to load stops the run before any request.
+  A shown repository that is not in the public list is a failure.
+- Forks are cloned in full (the fork comparison needs history); everything else
+  is blobless. The parent URL is `https://github.com/<parent full_name>.git` and
+  the parent branch is the parent's default branch from the repository metadata.
+  `fork_added_functions` is moved from the fork block to
+  `tests.fork_added_functions`.
+- `release.attested` is true when GitHub holds an attestation for any asset
+  digest, `SHA256SUMS` tried first. `release.immutable` is written only when the
+  API reports it. Assets are sorted by name.
+- Probe and anchor problems are printed to standard error as
+  `warning <RULE> <file>: <message>` and do not fail the run; the facts file
+  simply lacks that value and `check.py` reports the missing token or anchor.
+- Images listed in content are read from the clone, hashed, and copied to
+  `data/images/<repo>/<path>` (the repository's folder is replaced) only after
+  every repository succeeded.
+- Any per-repository failure (HTTP status, git error, missing parent) is printed
+  as `failed <repo>: <reason>`, the exit code is 1, and neither `facts.json` nor
+  the images are touched, so the previous file stays. The facts file is written
+  to a `.tmp` file in the same folder and renamed.
+- `--only <repo>...` collects just those shown repositories and merges them into
+  the existing facts file (`public_repos`, `collected_at` and `aggregates` are
+  recomputed; other repositories are kept as they are). Without an existing file
+  it writes a file holding only those repositories.
+- `--hygiene` collects as usual, prints one `<repo> <rule> <path>` line per
+  finding to standard output, and writes nothing.
+- `aggregates` are computed over shown repositories that have facts. A control
+  counts only when its value is `true`.
+
+The GitHub client in `sitelib/github.py` is `Client(fetch, owner)` where
+`fetch(url) -> (status, parsed_json, headers)`. `list_public_repos()` follows the
+`Link: rel="next"` header and drops private and archived repositories;
+`repo(name)`; `latest_release(name)` (`None` on 404); `attested(name, digest)`
+(true for HTTP 200 with a non-empty `attestations` list, false for 404). Any
+other status raises `GitHubError`. `get_token()` returns `GITHUB_TOKEN` or the
+output of `gh auth token`; `make_fetch(token)` builds the urllib fetch with a
+`Bearer` header and a 30 second timeout, and refuses any URL outside
+`https://api.github.com/`. The token appears only in that header: error messages
+name the exception type and status, never the token, the URL or the underlying
+exception text.
 
 ### `tools/check.py`
 
