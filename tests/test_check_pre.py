@@ -94,6 +94,8 @@ class RuleFixtureTest(PreCase):
         old = 'path = "custom_components/demo/ws.py"\nanchor'
         new = 'path = "custom_components/demo/o.py"\nanchor'
         self.edit(DEMO, old, new)
+        moved = {"custom_components/demo/o.py": True}
+        self.edit_facts(lambda f: f["repos"]["ha_int_demo"]["paths"].update(moved))
         lines = self.assert_only("CLAIM-ENFORCED")
         self.assertIn("different path", lines[0])
 

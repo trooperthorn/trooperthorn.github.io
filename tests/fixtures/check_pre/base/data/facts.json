@@ -6,7 +6,8 @@
   "owner": "trooperthorn",
   "public_repos": [
     "ha_int_demo",
-    "ha_int_demo_fork"
+    "ha_int_demo_fork",
+    "ha_int_scratch"
   ],
   "repos": {
     "ha_int_demo": {
@@ -23,6 +24,25 @@
           "start": 20,
           "url": "https://github.com/trooperthorn/ha_int_demo/blob/0123456789abcdef0123456789abcdef01234567/tests/test_ws.py#L20-L30"
         }
+      },
+      "hygiene": [],
+      "images": {
+        "Screenshots/main-ui.png": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "manifest": {
+        "dependencies": [],
+        "domain": "demo",
+        "iot_class": "local_polling",
+        "requirements": [
+          "pyserial==3.5"
+        ]
+      },
+      "paths": {
+        "Screenshots/main-ui.png": true,
+        "custom_components/demo/ws.py": true,
+        "docs/decisions/001-serial.md": true,
+        "docs/security.md": true,
+        "tests/test_ws.py": true
       },
       "probes": {
         "ws_owner": 3

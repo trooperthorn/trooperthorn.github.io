@@ -453,10 +453,12 @@ Exits non-zero on any failure and prints one line per failure:
 `<RULE-ID> <file>: <message>`. Rule IDs are stable; `tests/` has one fixture
 per rule that fails exactly that rule.
 
-Implemented so far: `--pre` with the content rules `SCHEMA`, `TOKEN`,
-`BARE-NUMBER`, `AUTHORSHIP`, `CLAIM-ENFORCED`, `CLAIM-SCOPE` and `KNOWN-LIMITS`.
+Implemented so far: `--pre` with every pre-build rule in the table below.
 `--post` exits 2 with a message on standard error until the post-build rules
-exist, and `--strict` is accepted and does nothing yet. The rule functions live
+exist. `--strict` adds `FRESH` to `--pre`. `check.main(argv, now=None)` and
+`check.run_pre(root, strict, now)` take an injectable clock (a datetime, naive
+values are read as UTC) so tests never depend on the real date. The rule functions
+for tokens, numbers, authorship and claims live
 in `sitelib/prerules.py` and take already loaded content: `check_tokens`,
 `check_bare_numbers`, `check_authorship`, `check_claim_enforced`,
 `check_claim_scope`, `check_known_limits`, plus `bare_numbers(text)`.
@@ -474,7 +476,41 @@ number inside a link URL is ignored, and NIST identifiers are `800-` plus two or
 three digits (`800-53`, `800-171`) and control ids such as `SC-28` or `AC-17`.
 `TOKEN` also reports any `{n:` that is not a well-formed token. `CLAIM-ENFORCED`
 also fails when the anchor's path differs from the claim's `code.path` or
-`test.path`. `--strict` prints a notice on standard error until it has rules.
+`test.path`. 
+`sitelib/estate.py` holds the rules that compare content with facts (`check_complete`,
+`check_link`, `check_diagram`, `check_image_hash`) and `sitelib/assets.py` holds the
+rules over static files and time (`check_font_hash`, `check_contrast`, `check_fresh`,
+plus `contrast_ratio`, `luminance` and `parse_color`). Details that the table does
+not carry:
+
+- `COMPLETE` also fails when a shown repository is not in `public_repos`, because a
+  private repository is never named in the site repository.
+- `LINK` checks two things. Every `docs`, `decisions`, claim `code` and `test`, and
+  `image` path must be `true` in `facts.repos.<repo>.paths` (an absent entry fails;
+  `promote.when_paths` is exempt because it may not exist yet) and must have no
+  `hygiene` finding at or under it. Every `[label](url)` in prose must be on the
+  markup allowlist and must not target an excluded repository; a `blob` or `tree`
+  link fails when `paths` marks its path `false` or `hygiene` lists it. Paths in
+  prose links that `paths` does not mention are not judged, because the collector
+  only records paths that content references. Projects whose repository is absent
+  from `facts.json` skip the path checks. Repository names compare case-insensitively.
+- `DIAGRAM` runs for projects of kind `integration` whose facts have a manifest. A
+  `cloud_https` edge with `aux = true` satisfies the presence checks (a `cloud_*`
+  class, `serialx` or `pyserial` in requirements, `bluetooth_adapters` in
+  dependencies) but is exempt only from the `local_*` prohibition. Requirement names
+  are read before any version specifier, case-insensitively.
+- `IMAGE-HASH` fails when `facts.repos.<repo>.images` has no entry for the image or
+  the hash differs (case-insensitive).
+- `FONT-HASH` also fails for malformed `LOCK` lines and for `LOCK` entries whose
+  file is absent. `LOCK` lines are `<64 hex>`, two spaces, `<file name>`.
+- `CONTRAST` reads `static/site.css` with comments removed. Light values come from
+  `:root` blocks outside the dark media query; dark values are the light values
+  overridden by `:root` inside `@media (prefers-color-scheme: dark)`. Colours must be
+  `#rgb` or `#rrggbb`. Text pairs are `--ink`, `--muted`, `--link` and every
+  `--status-*` against `--bg` at 4.5:1; `--boundary` and `--rule-strong` against
+  `--bg` at 3:1. A missing file, token or dark block is a `CONTRAST` problem.
+- `FRESH` fails when `collected_at` is more than 21 days before now, or is not an
+  ISO timestamp. It runs only with `--strict` and only when facts load.
 `tests/fixtures/check_pre/base/` is a passing content and facts tree; each test
 copies it and applies one mutation.
 

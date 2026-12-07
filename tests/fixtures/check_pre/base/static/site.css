@@ -1,0 +1,24 @@
+/* Fixture palette: every text pair reaches 4.5:1 and every graphic pair 3:1. */
+:root {
+  --bg: #ffffff;
+  --ink: #111111;
+  --muted: #595959;
+  --link: #0b3d91;
+  --boundary: #c00000;
+  --rule-strong: #767676;
+  --status-enforced: #1a5e20;
+  --status-intent: #8a4500;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d0d0d;
+    --ink: #f2f2f2;
+    --muted: #a6a6a6;
+    --link: #8ab4ff;
+    --boundary: #ff6b6b;
+    --rule-strong: #808080;
+    --status-enforced: #6fcf7a;
+    --status-intent: #f0a65a;
+  }
+}

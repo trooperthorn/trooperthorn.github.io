@@ -10,10 +10,11 @@ import argparse
 import json
 import sys
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from sitelib import content, prerules
+from sitelib import assets, content, estate, prerules
 from sitelib.problems import Problem, format_problem
 
 FACTS_FILE = "data/facts.json"
@@ -45,11 +46,14 @@ def load_facts(root: Path) -> tuple[dict[str, Any] | None, list[Problem]]:
     return facts, []
 
 
-def run_pre(root: Path) -> list[Problem]:
-    """Run every pre-build content rule and return all problems, grouped by rule."""
+def run_pre(root: Path, strict: bool = False, now: datetime | None = None) -> list[Problem]:
+    """Run every pre-build content rule and return all problems, grouped by rule.
+
+    strict adds the release-only FRESH rule, judged against now (UTC clock by default).
+    """
     data, problems = content.load_content(root)
     facts, facts_problems = load_facts(root)
-    site, projects = data["site"], data["projects"]
+    site, projects, excluded = data["site"], data["projects"], data["excluded"]
     problems = problems + facts_problems
     if facts is not None:
         problems += prerules.check_tokens(site, projects, facts)
@@ -59,17 +63,24 @@ def run_pre(root: Path) -> list[Problem]:
         problems += prerules.check_claim_enforced(projects, facts)
     problems += prerules.check_claim_scope(projects)
     problems += prerules.check_known_limits(projects)
+    if facts is not None:
+        problems += estate.check_complete(projects, excluded, facts)
+        problems += estate.check_link(site, projects, excluded, facts)
+        problems += estate.check_diagram(projects, facts)
+        problems += estate.check_image_hash(projects, facts)
+    problems += assets.check_font_hash(root)
+    problems += assets.check_contrast(root)
+    if strict and facts is not None:
+        problems += assets.check_fresh(facts, now or datetime.now(UTC))
     return problems
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def main(argv: Sequence[str] | None = None, now: datetime | None = None) -> int:
     args = parse_args(argv)
     if args.post:
         print("post-build rules are not implemented yet", file=sys.stderr)
         return 2
-    if args.strict:
-        print("--strict rules are not implemented yet", file=sys.stderr)
-    problems = run_pre(args.root)
+    problems = run_pre(args.root, args.strict, now)
     for problem in problems:
         print(format_problem(problem))
     if problems:
