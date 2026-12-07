@@ -149,6 +149,8 @@ class SchemaViolationTest(ContentCase):
     def test_path_error_helper(self):
         self.assertIsNone(path_error("docs/a.md"))
         self.assertIsNotNone(path_error(""))
+        for bad in ("a/b\x00c", ".", "./a", "a/./b", "%2e%2e/x"):
+            self.assertIsNotNone(path_error(bad), bad)
 
 
 class ProseFieldsTest(ContentCase):
@@ -182,13 +184,13 @@ class ProseFieldsTest(ContentCase):
         self.assertEqual(paths, ["claim[0].text", "claim[0].verify"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ProseFieldsTolerantTest(ContentCase):
     def test_invalid_shapes_are_skipped(self):
         site = {"copy": "x"}
         projects = {"a": {"built": [1, "ok"], "summary": 5, "claim": {"text": "t"}}}
         expected = [("content/projects/a.toml", "built[1]", "ok")]
         self.assertEqual(list(prose_fields(site, projects)), expected)
+
+
+if __name__ == "__main__":
+    unittest.main()

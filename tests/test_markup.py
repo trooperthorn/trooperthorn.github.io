@@ -122,6 +122,13 @@ class MarkupTest(unittest.TestCase):
         self.assertNotIn("href", html)
         self.assertEqual([p.rule for p in problems], ["LINK"])
 
+    def test_malformed_bracketed_host_is_a_link_problem(self):
+        for url in ("https://[a", "https://a]b/x", "https://[zz]/x", "https://[/a"):
+            html, problems = render(f"see [x]({url}) now")
+            self.assertNotIn("href", html, url)
+            self.assertEqual([p.rule for p in problems], ["LINK"], url)
+            self.assertFalse(link_allowed(url), url)
+
     def test_number_format(self):
         self.assertEqual(format_number(1389), "1,389")
         html, problems = render("There are {n:ha_int_demo.tests.functions} tests.")

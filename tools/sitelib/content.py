@@ -153,8 +153,12 @@ def path_error(value: str) -> str | None:
         return "path uses a backslash"
     if value.startswith("/") or DRIVE_RE.match(value):
         return "path is absolute or has a drive letter"
-    if any(part in ("", "..") for part in value.split("/")):
-        return "path has an empty or '..' segment"
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        return "path has a control character"
+    if "%" in value:
+        return "path has a percent sign"
+    if any(part in ("", ".", "..") for part in value.split("/")):
+        return "path has an empty, '.' or '..' segment"
     return None
 
 

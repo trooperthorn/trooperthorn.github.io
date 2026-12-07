@@ -110,7 +110,7 @@ role = "..."                   # bare numbers are allowed outside tokens
 org = "..."
 from = 2003
 to = 2010                      # optional; omitted means present
-note = "..."
+note = "..."                   # optional
 ```
 
 ### `content/projects/<slug>.toml`
@@ -182,12 +182,13 @@ Claim: `{id, control, status, text, code?, test?, scope?, verify?, rank?}`
 
 Loading is `content.load_content(root)`, which returns
 `({"site", "projects", "excluded"}, problems)` and never raises on bad content:
-every violation is one `SCHEMA` problem (`<RULE> <file>: <message>`) naming the
+each violation is a `SCHEMA` problem (`<RULE> <file>: <message>`) naming the
 file relative to the root. A file stem that is not a slug, a missing file and
 unparseable TOML are also `SCHEMA` problems. Tier rules (`featured` needs
 `problem`, `why`, `built`, `known_limits`; `table` needs `group`; `rework` needs
-`upstream_ref`) are checked after the key and type checks, and only when those
-pass. Path fields (`docs`, `decisions`, claim `code` and `test`, `promote.when_paths`,
+`upstream_ref`) always run alongside the key and type checks, so one mistake can
+yield more than one problem (a misspelled `why` is an unknown key and a missing
+`why`). Path fields (`docs`, `decisions`, claim `code` and `test`, `promote.when_paths`,
 `image`) must be relative with forward slashes, no `..` segment and no drive
 letter. `content.prose_fields(site, projects)` yields `(file, field_path, text)`
 for every prose field; `[[career]]` is not prose.

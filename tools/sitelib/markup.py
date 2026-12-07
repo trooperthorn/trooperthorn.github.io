@@ -39,12 +39,16 @@ def _github_path_ok(path: str) -> bool:
 
 def link_allowed(url: str) -> bool:
     """True when url is https on an allowlisted host (and path, for GitHub)."""
-    parts = urlsplit(url)
-    if parts.scheme != "https" or not parts.hostname or parts.netloc != parts.hostname:
+    try:
+        parts = urlsplit(url)
+        hostname = parts.hostname
+    except ValueError:
         return False
-    if parts.hostname == GITHUB_HOST:
+    if parts.scheme != "https" or not hostname or parts.netloc != hostname:
+        return False
+    if hostname == GITHUB_HOST:
         return _github_path_ok(parts.path)
-    return parts.hostname in ALLOWED_HOSTS
+    return hostname in ALLOWED_HOSTS
 
 
 def format_number(value: int) -> str:
