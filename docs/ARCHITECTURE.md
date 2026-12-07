@@ -301,10 +301,17 @@ Field rules:
   boolean or list flags `host_network`, `privileged`, `full_access`,
   `docker_api`, `hassio_role`, `apparmor`, `ingress`, `homeassistant_config`
   read by line parsing (no YAML library).
+  Only top-level keys count, so a nested key of the same name is ignored; list flags
+  are read from inline or block lists, and `homeassistant_config` is also read from
+  a top-level `map:` entry (`homeassistant_config:rw` gives `"rw"`).
 - `tests.method`: `python-ast` counts `def test_*` and `async def test_*`
   functions under any `tests*/` folder; `ts-regex` counts `it(` and `test(`
   calls in `*.test.ts`, `*.spec.ts` and `test/**/*.ts`; both are summed when both
-  exist and the method is `python-ast+ts-regex`. `fork_added_functions` is the
+  exist and the method is `python-ast+ts-regex`. Only module-level and class-level
+  functions count, and `files` counts files that contain at least one test.
+  `count_tests` returns `{method, files, functions, skipped}`: files that fail to
+  parse are skipped and counted in `skipped`, and `method` is `null` when nothing
+  was found. `fork_added_functions` is the
   count at HEAD minus the count at the merge base, for forks.
 - `quality`: counts of `done`, `exempt`, `todo` from `quality_scale.yaml`
   (scalar `rule: done` form and mapping `rule:\n  status: done` form, tracked by
