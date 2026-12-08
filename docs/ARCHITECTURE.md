@@ -61,6 +61,8 @@ tests/
   test_*.py
 dist/                    build output, never committed (.gitignore)
 .github/workflows/       ci.yml  deploy.yml  refresh.yml
+.github/dependabot.yml   weekly updates for the action pins and the lint pin
+.github/ruff-requirements.txt  ruff for CI lint, pinned by version and hash
 ```
 
 Scripts are run as `python tools/<name>.py`; Python puts `tools/` on `sys.path`,
@@ -802,15 +804,33 @@ Implemented in `sitelib/diagram.py`:
 ## Workflows
 
 All actions pinned to full commit SHAs with a version comment; top-level
-`permissions: {}`; jobs request only what they need.
+`permissions: {}`; each job requests only what it needs; every checkout sets
+`persist-credentials: false`; workflow expressions reach shell scripts only
+through `env`, never inside a `run:` script. `tests/test_workflows.py` enforces
+these rules line by line, so a change that breaks one fails the unit tests.
 
-- `ci.yml` (pull request, push): unittest, ruff, `check --pre`, build,
-  `check --post`, build again into a second folder, byte comparison.
-- `deploy.yml` (push to main, manual): build job runs `check --pre --strict`,
-  build, `check --post --strict`, attests `dist/SHA256SUMS`, uploads the Pages
-  artifact; deploy job deploys it. Concurrency group `pages`.
-- `refresh.yml` (weekly, manual): collect, check, build, then open a pull request
-  with `drift.py` output as the body. It never deploys; Sean merges.
+- `ci.yml` (pull request, push to main; `contents: read`): on Python 3.11 (the
+  floor) and 3.14, unittest, ruff (installed with `--require-hashes` from
+  `.github/ruff-requirements.txt`), `check --pre`, build, `check --post`, build
+  again into `$RUNNER_TEMP`, and `diff -r` of the two builds.
+- `deploy.yml` (push to main, manual; concurrency group `pages`, never
+  cancelled): the build job (`contents: read`, `id-token: write`,
+  `attestations: write`) runs unittest, `check --pre --strict`, build,
+  `check --post --strict`, attests `dist/SHA256SUMS`, and uploads `dist/` as the
+  Pages artifact with hidden files (`.nojekyll` is listed in `SHA256SUMS`). The
+  deploy job (`pages: write`, `id-token: write`) deploys it. The strict FRESH
+  rule means a deploy fails when facts are more than 21 days old.
+- `refresh.yml` (Mondays 06:00 UTC, manual; `contents: write`,
+  `pull-requests: write`): copies the current facts, runs `collect.py` with the
+  job token, then the same gates as deploy, including `--strict`, because a pull
+  request opened with the job token does not trigger `ci.yml`. When `facts.json`
+  changed it pushes `refresh/<run id>` and opens a pull request whose body is the
+  `drift.py` report (also written to the job summary). It never deploys and
+  never merges; Sean merges. A newly public repository that is neither shown
+  nor excluded fails the completeness gate, so the run fails and no pull
+  request opens until it is classified.
+- `.github/dependabot.yml`: weekly updates for `github-actions` and for the
+  `pip` lint pin.
 
 ## Security posture of the site itself
 

@@ -1,0 +1,4 @@
+# CI lint only. The site itself has no dependencies. Hash is the manylinux x86_64 wheel
+# that ubuntu-latest installs; pip runs with --require-hashes --only-binary :all:.
+ruff==0.16.6 \
+    --hash=sha256:d72c591a96986ee4268860e2b7235082129ca5e4cb9cbba653a4b57c11893757

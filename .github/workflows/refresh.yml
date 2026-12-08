@@ -1,0 +1,78 @@
+name: Refresh facts
+
+on:
+  schedule:
+    # Mondays 06:00 UTC. Weekly keeps facts inside the 21-day freshness window deploy enforces.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Collect, gate and open a pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Keep the current facts for the drift report
+        run: cp data/facts.json "$RUNNER_TEMP/facts-before.json"
+
+      # collect.py reads GITHUB_TOKEN and sends it only to api.github.com.
+      - name: Collect
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python tools/collect.py
+
+      # A pull request opened with GITHUB_TOKEN does not trigger ci.yml, so the
+      # same gates run here, with the release-only rules deploy will apply.
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t .
+
+      - name: Pre-build gates
+        run: python tools/check.py --pre --strict
+
+      - name: Build
+        run: python tools/build.py
+
+      - name: Post-build gates
+        run: python tools/check.py --post --strict
+
+      - name: Drift report
+        run: |
+          python tools/drift.py "$RUNNER_TEMP/facts-before.json" data/facts.json > "$RUNNER_TEMP/drift.md"
+          cat "$RUNNER_TEMP/drift.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # Never deploys and never merges: the pull request waits for review.
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: refresh/${{ github.run_id }}
+        run: |
+          if git diff --quiet -- data/facts.json; then
+            echo "facts.json is unchanged; nothing to propose."
+            exit 0
+          fi
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add data/facts.json
+          git commit -m "Refresh collected facts"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Refresh collected facts" \
+            --body-file "$RUNNER_TEMP/drift.md"
