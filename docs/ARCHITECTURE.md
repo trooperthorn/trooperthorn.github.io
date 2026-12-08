@@ -624,7 +624,7 @@ not trip the repository-wide rules on themselves. `tests/fixtures/` and
 Offline. Reads content, facts, templates and static files and writes `dist/`:
 `index.html`, `security.html`, `method.html`, `404.html`,
 `projects/<slug>.html` for featured projects, `static/` (CSS, favicon, fonts),
-`images/` (copied from `data/images`), `facts.json`, `.nojekyll`, and
+`images/` (reviewed images only, see Output below), `facts.json`, `.nojekyll`, and
 `SHA256SUMS` (sha256 of every other file, sorted by path, excluding itself).
 All internal links are root-absolute (`/static/site.css`). Every value is
 HTML-escaped; prose passes through `sitelib/markup.py`. SVG diagrams use classes
@@ -642,8 +642,10 @@ the summary does not carry:
   order from the Pages section, the skip link, header nav, `<main>` and footer.
 - Content or facts that fail to load, a missing template, a prose problem (`TOKEN`,
   `LINK`) or a `PROMOTE` problem fails the build and leaves no `dist/`. A pre-existing
-  output folder is replaced only when it is empty or holds a `.nojekyll` marker; anything
-  else is a `BUILD` problem.
+  output folder is deleted and replaced only when it is a folder that is empty or holds
+  both a `.nojekyll` marker and a `SHA256SUMS` file. It is refused, with one `BUILD`
+  problem per reason, when it is not a folder, is non-empty without both markers,
+  contains `.git`, or is the repository root or a folder above it.
 - Promotion (`promote.apply_promotions(projects, facts)`, input not modified): a
   non-featured project whose `promote.when_paths` are all `true` in
   `facts.repos.<repo>.paths` becomes featured with the `order` of `promote.replaces`,
@@ -658,8 +660,11 @@ the summary does not carry:
   `visually-hidden` word. The threat-model index lists `docs` entries whose label contains
   "threat model". With `ai.disclosure = "off"` the How I build section, the authorship
   totals and the per-project authorship line are omitted.
-- Output: text files from `static/` are copied with CRLF normalised to LF; `data/images/`
-  goes to `images/`; `facts.json` is a copy of `data/facts.json`; `SHA256SUMS` uses the
+- Output: text files from `static/` are copied with CRLF normalised to LF; only images
+  that content marks `reviewed = true` on a featured project are copied, from
+  `data/images/<repo>/<path>` to `images/<repo>/<path>`, and a path that resolves
+  outside `data/images/` or is not a file is skipped, so nothing else under
+  `data/images/` is published; `facts.json` is a copy of `data/facts.json`; `SHA256SUMS` uses the
   `sha256sum -c` format, sorted by path, and does not list itself.
 - The hero diagram (`sitelib/diagram.py`, see Hero diagram below) is embedded by
   `render.diagram_html(ctx, scope)`: the index hero uses scope `featured`, `security.html`
