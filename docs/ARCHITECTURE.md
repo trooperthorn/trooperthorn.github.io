@@ -312,8 +312,11 @@ Field rules:
   extension, and in files with one of those extensions under a folder named `test`,
   `tests` or `__tests__`. The walk never descends into `node_modules`, `dist`,
   `build`, `coverage`, `vendor`, `__pycache__`, `venv`, symlinked folders, or any
-  folder whose name starts with `.`. Both methods are summed when both exist and the
-  method is `python-ast+js-regex`. Only module-level and class-level
+  folder whose name starts with `.` (this hidden-folder rule applies to test
+  discovery only; `analyze.hygiene` still scans dot-folders other than `.git`). Both methods are summed when both exist and the
+  method is `python-ast+js-regex`. The value `js-regex` replaces the earlier
+  `ts-regex`; `SCHEMA` stays 1, so a `facts.json` collected before that change may
+  still hold `ts-regex` until it is collected again. Only module-level and class-level
   functions count, and `files` counts files that contain at least one test.
   `count_tests` returns `{method, files, functions, skipped}`: files that fail to
   parse are skipped and counted in `skipped`, and `method` is `null` when nothing

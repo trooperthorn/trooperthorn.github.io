@@ -80,9 +80,19 @@ class CountTestsTest(TreeCase):
         self.assertEqual(result["files"], 8)
         self.assertEqual(result["functions"], 11)
         self.assertEqual(result["skipped"], 0)
+        files = analyze._walk(self.root, skip_hidden=True)
+        self.assertEqual(analyze.count_python_tests(self.root, files), (4, 6, 0))
+        self.assertEqual(analyze.count_js_tests(self.root, files), (4, 5, 0))
+
+    def test_name_rule_alone_counts_outside_tests_folder(self):
+        self.put("pkg/z_test.py", "def test_a(): pass\n")
+        self.put("pkg/test_q.py", "def test_b(): pass\n")
+        self.put("pkg/helper.py", "def test_c(): pass\n")
+        result = analyze.count_tests(self.root)
+        self.assertEqual((result["files"], result["functions"]), (2, 2))
 
     def test_file_matching_both_python_rules_counts_once(self):
-        self.put("tests/test_a.py", "def test_a(): pass\n")
+        self.put("tests/unit/z_test.py", "def test_a(): pass\n")
         result = analyze.count_tests(self.root)
         self.assertEqual(result, {"method": "python-ast", "files": 1, "functions": 1, "skipped": 0})
 
@@ -473,6 +483,14 @@ class HygieneTest(TreeCase):
         self.put("big.txt", "10.1.2.3\n" + "x" * (2 * 1024 * 1024))
         (self.root / "latin.txt").write_bytes(b"10.1.2.3 \xff\n")
         self.assertEqual(self.rules(), [])
+
+    def test_scans_hidden_folders_other_than_git(self):
+        self.put(".github/workflows/x.yml", "host: 10.1.2.3\n")
+        self.put(".devcontainer/a.json", "db.internal\n")
+        self.assertEqual(
+            self.rules(),
+            [("internal_host", ".devcontainer/a.json"), ("rfc1918", ".github/workflows/x.yml")],
+        )
 
     def test_sorted_unique(self):
         self.put("z.md", "10.1.1.1 10.2.2.2\n")

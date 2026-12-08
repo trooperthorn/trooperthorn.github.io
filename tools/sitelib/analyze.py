@@ -33,14 +33,19 @@ APP_FLAGS = (
 )
 
 
-def _walk(root: Path, skip: frozenset[str] = SKIP_DIRS) -> list[Path]:
-    """Return every file under root, sorted, without descending into the skip folders."""
+def _walk(
+    root: Path, skip: frozenset[str] = SKIP_DIRS, skip_hidden: bool = False
+) -> list[Path]:
+    """Return every file under root, sorted, without descending into the skip folders.
+
+    With skip_hidden, folders whose name starts with a dot are skipped too.
+    """
     found: list[Path] = []
     for child in sorted(root.iterdir(), key=lambda p: p.name):
         if child.is_dir():
-            hidden = child.name.startswith(".")
+            hidden = skip_hidden and child.name.startswith(".")
             if child.name not in skip and not hidden and not child.is_symlink():
-                found.extend(_walk(child, skip))
+                found.extend(_walk(child, skip, skip_hidden))
         elif child.is_file():
             found.append(child)
     return found
@@ -78,40 +83,63 @@ def _is_py_test(root: Path, path: Path) -> bool:
     return _in_dir(root, path, lambda n: n.startswith("tests"))
 
 
+def _count_py_file(path: Path) -> int | None:
+    text = _read(path)
+    if text is None:
+        return None
+    try:
+        return _count_python(text)
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+
+
+def count_python_tests(root: Path, files: list[Path]) -> tuple[int, int, int]:
+    """Return (files with tests, test functions, skipped files) for Python test files."""
+    n_files = n_funcs = skipped = 0
+    for path in files:
+        if path.suffix != ".py" or not _is_py_test(root, path):
+            continue
+        count = _count_py_file(path)
+        if count is None:
+            skipped += 1
+        elif count:
+            n_files += 1
+            n_funcs += count
+    return n_files, n_funcs, skipped
+
+
+def count_js_tests(root: Path, files: list[Path]) -> tuple[int, int, int]:
+    """Return (files with tests, test calls, skipped files) for JavaScript and TypeScript."""
+    n_files = n_funcs = skipped = 0
+    for path in files:
+        if path.suffix == ".py" or not _is_js_test(root, path):
+            continue
+        text = _read(path)
+        if text is None:
+            skipped += 1
+            continue
+        count = len(TS_CALL.findall(text))
+        if count:
+            n_files += 1
+            n_funcs += count
+    return n_files, n_funcs, skipped
+
+
 def count_tests(root: Path) -> dict[str, Any]:
     """Count test functions: {method, files, functions, skipped}; method is None if no tests."""
-    py_files = py_funcs = ts_files = ts_funcs = skipped = 0
-    for path in _walk(root):
-        if path.suffix == ".py" and _is_py_test(root, path):
-            text = _read(path)
-            try:
-                count = _count_python(text) if text is not None else None
-            except (SyntaxError, ValueError, RecursionError):
-                count = None
-            if count is None:
-                skipped += 1
-            elif count:
-                py_files += 1
-                py_funcs += count
-        elif _is_js_test(root, path):
-            text = _read(path)
-            if text is None:
-                skipped += 1
-                continue
-            count = len(TS_CALL.findall(text))
-            if count:
-                ts_files += 1
-                ts_funcs += count
+    files = _walk(root, skip_hidden=True)
+    py_files, py_funcs, py_skipped = count_python_tests(root, files)
+    js_files, js_funcs, js_skipped = count_js_tests(root, files)
     methods = []
     if py_files:
         methods.append("python-ast")
-    if ts_files:
+    if js_files:
         methods.append("js-regex")
     return {
         "method": "+".join(methods) or None,
-        "files": py_files + ts_files,
-        "functions": py_funcs + ts_funcs,
-        "skipped": skipped,
+        "files": py_files + js_files,
+        "functions": py_funcs + js_funcs,
+        "skipped": py_skipped + js_skipped,
     }
 
 
