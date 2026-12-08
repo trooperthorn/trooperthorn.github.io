@@ -100,8 +100,10 @@ class Builder:
         self.edges: list[Edge] = []
 
     def node(self, key: str, zone: str, label: str) -> str:
+        """Reuse a node with the same key, or the same zone and label in any letter case."""
         for existing in self.nodes:
-            if existing["key"] == key:
+            same_label = str(existing["label"]).casefold() == label.casefold()
+            if existing["key"] == key or (existing["zone"] == zone and same_label):
                 return str(existing["id"])
         ident = f"n{len(self.nodes)}"
         self.nodes.append({"id": ident, "key": key, "zone": zone, "label": label})

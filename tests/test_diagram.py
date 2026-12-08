@@ -74,6 +74,18 @@ class ModelTest(unittest.TestCase):
         for zone, ids in zones.items():
             self.assertTrue(all(nodes[i]["zone"] == zone for i in ids))
 
+    def test_a_transport_to_core_reuses_the_core_node_in_any_letter_case(self):
+        items = {
+            "a": project("app", transports=[{"kind": "internal", "to": "Home Assistant Core"}]),
+            "b": project("app", order=2,
+                         transports=[{"kind": "internal", "to": "home assistant core"}]),
+        }  # fmt: skip
+        mdl = diagram.model(items, facts(), "featured")
+        labels = [n["label"].casefold() for n in mdl["nodes"]]
+        self.assertEqual(labels.count("home assistant core"), 1)
+        core = next(n["id"] for n in mdl["nodes"] if n["key"] == "core")
+        self.assertTrue(all(e["dst"] == core for e in mdl["edges"]))
+
     def test_cards_attach_to_a_browser_node_in_the_lan(self):
         items = {"c": project("card", transports=transports("lan_tcp"))}
         mdl = diagram.model(items, facts(), "featured")
