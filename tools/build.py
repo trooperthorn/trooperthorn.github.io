@@ -54,12 +54,29 @@ def copy_tree(source: Path, target: Path) -> None:
             copy_file(path, target / path.relative_to(source))
 
 
-def prepare_out(out: Path) -> list[Problem]:
+def unsafe_out(out: Path, root: Path) -> list[Problem]:
+    """Reasons not to delete out: not a previous build, a repository, or root or its ancestor."""
+    if not out.exists():
+        return []
+    reasons = []
+    resolved, base = out.resolve(), root.resolve()
+    if not out.is_dir():
+        reasons.append("it is not a folder")
+    elif any(out.iterdir()) and not ((out / NOJEKYLL).exists() and (out / SUMS).is_file()):
+        reasons.append(f"it has no {NOJEKYLL} and {SUMS} build markers")
+    if (out / ".git").exists():
+        reasons.append("it contains .git")
+    if resolved == base or resolved in base.parents:
+        reasons.append("it is the repository root or contains it")
+    message = "refusing to replace this folder: "
+    return [Problem(RULE, str(out), message + reason) for reason in reasons]
+
+
+def prepare_out(out: Path, root: Path) -> list[Problem]:
     """Empty a previous build folder. Refuses a non-empty folder that is not a build."""
-    if out.exists() and (
-        not out.is_dir() or (any(out.iterdir()) and not (out / NOJEKYLL).exists())
-    ):
-        return [Problem(RULE, str(out), f"refusing to replace a folder with no {NOJEKYLL} marker")]
+    problems = unsafe_out(out, root)
+    if problems:
+        return problems
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -105,11 +122,29 @@ def write_pages(ctx: render.Context, out: Path) -> None:
         )
 
 
-def copy_assets(root: Path, out: Path) -> None:
-    for name in ("static", "data/images"):
-        folder = root / name
-        if folder.is_dir():
-            copy_tree(folder, out / ("images" if name == "data/images" else name))
+def reviewed_images(ctx: render.Context) -> list[tuple[str, str]]:
+    """(repo, path) of every image that content marks reviewed on a project that has a page."""
+    found = []
+    for _slug, project in render.ordered(ctx.projects, "featured"):
+        for image in project.get("image", []):
+            if image.get("reviewed") is True:
+                found.append((project["repo"], image["path"]))
+    return sorted(set(found))
+
+
+def copy_images(ctx: render.Context, root: Path, out: Path) -> None:
+    """Publish only reviewed images listed by content, never other files under data/images."""
+    base = (root / "data" / "images").resolve()
+    for repo, rel in reviewed_images(ctx):
+        source = (base / repo / rel).resolve()
+        if base in source.parents and source.is_file():
+            copy_file(source, out / "images" / repo / rel)
+
+
+def copy_assets(ctx: render.Context, root: Path, out: Path) -> None:
+    if (root / "static").is_dir():
+        copy_tree(root / "static", out / "static")
+    copy_images(ctx, root, out)
     copy_file(root / "data" / "facts.json", out / "facts.json")
     write_text(out / NOJEKYLL, "")
 
@@ -119,14 +154,14 @@ def build(root: Path, out: Path) -> list[Problem]:
     ctx, problems = make_context(root)
     if ctx is None or problems:
         return problems
-    problems = prepare_out(out)
+    problems = prepare_out(out, root)
     if problems:
         return problems
     write_pages(ctx, out)
     if ctx.problems:
         shutil.rmtree(out)
         return list(dict.fromkeys(ctx.problems))
-    copy_assets(root, out)
+    copy_assets(ctx, root, out)
     write_text(out / SUMS, sums_text(out))
     return []
 

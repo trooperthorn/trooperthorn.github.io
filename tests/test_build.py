@@ -319,6 +319,55 @@ class EscapingTest(SiteCase):
             self.assertNotIn("javascript:", path.read_text(encoding="utf-8"), path.name)
 
 
+class SafetyTest(SiteCase):
+    def test_unreviewed_and_unlisted_images_are_not_published(self):
+        stray = self.root / "data" / "images" / "ha_int_demo" / "internal.png"
+        stray.write_bytes(b"x")
+        gone = self.root / "data" / "images" / "dropped_repo" / "a.png"
+        gone.parent.mkdir(parents=True)
+        gone.write_bytes(b"x")
+        self.build_ok()
+        self.assertFalse((self.dist / "images" / "ha_int_demo" / "internal.png").exists())
+        self.assertFalse((self.dist / "images" / "dropped_repo").exists())
+        self.assertIn("images/ha_int_demo/Screenshots/main-ui.png", self.read("SHA256SUMS"))
+
+    def test_image_marked_unreviewed_is_not_published(self):
+        self.edit("content/projects/demo-panel.toml", "reviewed = true", "reviewed = false")
+        self.build_ok()
+        self.assertFalse((self.dist / "images").exists())
+        self.assertNotIn("images/", self.read("SHA256SUMS"))
+
+    def test_refuses_output_folder_that_is_a_repository_or_the_root(self):
+        self.dist.mkdir()
+        (self.dist / ".nojekyll").write_text("", encoding="utf-8")
+        (self.dist / ".git").mkdir()
+        code, lines = run_build(self.root)
+        self.assertEqual(code, 1)
+        self.assertTrue((self.dist / ".git").is_dir())
+        (self.root / ".nojekyll").write_text("", encoding="utf-8")
+        code, lines = run_build(self.root, "--out", ".")
+        self.assertEqual(code, 1)
+        self.assertTrue((self.root / "content").is_dir())
+
+    def test_facts_url_on_a_host_outside_the_allowlist_is_not_linked(self):
+        facts = self.load_facts()
+        facts["repos"]["ha_int_demo"]["html_url"] = "https://evil.example/x"
+        self.save_facts(facts)
+        self.build_ok()
+        for path in self.html_files():
+            self.assertNotIn("evil.example", path.read_text(encoding="utf-8"), path.name)
+
+    def test_attestation_command_uses_the_site_handle(self):
+        facts = self.load_facts()
+        del facts["repos"]["ha_int_demo"]["html_url"]
+        self.save_facts(facts)
+        self.edit("content/site.toml", 'handle = "trooperthorn"', 'handle = "someoneelse"')
+        self.build_ok()
+        page = self.read("projects/demo-panel.html")
+        self.assertIn("--repo someoneelse/ha_int_demo", page)
+        self.assertNotIn("--repo trooperthorn/", page)
+
+
 class PromoteTest(SiteCase):
     def test_promoted_project_takes_the_slot_when_every_path_exists(self):
         self.add_new_project({"docs/security.md": True, "docs/threat-model.md": True})

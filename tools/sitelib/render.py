@@ -120,8 +120,8 @@ def plain(ctx: Context, text: str, file: str) -> str:
 
 
 def safe_url(url: object) -> str | None:
-    """The url when it is an https URL without whitespace or control characters."""
-    if not isinstance(url, str) or not url.startswith("https://"):
+    """The url when it is an allowlisted https URL without whitespace or control characters."""
+    if not isinstance(url, str) or not url.startswith("https://") or not markup.link_allowed(url):
         return None
     if any(ch.isspace() or ord(ch) < 32 for ch in url):
         return None
@@ -142,7 +142,8 @@ def repo_facts(ctx: Context, project: Project) -> dict[str, Any]:
 
 def repo_url(ctx: Context, project: Project) -> str:
     facts = repo_facts(ctx, project)
-    return facts.get("html_url") or f"https://github.com/trooperthorn/{project['repo']}"
+    handle = ctx.site["person"]["handle"]
+    return facts.get("html_url") or f"https://github.com/{handle}/{project['repo']}"
 
 
 def blob_url(ctx: Context, project: Project, path: str, anchor: str | None = None) -> str:

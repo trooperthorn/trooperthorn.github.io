@@ -190,7 +190,9 @@ def evidence_html(ctx: Context, project: Project) -> str:
     facts = repo_facts(ctx, project)
     coverage = facts.get("coverage_gate")
     gate = f"{num(coverage)}% minimum" if is_count(coverage) else "None declared."
-    assets, command = release_assets_html(facts, f"trooperthorn/{project['repo']}")
+    assets, command = release_assets_html(
+        facts, f"{ctx.site['person']['handle']}/{project['repo']}"
+    )
     rows = [
         ("Tests", tests_line(facts)),
         ("Quality scale", quality_line(facts)),

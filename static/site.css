@@ -85,9 +85,10 @@ th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.6rem; border-b
 .matrix td { text-align: center; }
 
 @media (max-width: 40rem) {
-  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; }
+  table.stack, table.stack tbody, table.stack tr, table.stack th, table.stack td { display: block; width: 100%; }
   table.stack thead { position: absolute; left: -999rem; }
   table.stack tr { padding: 0.5rem 0; border-bottom: 1px solid var(--rule-strong); }
+  table.stack th[scope="row"] { border: 0; padding: 0.15rem 0; }
   table.stack td { border: 0; padding: 0.15rem 0; }
   table.stack td::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 600; }
 }
