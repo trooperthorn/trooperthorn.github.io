@@ -32,7 +32,7 @@ class CountTestsTest(TreeCase):
             "    def not_a_test(self): pass\n",
         )
         self.put("tests/unit/test_b.py", "def test_five(): pass\n")
-        self.put("src/test_outside.py", "def test_ignored(): pass\n")
+        self.put("src/helper.py", "def test_ignored(): pass\n")
         result = analyze.count_tests(self.root)
         self.assertEqual(result, {"method": "python-ast", "files": 2, "functions": 5, "skipped": 0})
 
@@ -49,7 +49,7 @@ class CountTestsTest(TreeCase):
         self.put("test/c.ts", "test('w', () => {});\n")
         self.put("src/plain.ts", "it('not counted', () => {});\n")
         result = analyze.count_tests(self.root)
-        self.assertEqual(result["method"], "ts-regex")
+        self.assertEqual(result["method"], "js-regex")
         self.assertEqual(result["files"], 3)
         self.assertEqual(result["functions"], 4)
 
@@ -57,8 +57,34 @@ class CountTestsTest(TreeCase):
         self.put("tests/test_a.py", "def test_a(): pass\n")
         self.put("web/x.test.ts", "it('a', () => {});\n")
         result = analyze.count_tests(self.root)
-        self.assertEqual(result["method"], "python-ast+ts-regex")
+        self.assertEqual(result["method"], "python-ast+js-regex")
         self.assertEqual(result["functions"], 2)
+
+    def test_pytest_and_jest_discovery(self):
+        py = "def test_a(): pass\ndef test_b(): pass\n"
+        self.put("tools/test_tools.py", py)
+        self.put("apps/x/test_y.py", "def test_c(): pass\n")
+        self.put("pkg/z_test.py", py)
+        self.put("tests/test_a.py", "def test_d(): pass\n")
+        self.put("tests/conftest.py", "def fixture(): pass\n")
+        self.put("src/a.test.js", "it('a', () => {});\n")
+        self.put("src/b.spec.mjs", "test('b', () => {});\ntest('c', () => {});\n")
+        self.put("test/c.ts", "it('d', () => {});\n")
+        self.put("__tests__/d.jsx", "it('e', () => {});\n")
+        self.put("node_modules/pkg/e.test.js", "it('x', () => {});\n")
+        self.put("dist/f.test.js", "it('x', () => {});\n")
+        self.put(".hidden/g.test.js", "it('x', () => {});\n")
+        self.put("vendor/h_test.py", "def test_x(): pass\n")
+        result = analyze.count_tests(self.root)
+        self.assertEqual(result["method"], "python-ast+js-regex")
+        self.assertEqual(result["files"], 8)
+        self.assertEqual(result["functions"], 11)
+        self.assertEqual(result["skipped"], 0)
+
+    def test_file_matching_both_python_rules_counts_once(self):
+        self.put("tests/test_a.py", "def test_a(): pass\n")
+        result = analyze.count_tests(self.root)
+        self.assertEqual(result, {"method": "python-ast", "files": 1, "functions": 1, "skipped": 0})
 
     def test_no_tests(self):
         self.assertIsNone(analyze.count_tests(self.root)["method"])

@@ -15,7 +15,11 @@ from typing import Any
 from sitelib.content import path_error
 from sitelib.problems import Problem
 
-SKIP_DIRS = frozenset({".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"})
+SKIP_DIRS = frozenset(
+    {".git", "node_modules", "__pycache__", "venv", "dist", "build", "coverage", "vendor"}
+)
+JS_SUFFIXES = (".ts", ".tsx", ".js", ".mjs", ".cjs", ".jsx")
+JS_TEST_NAMES = tuple(f".{kind}{suffix}" for kind in ("test", "spec") for suffix in JS_SUFFIXES)
 TS_CALL = re.compile(r"(?<![\w.$])(?:it|test)\s*(?:\.\w+\s*)?\(")
 APP_FLAGS = (
     "host_network",
@@ -34,7 +38,8 @@ def _walk(root: Path, skip: frozenset[str] = SKIP_DIRS) -> list[Path]:
     found: list[Path] = []
     for child in sorted(root.iterdir(), key=lambda p: p.name):
         if child.is_dir():
-            if child.name not in skip and not child.is_symlink():
+            hidden = child.name.startswith(".")
+            if child.name not in skip and not hidden and not child.is_symlink():
                 found.extend(_walk(child, skip))
         elif child.is_file():
             found.append(child)
@@ -67,11 +72,17 @@ def _count_python(source: str) -> int:
     return _count_body(ast.parse(source).body)
 
 
+def _is_py_test(root: Path, path: Path) -> bool:
+    if path.name.startswith("test_") or path.stem.endswith("_test"):
+        return True
+    return _in_dir(root, path, lambda n: n.startswith("tests"))
+
+
 def count_tests(root: Path) -> dict[str, Any]:
     """Count test functions: {method, files, functions, skipped}; method is None if no tests."""
     py_files = py_funcs = ts_files = ts_funcs = skipped = 0
     for path in _walk(root):
-        if path.suffix == ".py" and _in_dir(root, path, lambda n: n.startswith("tests")):
+        if path.suffix == ".py" and _is_py_test(root, path):
             text = _read(path)
             try:
                 count = _count_python(text) if text is not None else None
@@ -82,7 +93,7 @@ def count_tests(root: Path) -> dict[str, Any]:
             elif count:
                 py_files += 1
                 py_funcs += count
-        elif path.suffix == ".ts" and _is_ts_test(root, path):
+        elif _is_js_test(root, path):
             text = _read(path)
             if text is None:
                 skipped += 1
@@ -95,7 +106,7 @@ def count_tests(root: Path) -> dict[str, Any]:
     if py_files:
         methods.append("python-ast")
     if ts_files:
-        methods.append("ts-regex")
+        methods.append("js-regex")
     return {
         "method": "+".join(methods) or None,
         "files": py_files + ts_files,
@@ -104,10 +115,11 @@ def count_tests(root: Path) -> dict[str, Any]:
     }
 
 
-def _is_ts_test(root: Path, path: Path) -> bool:
-    if path.name.endswith((".test.ts", ".spec.ts")):
+def _is_js_test(root: Path, path: Path) -> bool:
+    if path.name.endswith(JS_TEST_NAMES):
         return True
-    return _in_dir(root, path, lambda n: n in ("test", "tests"))
+    in_test_dir = _in_dir(root, path, lambda n: n in ("test", "tests", "__tests__"))
+    return in_test_dir and path.suffix in JS_SUFFIXES
 
 
 def manifest(root: Path) -> dict[str, Any] | None:

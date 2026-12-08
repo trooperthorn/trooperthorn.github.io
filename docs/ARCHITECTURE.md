@@ -305,9 +305,15 @@ Field rules:
   are read from inline or block lists, and `homeassistant_config` is also read from
   a top-level `map:` entry (`homeassistant_config:rw` gives `"rw"`).
 - `tests.method`: `python-ast` counts `def test_*` and `async def test_*`
-  functions under any `tests*/` folder; `ts-regex` counts `it(` and `test(`
-  calls in `*.test.ts`, `*.spec.ts` and `test/**/*.ts`; both are summed when both
-  exist and the method is `python-ast+ts-regex`. Only module-level and class-level
+  functions in every `.py` file named `test_*.py` or `*_test.py` anywhere in the
+  tree, plus every `.py` file under a folder whose name starts with `tests`; a file
+  matching both rules is counted once. `js-regex` counts `it(` and `test(` calls in
+  files named `*.test.*` or `*.spec.*` with a `ts`, `tsx`, `js`, `mjs`, `cjs` or `jsx`
+  extension, and in files with one of those extensions under a folder named `test`,
+  `tests` or `__tests__`. The walk never descends into `node_modules`, `dist`,
+  `build`, `coverage`, `vendor`, `__pycache__`, `venv`, symlinked folders, or any
+  folder whose name starts with `.`. Both methods are summed when both exist and the
+  method is `python-ast+js-regex`. Only module-level and class-level
   functions count, and `files` counts files that contain at least one test.
   `count_tests` returns `{method, files, functions, skipped}`: files that fail to
   parse are skipped and counted in `skipped`, and `method` is `null` when nothing
