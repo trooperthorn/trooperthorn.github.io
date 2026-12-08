@@ -1,0 +1,200 @@
+repo = "ha_Int_soc"
+title = "HA SOC"
+kind = "integration"
+origin = "original"
+tier = "featured"
+order = 1
+
+summary = "A Home Assistant integration that adds a security operations panel: account and session control, a hash-chained audit log, detections and risk scores, advisory vulnerability and code findings, and optional host firewall changes through a companion app."
+
+problem = "Home Assistant runs locks, cameras and alarm panels, yet the only lever it gives an owner over what an account can reach is whether that account is an administrator, and it keeps no audit trail that an owner could check for tampering. Several of the finer controls it appears to offer, such as hiding a dashboard, only change what a screen shows. HA SOC adds the missing security operations layer, and its security notes say which of its controls the server enforces and which only change the screen."
+
+why = "It gates its own commands on the server, keeps a tamper-evident audit trail, and says which of its controls are enforced and which are cosmetic, on a platform whose only access lever is whether an account is an administrator."
+
+built = [
+  "A sidebar panel in TypeScript and Lit, backed by its own WebSocket API and versioned storage. Every command checks the caller in the server-side handler: {n:ha_Int_soc.probes.ws_soc_access} handlers use `require_soc_access` (an administrator, plus HA SOC's access level, which defaults to owner-only and is treated as owner-only while HA SOC is not loaded), {n:ha_Int_soc.probes.ws_owner} use `require_owner`, and only `ha_soc/access/info` and `ha_soc/version/get` accept any administrator, so a blocked administrator can see why.",
+  "An audit log in daily JSON Lines files. Each record carries a sequence number and the `SHA-256` of the previous hash plus its own sorted-key JSON. Files roll over at 32 MiB, retention defaults to 90 days and 200 MiB, and a retention anchor keeps the remaining chain verifiable after old files expire. Verification reads the files from disk and names what it found: `hash_mismatch`, `corrupt_record`, `tail_truncated`, `chain_reset` or `anchor_inconsistent`. Before a record is buffered, values under credential-shaped keys in recorded service calls, and under HA SOC's own secret setting keys, are replaced with `[redacted]`. Records can also be exported off the host over syslog as JSON or CEF; that export is best effort, and its sequence numbers let the receiver spot a gap.",
+  "Detection rules and an additive, capped risk score for each user. Most detection factors lose points over time on a half-life, while a few, such as privilege escalation and the open-detections catch-all, stay flat while they apply. The applied points of the factors listed with a score add up to it, and a whole-install posture score maps to a grade from A to F.",
+  "Advisory findings for a person to confirm or dismiss: a static scanner with {n:ha_Int_soc.probes.scanner_rules} AST rules mapped to CWEs, four of which flag one integration touching another's config entries, `hass.data` slot, storage files or `Store` keys, or a file call that names `secrets.yaml`, and CVE lookups against the NVD CVE API 2.0 through a curated vendor-level CPE map.",
+  "An optional HA SOC Probe app, the only component that runs iptables. Core proposes a rule change; the app applies it in its own `HA_SOC_RULES` chain, arms a local revert timer (45 seconds by default) and replays that chain's saved contents unless the owner confirms in time. Core accepts the app's calls only in the Supervisor's system-user context, which every app calling through the Supervisor proxy shares, so it also pins a pairing secret on the first such call and compares later secrets with `hmac.compare_digest`. Each call this check rejects is written to the audit log.",
+  "CI runs pytest, CodeQL, Bandit, npm audit and ShellCheck, rebuilds the frontend bundle and fails on any drift, and fails when Grype finds a High or Critical vulnerability in either companion app image (the Probe, and the HA SOC Terminal shell app), apart from advisories listed one by one with a dated reason in `.grype.yaml`. Releases ship an SPDX SBOM, a `SHA256SUMS` file and build provenance attestations.",
+]
+
+known_limits = [
+  "The audit chain is tamper evidence, not tamper proofing. Anything with the same filesystem access, such as a shell app, a Samba share or root on the host, can rewrite the records, the chain head and every hash so that they verify again; only a copy exported off the host as records are written resists that.",
+  "Home Assistant runs every integration in one Python process, so HA SOC cannot stop another integration from reading its secrets in memory. The scanner flags some routes such a read could take (another integration's config entry data, `hass.data` slot, storage file or `Store` key), but not a read through a config entry's runtime data, and a string-built call or a name held in a variable or constant evades it.",
+  "Home Assistant has no hook to require a second factor at sign-in. The MFA policy can only deactivate a non-owner administrator after a grace period, and that action is off by default.",
+  "Dashboard and view visibility set through HA SOC is cosmetic: any signed-in user can still read a dashboard's full configuration through core's own `lovelace/config` command.",
+  "Vulnerability matching works at vendor level through a curated CPE map, so a match is a candidate rather than a verdict, and no match is not evidence that a device is safe.",
+  "The repository records no live run of the Probe app under its own AppArmor profile; the live runs it records used the default Docker profile. Some Probe privilege facts listed in the security notes, such as which iptables backend the current base image ships, are not re-verified.",
+]
+
+[[transports]]
+kind = "internal"
+to = "Home Assistant Core"
+label = "WebSocket API, panel and storage"
+
+[[transports]]
+kind = "internal"
+to = "HA SOC Probe app"
+label = "Supervisor-proxied service calls"
+aux = true
+
+[[transports]]
+kind = "cloud_https"
+to = "NVD CVE API"
+label = "CVE lookups, on by default with an off switch"
+aux = true
+
+[[transports]]
+kind = "cloud_https"
+to = "GitHub API"
+label = "Provenance signals, only when a token is set"
+aux = true
+
+[[transports]]
+kind = "cloud_https"
+to = "Observe"
+label = "OTLP push of system detail, off by default"
+aux = true
+
+[[transports]]
+kind = "lan_tcp"
+to = "UniFi console and devices"
+label = "Local API, HTTPS by default; device SSH off by default"
+aux = true
+
+[[transports]]
+kind = "lan_tcp"
+to = "Syslog collector"
+label = "Audit export as JSON or CEF over TCP, TLS or UDP; off by default"
+aux = true
+
+[[docs]]
+label = "Security design notes"
+path = "docs/security.md"
+
+[[docs]]
+label = "Threat model"
+path = "docs/THREAT-MODEL.md"
+
+[[docs]]
+label = "Security policy"
+path = "SECURITY.md"
+
+[[docs]]
+label = "NIST SP 800-53 and SOC 2 crosswalk (documentation, not a certification)"
+path = "docs/NIST-SOC2-CONTROL-MATRIX.md"
+
+[[docs]]
+label = "CEF syslog export schema"
+path = "docs/CEF-SCHEMA.md"
+
+[[decisions]]
+label = "D-1: Probe calls need the Supervisor context and a pinned secret"
+path = "docs/HA-SOC-Security-Work-Plan.md"
+anchor = "d-1--probe-authentication-model"
+
+[[decisions]]
+label = "D-4: Host firewall control is owner-only"
+path = "docs/HA-SOC-Security-Work-Plan.md"
+anchor = "d-4--privilege-tier-for-host-firewall-mutation"
+
+[[decisions]]
+label = "D-12: NVD lookups stay on, disclosed, with an off switch"
+path = "docs/HA-SOC-Security-Work-Plan.md"
+anchor = "d-12--outbound-lookups-nvd-today-osv-later"
+
+[[decisions]]
+label = "D-18: MFA policy and external authentication"
+path = "docs/HA-SOC-Security-Work-Plan.md"
+anchor = "d-18--mfa-policy-and-external-authentication"
+
+[[decisions]]
+label = "D-23: Owner-only when the target is an administrator or the action rewrites configuration"
+path = "docs/HA-SOC-Security-Work-Plan.md"
+anchor = "d-23--owner-only-for-the-other-destructive-commands"
+
+[[probe]]
+id = "ws_soc_access"
+path = "custom_components/ha_soc/websocket_api.py"
+method = "ast_decorated"
+arg = "require_soc_access"
+
+[[probe]]
+id = "ws_owner"
+path = "custom_components/ha_soc/websocket_api.py"
+method = "ast_decorated"
+arg = "require_owner"
+
+[[probe]]
+id = "scanner_rules"
+path = "custom_components/ha_soc/scanner.py"
+method = "literal_count"
+arg = "def _rule_"
+
+[[claim]]
+id = "ws-gating"
+control = "access"
+status = "enforced"
+rank = 1
+text = "Under the default access level, every handler behind `require_soc_access` ({n:ha_Int_soc.probes.ws_soc_access} of them) refuses administrators other than the owner, and it refuses non-administrators at every access level. The check runs in the server-side WebSocket handler, so it holds for a client that never opens the panel."
+code = { path = "custom_components/ha_soc/websocket_api.py", anchor = "def require_soc_access(func):" }
+test = { path = "tests/test_access_control.py", name = "test_non_owner_admin_blocked_by_default" }
+
+[[claim]]
+id = "ws-fail-closed"
+control = "access"
+status = "enforced"
+text = "While HA SOC is not loaded, for example after its config entry is unloaded, `require_soc_access` cannot read the access level and treats it as owner-only, so an administrator other than the owner is refused, and the owner gets a `not_loaded` error rather than a result."
+code = { path = "custom_components/ha_soc/websocket_api.py", anchor = "def require_soc_access(func):" }
+test = { path = "tests/test_lifecycle.py", name = "test_unloaded_entry_gives_the_documented_error" }
+
+[[claim]]
+id = "admin-targets"
+control = "access"
+status = "enforced"
+text = "A non-owner administrator cannot update, deactivate or delete an account in the administrator group, or revoke its tokens or sessions, even when administrators are allowed into HA SOC. The target is looked up on the server by group membership rather than by the administrator flag, so a deactivated administrator stays protected."
+code = { path = "custom_components/ha_soc/websocket_api.py", anchor = "async def _async_target_is_admin(hass: HomeAssistant, user_id: str) -> bool:" }
+test = { path = "tests/test_access_control.py", name = "test_admin_target_requires_owner" }
+
+[[claim]]
+id = "audit-chain"
+control = "audit"
+status = "enforced"
+rank = 4
+text = "Changing a field of a written audit record without recomputing its hash makes chain verification fail with `hash_mismatch` at that record's sequence number. Each record stores the `SHA-256` of the previous hash plus its own sorted-key JSON, and verification recomputes the chain from the files on disk rather than from memory."
+code = { path = "custom_components/ha_soc/audit.py", anchor = "def _sync_verify_chain(self) -> dict[str, Any]:" }
+test = { path = "tests/test_audit_durability.py", name = "test_edited_record_still_fails_verify" }
+
+[[claim]]
+id = "audit-redaction"
+control = "secrets"
+status = "enforced"
+text = "Service calls recorded in the audit log have the values under credential-shaped keys replaced with `[redacted]` at any depth of the service data before the record is buffered, so a lock user code, Wi-Fi password, bearer token, API key, private key or PSK passed under such a key does not reach the log file. Key names match by word and pattern, so neighbouring fields such as `code_slot` stay readable. The match is by key name, so a credential passed under an unrelated key or inside free text is not masked."
+code = { path = "custom_components/ha_soc/audit.py", anchor = "def _redact_service_data(" }
+test = { path = "tests/test_audit_integrity.py", name = "test_pattern_redaction_in_written_audit_log" }
+
+[[claim]]
+id = "probe-pairing"
+control = "access"
+status = "enforced"
+text = "Once the Probe's pairing secret is pinned, a firewall poll made in the Supervisor context with any other secret gets an empty answer and is not handed the pending rule change, so an app that calls through the Supervisor proxy after pairing cannot take over the firewall exchange. The first Supervisor-context call sets the pin, so a caller that wins that race keeps it until the owner runs the pairing reset, which clears the pin for the next call."
+code = { path = "custom_components/ha_soc/probe.py", anchor = "async def _async_call_rejected(call: ServiceCall, service: str) -> str | None:" }
+test = { path = "tests/test_firewall_addon_protocol.py", name = "test_pairing_secret_lives_in_secret_store_end_to_end" }
+
+[[claim]]
+id = "mfa-policy"
+control = "access"
+status = "best_effort"
+text = "Home Assistant offers no hook to require a second factor at sign-in, so the MFA policy acts on account state instead. Under the opt-in `auto_deactivate` policy, an active non-owner administrator with no MFA module enabled, whose account has a credential from Home Assistant's own username and password provider or no credential at all, is deactivated once that gap has lasted for the grace period (14 days by default) from when HA SOC first saw it, and the deactivation is audited. Accounts that sign in only through another auth provider are reported as not assessable and left alone. The default policy, `audit_only`, raises a Repairs issue and a risk factor for the gap and changes nothing."
+code = { path = "custom_components/ha_soc/mfa_policy.py", anchor = "async def async_enforce_mfa_policy(" }
+test = { path = "tests/test_mfa_policy.py", name = "test_auto_deactivate_fires_once_grace_period_expires" }
+
+[[claim]]
+id = "scanner-advisory"
+control = "supply_chain"
+status = "advisory"
+text = "The static scanner parses the Python source of installed custom integrations and checks it against {n:ha_Int_soc.probes.scanner_rules} AST rules, each mapped to a CWE: CWE-295, CWE-78, CWE-95, CWE-502, CWE-798, CWE-532, and four CWE-200 rules for one integration touching another's data. Each finding is listed for a person to confirm, dismiss or mark resolved, and a finding that a later scan no longer sees is resolved automatically."
+scope = "It reads source text at rest and never runs it. Core integrations are skipped, automatic scans reach only integrations that have a config entry, and files over a per-file size limit or beyond a per-integration file cap are skipped and logged as partial coverage. A string-built call, a name held in a variable or constant, or an encoded literal is invisible to the rules. The scanned code can mark its own cross-integration finding as acknowledged with a `# ha-soc-allow:` comment, which keeps the finding listed but opens no Repairs issue. A match is not a confirmed vulnerability, and no finding blocks or disables an integration."
+code = { path = "custom_components/ha_soc/scanner.py", anchor = "def _scan_file(" }

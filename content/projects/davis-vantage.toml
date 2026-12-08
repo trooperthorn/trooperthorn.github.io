@@ -1,0 +1,30 @@
+repo = "ha_int_davis"
+title = "Davis Vantage Weather"
+kind = "integration"
+origin = "rework"
+upstream_ref = "The MIT-licensed `davis_vantage` custom integration (closest to its tag v1.8.2), with the serial protocol code in `protocol.py` derived from the GPL-3.0 PyVantagePro library at v0.3.28, which builds on PyWeather; NOTICE.md lists each source, its licence and the derived paths, and the repository is licensed GPL-3.0-only as a result"
+tier = "table"
+order = 5
+group = "integrations"
+summary = "Reads a Davis Vantage console through a WeatherLink serial or USB data logger with Davis serial protocol code adapted from the PyVantagePro library into the repository and run on `serialx`, replacing the `pyvantagepro` dependency, checks the submitted port with the console's wake exchange (a line feed answered by a line feed and a carriage return) before an entry is created, and shows most readings as having no value when the console sends its no-data value instead of passing that value through as a reading, except that rain rate reads 0 and wind direction keeps its last value in that case."
+
+[[transports]]
+kind = "serial"
+to = "Davis Vantage console"
+label = "WeatherLink serial or USB logger, LOOP and LOOP2 packets"
+
+[[docs]]
+label = "Protocol and console facts, including the no-data values"
+path = "docs/protocol.md"
+
+[[decisions]]
+label = "Removing pyvantagepro, pyserial and the network transport"
+path = "docs/decisions.md"
+
+[[claim]]
+id = "reconfigure-same-usb-logger"
+control = "input"
+status = "enforced"
+text = "When an entry was created with a USB serial-number identity (the vendor id, product id and serial number the operating system reports for the USB serial interface), reconfigure aborts with `wrong_device` if the port it is moved to reports a different identity and leaves the stored port unchanged, so the entry cannot be silently moved to a different USB data logger or adapter; the identity belongs to the USB interface, not to the console behind it."
+code = { path = "custom_components/davis_vantage/config_flow.py", anchor = 'self._abort_if_unique_id_mismatch(reason="wrong_device")' }
+test = { path = "tests/test_config_flow.py", name = "test_reconfigure_rejects_a_different_physical_console" }

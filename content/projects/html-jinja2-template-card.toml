@@ -1,0 +1,32 @@
+repo = "ha_card_HTML-Jinja2-Template"
+title = "HTML Jinja2 Template Card"
+kind = "card"
+origin = "fork"
+tier = "table"
+order = 8
+group = "cards"
+summary = "A fork of the HTML Jinja2 Template card rebuilt on Lit 3 that holds one `render_template` subscription per card while the card is on the page, closes it when the card is removed and reopens it only when the template or another subscription option changes, passes each rendered result through a DOMPurify profile before inserting it unless `allow_unsafe_html` is set, and documents a threat model in which the template is trusted and every entity value it interpolates is not."
+
+[[docs]]
+label = "Security: threat model and sanitizer profile"
+path = "docs/security.md"
+
+[[decisions]]
+label = "Fork decisions, including the sanitizer on by default"
+path = "docs/decisions.md"
+
+[[claim]]
+id = "rendered-html-sanitized"
+control = "input"
+status = "enforced"
+text = "Each rendered template result goes through the DOMPurify profile in `src/sanitize.ts` before it is inserted into the card, so an event-handler attribute carried in an interpolated entity value is removed; `allow_unsafe_html: true` is the documented opt-out and turns the profile off for that card."
+code = { path = "src/html-template-card.ts", anchor = "return this._config?.allow_unsafe_html ? withBreaks : sanitizeHtml(withBreaks);" }
+test = { path = "test/card.test.ts", name = "sanitises the rendered result unless allow_unsafe_html is set" }
+
+[[claim]]
+id = "forbidden-elements"
+control = "input"
+status = "enforced"
+text = "The sanitizer profile removes `script`, `iframe`, `object`, `embed`, `form` and `input` elements from the rendered HTML and keeps the markup around them."
+code = { path = "src/sanitize.ts", anchor = "FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'base', 'form', 'input', 'textarea', 'select', 'button']," }
+test = { path = "test/sanitize.test.ts", name = "script, iframe, object, embed, and form elements" }

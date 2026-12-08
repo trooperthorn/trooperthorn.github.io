@@ -1,0 +1,21 @@
+repo = "ha_int_SWIS"
+title = "SolarWinds Observability Self-Hosted (SWIS)"
+kind = "integration"
+origin = "original"
+tier = "table"
+order = 8
+group = "integrations"
+summary = "Polls the SolarWinds Information Service REST API of a self-hosted SolarWinds (Orion) server with read-only SWQL queries and presents each monitored node as a Home Assistant device with status, CPU, memory, uptime, response time and per-volume disk sensors, showing a CPU, memory, response-time or volume sensor as unavailable when SolarWinds reports its `-2` not-collected value instead of displaying that value as a reading; the tests so far cover setup, unload, the config and options flows and how the coordinator reports a failed refresh (an unreachable server, a certificate failure or an error reply), not the queries or the sensor values."
+
+[[transports]]
+kind = "lan_tcp"
+to = "SolarWinds Orion server"
+label = "SWIS REST over HTTPS with HTTP Basic authentication"
+
+[[claim]]
+id = "swql-bound-parameters"
+control = "input"
+status = "unverified"
+text = "The client calls only the SWIS `Query` endpoint, and the one configured value that reaches a query, the list of volume types, is sent in the request's `parameters` object and bound as `@volumeTypes` rather than concatenated into the SWQL text."
+verify = "A test that captures the request body the coordinator sends and asserts that the SWQL text is a constant and that the configured volume types arrive only in the `parameters` object."
+code = { path = "custom_components/swis/api.py", anchor = 'body["parameters"] = parameters' }

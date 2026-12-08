@@ -1,0 +1,181 @@
+repo = "HACS--GihtHubAuth-integration"
+title = "HACS supply-chain threat model and path hardening"
+kind = "analysis"
+origin = "fork"
+tier = "featured"
+order = 2
+summary = "A threat model of HACS, the Home Assistant community store, as a software distribution channel, with a sized fix list, a provenance-scoring design and a tested path-containment fix, kept in a fork of the HACS integration."
+problem = "HACS is where Home Assistant users install third-party integrations, themes and dashboard cards, and an installed integration runs as Python inside the Home Assistant process with no sandbox. Nothing in the install path checks that the downloaded bytes match what the maintainer published, so what a user runs depends on every GitHub account that can publish to the repositories they install and on GitHub's delivery over TLS, while one metadata server can hide store entries and remotely uninstall installed ones. The analysis came out of designing custom store sources for the fork (extra store lists with optional credentials for private repositories), and records what that feature would widen and what has to be fixed before it ships. The first of those fixes has landed in the fork: the folder and file names a repository declares about itself can no longer point HACS outside the directories it manages."
+why = "It shows supply-chain threat modelling of code people run in their homes: code-level findings cite the file and line involved, every fix item carries a difficulty estimate, and release integrity is named as the highest-value change."
+built = [
+  "A threat model that follows integrations, Python scripts, themes, dashboard cards and AppDaemon apps from download to execution (integrations are imported into the Home Assistant process, dashboard cards run as JavaScript in the Home Assistant origin), names the trust boundaries from the repository owner's GitHub account to the download transport, and ranks attack scenarios from most to least likely.",
+  "A trace of the install path showing that `async_download_file` returns bytes straight from an HTTPS response and the archive paths extract them, with no digest, checksum or signature comparison anywhere in the integration.",
+  "An analysis of the HACS metadata server as a control plane. In the code, its `removed` list drops store entries that are not installed and raises a repair warning for installed ones, and its `critical` list uninstalls an installed repository and restarts Home Assistant without asking the admin.",
+  "A fix list of {n:HACS--GihtHubAuth-integration.probes.tofix_items} items: {n:HACS--GihtHubAuth-integration.probes.tofix_security} security items raised while designing custom store sources, {n:HACS--GihtHubAuth-integration.probes.tofix_product} product and correctness items, and {n:HACS--GihtHubAuth-integration.probes.tofix_trust} distribution-trust items running from release integrity and default pinning to a tiered-trust view at install and update time. Each has a difficulty estimate, and the proof-of-concept items are marked as unproven.",
+  "A provenance-scoring design that rates how much is known about where code came from, never whether it is safe: {n:HACS--GihtHubAuth-integration.probes.risk_signals} signals, each with a draft weight or a disqualify rule, a top band that stays out of reach until release integrity verification exists, and a proposed keyless Sigstore attestation step that a maintainer would add to an existing release workflow without managing keys, for HACS to verify at download.",
+  "Containment for the three values a repository supplies about where it is installed: the integration `domain` from `manifest.json`, and `filename` and `persistent_directory` from `hacs.json`. A shared check refuses a value that is empty, `.`, `..`, or contains a slash, a backslash or NUL; every path built from these values goes through `contained_path`, which also requires the normalised result to sit inside its root; the `hacs.json`, `manifest.json` and store-data schemas apply the same check; and an unsafe domain in a later release or in stored data is refused, so an installed integration's directory cannot be moved. Before this fix, a domain containing `..` could point every update's backup-and-delete and the uninstall at a directory above `custom_components`.",
+  "A `SELF_REPOSITORY` constant that points the fork's self-registration, its own update entity, stored-data restore and system health check at this repository instead of upstream; the manifest's documentation and issue-tracker links were edited to match.",
+]
+known_limits = [
+  "Apart from path containment this is analysis and design. The fork does not implement integrity verification, an authenticity indicator on updates, the provenance score or the credential feature.",
+  "Path containment refuses a nested `persistent_directory` such as `data/cache`, which the upstream HACS publishing documentation allows. A repository that uses one fails validation, and installing or updating it stops with an error before anything is copied or deleted. The fix list records this divergence.",
+  "Archive member names are still left to CPython's `zipfile`, which strips `..` and absolute prefixes during `extractall()`. The fork adds no member check of its own, and the fix list keeps an upstream extraction-hardening branch, whose pull request was closed without being merged, only as optional defence in depth.",
+  "Section 3 of the threat model still describes the three path values as uncontained; only the fix list's S1 entry records that the fix was implemented.",
+  "The self-repository redirect has no test of its own: an autouse fixture sets `SELF_REPOSITORY` back to `hacs/integration` so the recorded upstream fixtures keep passing. The fork also has no GitHub release yet, which the fix list (P9) notes its self-update path needs.",
+]
+
+[[transports]]
+kind = "cloud_https"
+to = "GitHub"
+label = "Repository and release downloads, no integrity check"
+
+[[transports]]
+kind = "cloud_https"
+to = "HACS metadata server"
+label = "Store lists, including the removed and critical lists"
+
+[[docs]]
+label = "README (upstream HACS overview)"
+path = "README.md"
+
+[[docs]]
+label = "Threat model: HACS distribution and trust"
+path = "RED-TEAM.md"
+
+[[docs]]
+label = "Fix list with difficulty index"
+path = "TOFIX.md"
+
+[[decisions]]
+label = "Provenance scoring design"
+path = "docs/risk-scoring.md"
+
+[[decisions]]
+label = "Custom store sources design"
+path = "docs/custom-store-sources.md"
+
+[[probe]]
+id = "tofix_items"
+path = "TOFIX.md"
+method = "regex_count"
+arg = '(?m)^### (?:S|P|SEC)\d+\.'
+
+[[probe]]
+id = "tofix_security"
+path = "TOFIX.md"
+method = "regex_count"
+arg = '(?m)^### S\d+\.'
+
+[[probe]]
+id = "tofix_product"
+path = "TOFIX.md"
+method = "regex_count"
+arg = '(?m)^### P\d+\.'
+
+[[probe]]
+id = "tofix_trust"
+path = "TOFIX.md"
+method = "regex_count"
+arg = '(?m)^### SEC\d+\.'
+
+[[probe]]
+id = "risk_signals"
+path = "docs/risk-scoring.md"
+method = "regex_count"
+arg = '(?m)^\| \d+ \| '
+
+[[claim]]
+id = "release-integrity"
+control = "supply_chain"
+status = "intent"
+text = "No step in the install path compares downloaded bytes against a digest or signature the maintainer published, so a release cut from a hijacked account installs exactly like an authentic one. The analysis names per-asset digest or signature verification as the highest-value fix (SEC1), with keyless Sigstore attestation verified at download as the way maintainers would supply it (SEC8)."
+scope = "Analysis and design only. The fork contains no verification code; the linked function is the unverified download the analysis describes."
+
+[claim.code]
+path = "custom_components/hacs/base.py"
+anchor = "async def async_download_file("
+
+[[claim]]
+id = "update-authenticity"
+control = "supply_chain"
+status = "intent"
+text = "HACS keeps the installed version until a person or an automation runs the update, and that install takes the newest release or default-branch commit unless a version is named. The update dialog shows release notes, which whoever cut the release also wrote, and nothing that separates an authentic release from a hijacked one or shows what code changed. The threat model proposes showing signed or unsigned state at install and update, and a visible diff before a version moves (SEC2)."
+scope = "Analysis and proposal only. Update behaviour in this fork is unchanged from upstream."
+
+[claim.code]
+path = "custom_components/hacs/update.py"
+anchor = "to_download = version or self.latest_version"
+
+[[claim]]
+id = "critical-list"
+control = "access"
+status = "intent"
+text = "When the metadata server marks an installed repository as critical, HACS uninstalls it and restarts Home Assistant with no confirmation. The analysis credits this as a kill switch for a live malware campaign, also models it as a fleet-wide uninstall-and-restart control whose authenticity rests on TLS to one server, and proposes letting the admin see and veto these actions."
+scope = "Analysis and proposal. The automatic uninstall and restart are unchanged in this fork."
+
+[claim.code]
+path = "custom_components/hacs/base.py"
+anchor = "self.hass.async_create_task(self.hass.async_stop(100))"
+
+[[claim]]
+id = "manifest-paths"
+control = "input"
+status = "enforced"
+text = "HACS joins the integration `domain` from `manifest.json`, and `filename` and `persistent_directory` from `hacs.json`, onto the directories it writes to, backs up and deletes. Each of those paths is now built with `contained_path`, which refuses a value that is not a single path component and refuses any joined path that normalises outside its root, so an uninstall whose domain is `../victim` removes nothing (CWE-22)."
+scope = "Covers the integration directory, the temporary archive, the persistent-directory backup and single-file uninstall paths. Archive member names are left to CPython's `zipfile`, and a nested `persistent_directory` is refused rather than supported."
+
+[claim.code]
+path = "custom_components/hacs/utils/path.py"
+anchor = "def contained_path("
+
+[claim.test]
+path = "tests/repositories/test_manifest_path_containment.py"
+name = "test_integration_uninstall_ignores_domain_outside_custom_components"
+
+[[claim]]
+id = "manifest-domain-pinned"
+control = "input"
+status = "enforced"
+text = "A later release cannot move an installed integration's directory by changing the domain in its `manifest.json`. When a refresh reads a domain that is not a single path component, `is_safe_path_component` refuses it, HACS records a validation error and it keeps the previous domain, so the next update or uninstall still targets the original folder under `custom_components`."
+scope = "Applies to the domain read from the repository's manifest. A stored domain that fails the same check is dropped on restore, and the data-server schema refuses one, by separate code paths."
+
+[claim.code]
+path = "custom_components/hacs/utils/path.py"
+anchor = "def is_safe_path_component("
+
+[claim.test]
+path = "tests/repositories/test_manifest_path_containment.py"
+name = "test_integration_refresh_keeps_domain_when_manifest_domain_is_unsafe"
+
+[[claim]]
+id = "persistent-directory-contained"
+control = "input"
+status = "enforced"
+text = "Before an install or update backs up `persistent_directory` (a copy followed by a delete), HACS builds that path with `contained_path`, so a `hacs.json` value such as `../../victim` aborts the install before anything outside the integration directory is copied or removed."
+scope = "Tested on the install path with a failing download, the case in which the backup would never be restored."
+
+[claim.code]
+path = "custom_components/hacs/utils/path.py"
+anchor = "def contained_path("
+
+[claim.test]
+path = "tests/repositories/test_manifest_path_containment.py"
+name = "test_install_refuses_persistent_directory_outside_integration"
+
+[[claim]]
+id = "credential-handling"
+control = "secrets"
+status = "intent"
+text = "For the planned custom store sources, the fix list requires that credentials HACS sends travel only in request headers, are scoped by host and repository, are dropped on cross-host redirects, and stay out of URLs, logs, websocket responses, exported repository data and diagnostics. Diagnostics currently redact only the `token` key, so the fix list requires extending redaction before the feature lands (S2, S3, S4, S7)."
+scope = "Requirements for a feature that does not exist yet; no credential-handling code was added. The draft source-file format also lets a list file carry credentials in its own body, which the fix list does not address."
+
+[claim.code]
+path = "custom_components/hacs/diagnostics.py"
+anchor = 'return async_redact_data(data, ("token",))'
+
+[[claim]]
+id = "provenance-not-safety"
+control = "supply_chain"
+status = "intent"
+text = "The provenance-scoring design requires every surface that shows the score to say it is not a safety verdict, because a badge on unsandboxed code that users read as safe creates false confidence. The top band stays unreachable until release integrity verification exists."
+scope = "Draft design. The weights are uncalibrated, and the integrity, identity-assurance and static-analysis signals are marked proof-of-concept."

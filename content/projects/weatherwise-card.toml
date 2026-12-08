@@ -1,0 +1,28 @@
+repo = "ha_card_weatherwise"
+title = "WeatherWise Card"
+kind = "card"
+origin = "original"
+tier = "table"
+order = 3
+group = "cards"
+summary = "A kiosk dashboard card that embeds the WeatherWise radar map in an iframe that sends no referrer, shows a modeled-conditions headline and hourly strip from the WeatherWise forecast API, and lists up to `alerts_max` National Weather Service alerts from the WeatherWise warnings feed that apply to the configured point, matched by a zone code listed in `alert_zones` or by a point-in-polygon test against each warning's full geometry, never by a bounding-box hit alone."
+
+[[docs]]
+label = "Design: map, forecast and alert matching"
+path = "docs/design.md"
+
+[[claim]]
+id = "map-url-origin"
+control = "input"
+status = "enforced"
+text = "A map URL pasted into the configuration is accepted only when its origin is the WeatherWise map site; another site, an unknown map mode, or text that is not a URL is rejected with an error instead of being used as the map source."
+code = { path = "src/map-url.ts", anchor = "if (url.origin !== MAP_ORIGIN) {" }
+test = { path = "tests/display.test.ts", name = "rejects other sites, unknown modes, and non-URLs" }
+
+[[claim]]
+id = "map-param-allowlist"
+control = "input"
+status = "enforced"
+text = "Only an allowlist of map fragment parameters is copied from a pasted map URL into the iframe address, and each value must be a short run of letters, digits and the characters `_./-`; account parameters such as `token` and `email`, the `data_server` override, and a value that carries markup are dropped."
+code = { path = "src/map-url.ts", anchor = 'if (key === "mn" || !isMapParamKey(key)) {' }
+test = { path = "tests/display.test.ts", name = "ignores parameters outside the allowlist, including account and server overrides" }

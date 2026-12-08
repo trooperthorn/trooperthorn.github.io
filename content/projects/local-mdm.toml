@@ -1,0 +1,169 @@
+repo = "ha_int_mdm"
+title = "Local MDM for Android tablets"
+kind = "integration"
+origin = "original"
+tier = "featured"
+order = 5
+
+summary = "A Home Assistant integration and an Android Device Owner app that apply device policy (single-app kiosk mode, camera and app-install blocks, and more) to wall tablets over the local network with no cloud service in the path."
+
+problem = "Wall-mounted Android tablets that run a home dashboard need the controls a company applies to its phones: one app only, camera off, no new installs. The hosted Android Management API needs no custom device-policy app, but it routes enrollment and every policy through a cloud service, which adds an outside dependency and delay to an action that should be local, such as locking the tablets down when the alarm arms. This project does the job on the LAN and shows, per policy, whether the tablet reports the setting applied."
+
+why = "It shows device management done locally, with each policy's result reported back by the tablet and a guard on both sides that refuses the {n:ha_int_mdm.probes.forbidden_keys} policy keys that could cut the tablet's network or adb access."
+
+built = [
+  "A Home Assistant integration is the control plane and a Device Owner app on the tablet is the enforcer; they talk directly over the LAN, so there is no cloud enrollment and no cloud hop. Each of the {n:ha_int_mdm.probes.policy_switches} policy switches pushes the whole, versioned policy document, and each has an \"enforced\" binary sensor that turns on only when the tablet reports that policy on and applied.",
+  "Pairing starts on the tablet: the app generates a token from 24 bytes of `SecureRandom` output and shows it on screen. The config flow checks the token against the tablet and stores it with a newly generated webhook id. When the tablet rejects the token, Home Assistant starts a reauth flow, which accepts a replacement only from a tablet that reports the same device id.",
+  "A network-brick guard runs on both sides. The {n:ha_int_mdm.probes.forbidden_keys} policy keys that could cut the tablet's network or adb access are refused by `policy.py` before the integration builds a request and by `Policy.kt` before the app calls `DevicePolicyManager`, because a tablet whose Wi-Fi settings and adb are both locked cannot be reached again once it is on the wrong network, and only a factory wipe recovers it. Kiosk mode with no target app is refused the same way.",
+  "The tablet reports by push: after every apply, on boot and every five minutes it POSTs its status to a webhook registered `local_only`, and the integration rejects a report that names a different device. A poll, every 60 s by default, catches a missed push, and a report that disagrees with the desired policy triggers a re-push, at most once every 30 s.",
+  "After a Home Assistant restart the tablet's stored policy is the source of truth. The integration adopts it from the tablet's first answer. A switch change before then first asks the tablet for its policy and is refused, with nothing sent, if the tablet does not answer, so a tablet that was offline during the restart does not have its policies turned off.",
+  "Beyond policy, buttons lock or reboot the tablet, and two actions do more. `install_package` downloads an APK and, on a Device Owner tablet, installs it without a prompt through `PackageInstaller`, with an optional `SHA-256` check. `configure_wifi` hands a network to Android's own store and adds it without dropping the current one. Each network, password included, is stored as a subentry of the tablet's config entry, so the action call names the network and carries no password.",
+  "A provisioning script sets Device Owner over adb and stops if the tablet has more than one user or any account.",
+]
+
+known_limits = [
+  "Home Assistant reaches the tablet over plain HTTP, and the tablet reports to Home Assistant's internal URL, which is plain HTTP unless that URL is https. The bearer token stops a casual peer on the same segment but not one that can capture traffic, so the documented mitigation is a tablet network where Home Assistant is the only other talker; TLS on the tablet endpoint is a backlog item.",
+  "Anyone on the local network who learns a tablet's webhook URL can post a status report for that tablet. The device id check stops reports meant for another tablet, not a forged one, and both values cross the LAN in clear text.",
+  "A stored Wi-Fi password sits in Home Assistant's config entry store next to the pairing token, so anyone who can read that file or a backup of it can read the password, and it reaches the tablet over plain HTTP. The older `password` field of `configure_wifi` still works until Home Assistant 2027.6.0: core puts that call's data into a `call_service` event, which the recorder stores by default, so each such call raises a Repairs issue.",
+  "Each GitHub release ships the tablet app as a debug build, which is debuggable, so a computer the tablet has authorized for adb can read the pairing token with `run-as`; the provisioning script reads it that way. adb stays on by design as the recovery path, and kiosk mode keeps the USB debugging prompt reachable.",
+  "The tablet app keeps no audit log. The record of what changed is Home Assistant's recorder history of the switches and enforced sensors, which is not tamper evidence.",
+  "The Android app has no automated tests: CI compiles it with `assembleDebug` and checks its version field, and no Android test runs. The {n:ha_int_mdm.tests.functions} test functions cover the Home Assistant side only, so the tablet-side token check, body cap and forbidden-key guard have no automated test. A manual qualification log in the repository records a wrong token getting HTTP 401 and a forbidden key getting HTTP 422 on test hardware.",
+  "It does not defend against a hostile Home Assistant or against anyone who holds the token: either can push any allowed policy, reboot the tablet, add Wi-Fi networks, point its status reports at another URL, and on a Device Owner tablet install an APK from any http or https URL without a prompt.",
+  "`install_package` accepts http and https URLs and the `SHA-256` check is optional. Android refuses an update signed with a different key, but a package that is not installed yet has no such check, so the download source has to be trusted.",
+]
+
+[[transports]]
+kind = "lan_tcp"
+to = "Android tablet (Device Owner app)"
+label = "HTTP: policy and status on port 8484; reports to a local-only webhook"
+
+[[transports]]
+kind = "internal"
+to = "UniFi Network integration"
+label = "reads client trackers to find a tablet's address"
+aux = true
+
+[[docs]]
+label = "README"
+path = "README.md"
+
+[[docs]]
+label = "Threat model: trust boundaries, the network brick, what this is not"
+path = "docs/security.md"
+
+[[docs]]
+label = "Design: control plane, enforcer, desired versus enforced"
+path = "docs/design.md"
+
+[[docs]]
+label = "Protocol: the HTTP contract between Home Assistant and the tablet"
+path = "docs/protocol.md"
+
+[[docs]]
+label = "Device Owner provisioning script"
+path = "android/scripts/provision_owner.sh"
+
+[[decisions]]
+label = "A custom Device Owner app instead of the Android Management API"
+path = "docs/decisions.md"
+anchor = "2026-09-10-custom-dpc-over-the-android-management-api"
+
+[[decisions]]
+label = "One full, versioned policy document per push"
+path = "docs/decisions.md"
+anchor = "2026-09-10-one-full-policy-document-per-push-not-per-key-calls"
+
+[[decisions]]
+label = "Forbidden keys are refused even with a false value"
+path = "docs/decisions.md"
+anchor = "2026-09-10-forbidden-keys-are-refused-even-with-a-false-value"
+
+[[decisions]]
+label = "App updates rely on signature continuity; the digest is optional"
+path = "docs/decisions.md"
+anchor = "2026-09-10-app-updates-by-signature-continuity-sha256-optional"
+
+[[decisions]]
+label = "The adb shell package always stays in the kiosk allow list"
+path = "docs/decisions.md"
+anchor = "2026-09-11-the-shell-package-is-always-in-the-lock-task-allow-list"
+
+[[decisions]]
+label = "Wi-Fi networks are stored under the tablet, and the action names one"
+path = "docs/decisions.md"
+anchor = "2026-12-07-wi-fi-networks-are-subentries-and-the-action-names-one"
+
+[[decisions]]
+label = "The policy is unknown until the tablet answers"
+path = "docs/decisions.md"
+anchor = "2026-09-29-the-policy-is-unknown-until-the-tablet-answers"
+
+[[probe]]
+id = "policy_switches"
+path = "custom_components/local_mdm/const.py"
+method = "regex_count"
+arg = '(?m)^    POLICY_[A-Z_]+,'
+
+[[probe]]
+id = "forbidden_keys"
+path = "custom_components/local_mdm/policy.py"
+method = "regex_count"
+arg = '(?m)^        "[a-z_]+",'
+
+[[claim]]
+id = "brick-guard-ha"
+control = "input"
+status = "enforced"
+rank = 5
+text = "The integration's policy validator refuses any policy document that contains one of the {n:ha_int_mdm.probes.forbidden_keys} keys that could cut the tablet's network or adb access, even when the key's value is false, so a typo in a value cannot turn a forbidden key into an accepted one."
+code = { path = "custom_components/local_mdm/policy.py", anchor = "forbidden = FORBIDDEN_KEYS.intersection(policy)" }
+test = { path = "tests/test_policy.py", name = "test_every_forbidden_key_is_refused_even_when_false" }
+
+[[claim]]
+id = "brick-guard-dpc"
+control = "input"
+status = "unverified"
+text = "The tablet app refuses the same forbidden keys in `Policy.fromJson` before it calls `DevicePolicyManager` and answers HTTP 422, so a token holder that bypasses the integration still cannot apply them."
+code = { path = "android/app/src/main/java/com/trooperthorn/localmdm/Policy.kt", anchor = "val forbidden = keys.intersect(FORBIDDEN_KEYS)" }
+verify = "Add a JVM unit test that passes each forbidden key to `Policy.fromJson` and expects `UnsafePolicy`, plus a test that a `PUT /v1/policy` carrying one gets HTTP 422, and run both in the Android workflow, which today compiles the app and runs no tests."
+
+[[claim]]
+id = "dpc-bearer-token"
+control = "access"
+status = "unverified"
+text = "The tablet answers HTTP 401 to any request whose Authorization header does not carry its pairing token, before it routes the request. It hashes both values with `SHA-256` and compares the digests with `MessageDigest.isEqual`, and on the endpoints that read a body it answers HTTP 400 when the declared Content-Length is over 64 KiB."
+code = { path = "android/app/src/main/java/com/trooperthorn/localmdm/HttpServer.kt", anchor = "return constantTimeEquals(presented, store.token)" }
+verify = "Add a Robolectric or instrumented test that sends `HttpServer` a request with no token and one with a wrong token, expecting HTTP 401 for both, and an authorized `PUT /v1/policy` with a Content-Length over 64 KiB, expecting HTTP 400, and run it in the Android workflow."
+
+[[claim]]
+id = "webhook-device-match"
+control = "input"
+status = "enforced"
+text = "A status report posted to a tablet's webhook is rejected with HTTP 422 unless its `device_id` matches the tablet the config entry was paired with."
+code = { path = "custom_components/local_mdm/coordinator.py", anchor = "if status.device_id != expected:" }
+test = { path = "tests/test_round_trip.py", name = "test_webhook_rejects_other_device_and_garbage" }
+
+[[claim]]
+id = "reauth-same-device"
+control = "access"
+status = "enforced"
+text = "Reauthentication accepts a replacement token only when the tablet that answers with it reports the device id the entry was paired with; a different device id aborts the flow with `wrong_device`."
+code = { path = "custom_components/local_mdm/config_flow.py", anchor = 'return self.async_abort(reason="wrong_device")' }
+test = { path = "tests/test_config_flow.py", name = "test_reauth_wrong_device_aborts" }
+
+[[claim]]
+id = "diagnostics-redaction"
+control = "secrets"
+status = "enforced"
+text = "A diagnostics download replaces the pairing token and the webhook id with a redaction marker and drops the raw copy of the last status payload. The tablet's address and parsed status, and its MAC when known, are still included."
+code = { path = "custom_components/local_mdm/diagnostics.py", anchor = '"entry_data": async_redact_data(dict(entry.data), TO_REDACT),' }
+test = { path = "tests/test_round_trip.py", name = "test_diagnostics_redact_secrets" }
+
+[[claim]]
+id = "wifi-password-not-in-state"
+control = "secrets"
+status = "enforced"
+text = "A `configure_wifi` call that names a stored Wi-Fi network carries no password: the handler reads the password from the tablet's config entry, and with the recorder running the password appears in no recorded row, entity state or attribute."
+scope = "Covers calls that name a stored network. The deprecated inline `password` field still works until Home Assistant 2027.6.0, and the recorder keeps such a call with its password; each one raises a Repairs issue."
+code = { path = "custom_components/local_mdm/services.py", anchor = "network = _stored_network(coordinator, name)" }
+test = { path = "tests/test_wifi_networks.py", name = "test_stored_network_password_is_never_recorded" }

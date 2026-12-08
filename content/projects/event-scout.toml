@@ -1,0 +1,35 @@
+repo = "ha_int_event_scout"
+title = "Event Scout"
+kind = "integration"
+origin = "original"
+tier = "table"
+order = 6
+group = "integrations"
+summary = "Collects local events through source adapters for ICS feeds, schema.org JSON-LD pages, the Ticketmaster, Socrata, Eventbrite and Meetup APIs, vendor deadline emails read from a mailbox over IMAP and a manual list of recurring dates, merges events that share a start date and rough location when their titles are similar, publishes the result as two calendars and a set of sensors, and provides an action, with a bundled blueprint, that sends vendor application deadlines as actionable notifications through a notify service set in the options."
+
+[[transports]]
+kind = "cloud_https"
+to = "Event feeds and APIs"
+label = "ICS feeds, JSON-LD pages, Ticketmaster, Socrata, Eventbrite, Meetup"
+
+[[transports]]
+kind = "cloud_https"
+to = "US Census geocoder, and the OSRM server named in options (public demo or self-hosted)"
+label = "County lookup, and routed distance for the area filter when an OSRM server is set"
+
+[[transports]]
+kind = "cloud_https"
+to = "Vendor mailbox (IMAP server set in the source)"
+label = "IMAP over TLS, port 993 by default; not HTTPS"
+
+[[docs]]
+label = "Source argument reference"
+path = "docs/sources.md"
+
+[[claim]]
+id = "mailbox-unchanged-unless-mark-seen"
+control = "access"
+status = "enforced"
+text = "The vendor email source fetches each message with `BODY.PEEK[]`, so reading the mailbox does not mark mail as read even though the folder is opened with SELECT, and its only write is one `STORE +FLAGS` that sets the Seen flag on a message a parser matched, sent only when the source's `mark_seen` option is on; a test drives the real IMAP client against a mock IMAP server and asserts that no flag changes with the option off and that only the matched message gains the Seen flag with it on."
+code = { path = "custom_components/event_scout/sources/vendor_email.py", anchor = 'fetch_response = await client.fetch(message_id, "BODY.PEEK[]")' }
+test = { path = "tests/test_vendor_email_mock_server.py", name = "test_real_client_fetches_events_and_only_mark_seen_changes_flags" }

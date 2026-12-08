@@ -1,0 +1,130 @@
+repo = "ha_int_elkm1"
+title = "Elk-M1 alarm panel integration"
+kind = "integration"
+origin = "rework"
+upstream_ref = "Home Assistant core `elkm1` integration at release 2026.8.0 (Apache-2.0), and the `elkm1-lib` protocol library 2.2.15 (MIT), which this repository first pinned as a dependency and then ported into `helpers/elk/` on 2026-09-05. The repository is licensed under Apache-2.0, and its `NOTICE.md` credits both sources and lists the Elk Products material (the logo, ElkRP reference tables and ElkRP identifiers) that the project license does not cover."
+tier = "featured"
+order = 3
+summary = "Home Assistant integration for Elk-M1 Gold and M1EZ8 alarm panels over a direct serial or USB-serial cable, with a separate, on-demand app for installer programming."
+problem = "An Elk-M1 alarm panel accepts commands over a serial text protocol with no login of its own, and only a few commands carry a user code (mainly arm, disarm and zone bypass), so the software on the other end of the cable decides how carefully those codes are handled. Earlier versions of this integration also offered a network path that defaulted to TLS 1.0 with OpenSSL's security floor turned off, and let a disarm sent without a code fall back to a PIN stored in the settings. This project owns the protocol, limits the integration's connection to a physical cable, and refuses any disarm or bypass that arrives without a code instead of filling one in from the stored PIN."
+why = "An alarm panel is a physical security boundary, so the integration keeps the panel's own code checks intact instead of working around them: no network path in the integration, a code on every disarm and bypass, and no way for text to carry a second command to the panel."
+built = [
+  "Carries its own port of `elkm1-lib` in `helpers/elk/`, with frame extraction in `helpers/framing.py`, since that dependency was removed on 2026-09-05, and maintains it there: framing, checksums, encoders and decoders, and typed areas, zones, outputs, tasks and thermostats. Encoders the pinned 2.2.15 release lacked (`kc`, `rr`, `st`, indexed `ld`) were added, built from the manufacturer's protocol document and checked against replies from a real panel.",
+  "The protocol has no command to query or set the baud rate, so on connect the host opens the port at each of the {n:ha_int_elkm1.probes.baud_rates} rates the panel can be set to, fastest first, pauses half a second after each open because some adapters reset when DTR toggles, and accepts a rate only when a real `vn` version reply decodes. The winning rate is saved on the config entry and tried first on reconnect. Data then arrives push-first from the panel's change broadcasts, a configurable poll is only a fallback, and two status polls in a row that time out force the port closed and reopened, because a link that goes quiet without raising an error gives the reconnect loop nothing to react to.",
+  "Every disarm and bypass sent to the panel must arrive with a code, a code given as text must be 4 to 6 ASCII digits before anything is sent, and the integration never fills in a missing disarm or bypass code from its stored PIN. Home Assistant itself can still apply a default code that the owner sets on the alarm entity before a disarm reaches the integration. Zone bypass is a service that requires a code rather than a switch, because a switch cannot ask for one. Unwritten commands are dropped on every disconnect and after 6 seconds in the queue, the same time a caller waits for the panel's reply, so a command the caller was told had timed out is not written afterwards.",
+  "`Connection.send` refuses any frame that contains a character outside printable ASCII, because a CR or LF in keypad text would end the frame early and let the rest be read as a second, correctly checksummed command. User-code digits are masked before frames are logged, including the panel's echo of a mistyped code, and the diagnostics download redacts the PIN, codes, user ids, the serial port path and the device id.",
+  "The Elk Programmer app is a separate container for installer programming. It is stopped by default, maps no ports and is reached only through Home Assistant ingress; it believes the ingress user header only from the Supervisor's proxy address, checks a user allow-list, requires its own scrypt-hashed passphrase with per-user lockout, is configured read only by default, and asks for the passphrase again to open a time-limited write window. Its audit log is a hash chain, and a write to the user or globals table is logged as the frame header plus an unsalted `SHA-256` hash of the payload, so codes are not in the log text, although someone who has the log and can guess the rest of a record could test every possible code against the hash. Because a serial port has one owner, the app disables the integration's config entry for the session and restores it afterwards, and it refuses to write a record whose panel CRC no longer matches the copy it read, a check so far tested only against a simulated panel.",
+  "Releases publish the integration archive and the app's wheel with SPDX SBOMs, a `SHA256SUMS` file, and build-provenance and SBOM attestations. The app's Dockerfile installs that wheel only after checking it against `SHA256SUMS`, with every Python dependency pinned by hash and the base image pinned by digest; Alpine system packages are installed and upgraded through `apk` without pins. CI builds the image from the commit on each push and pull request and fails it on high or critical Grype findings, apart from a short, dated ignore list for base-image packages that have no fixed version yet. CI also runs {n:ha_int_elkm1.tests.functions} test functions across the integration and the app, and the quality-scale file marks {n:ha_int_elkm1.quality.done} rules done and {n:ha_int_elkm1.quality.exempt} exempt, with none left as todo.",
+]
+known_limits = [
+  "Serial only: the panel must be cabled to the Home Assistant host directly or through a USB-serial adapter. A panel reachable only through an M1XEP Ethernet module is not supported, and a config entry from the old network path cannot be upgraded; it has to be set up again over serial.",
+  "The panel's serial protocol has no authentication, so anything that can open the serial port or run code on the Home Assistant host has the same authority as the integration.",
+  "Commands the panel protocol does not protect with a code, such as switching outputs, triggering a zone, running a task and showing keypad text, are open to anyone who can operate those entities or services in Home Assistant; the integration adds no code check of its own to them.",
+  "The settings accept an optional stored PIN and an opt-in option to arm with it when no code is given, but the alarm entity declares that arming needs a code, so Home Assistant refuses a code-less arm before that option is reached, and the integration's own arm services require a code as well. The option therefore has no effect through Home Assistant's services, although its settings text says it does, and no test covers it through a service call. A PIN entered there is kept in Home Assistant's config-entry storage, which is not encrypted on disk.",
+  "The Elk Programmer app's programming protocol was reconstructed rather than taken from a published specification, and it has not yet been run against a real panel over serial or network; the app's own operations guide says not to send records to a production panel until a bench qualification is recorded. The app also still offers a plain TCP connection to an M1XEP's non-secure port, which carries the panel's remote-programming access code in clear text; the app defaults to serial.",
+  "The audit log's hash chain has no key: it exposes an edit that leaves the later hashes alone, but anyone who can write the file, including root on the Home Assistant host, can recompute the whole chain. Copies already forwarded to HA SOC, which the app does by default, are not kept in that file and cannot be rewritten through it. The app build trusts `SHA256SUMS` fetched over TLS from the release rather than verifying the attestations, and its narrowed AppArmor profile has not yet been run under a Supervisor.",
+  "The integration uses core's `elkm1` domain, so installing it replaces the built-in Elk-M1 integration; the two cannot run side by side.",
+]
+
+[[transports]]
+kind = "serial"
+to = "Elk-M1 panel"
+label = "Direct serial or USB-serial cable, ASCII protocol"
+
+[[transports]]
+kind = "internal"
+to = "Elk Programmer app"
+label = "Hands the serial port to the Elk Programmer app, which claims the session"
+aux = true
+
+[[transports]]
+kind = "internal"
+to = "HA SOC"
+label = "Elk Programmer app: audit chain forwarding"
+aux = true
+
+[[transports]]
+kind = "lan_tcp"
+to = "Elk-M1 panel (through an M1XEP)"
+label = "Elk Programmer app only: optional plain TCP to the non-secure port, not the default, not qualified on a panel"
+aux = true
+
+[[docs]]
+label = "README"
+path = "README.md"
+
+[[docs]]
+label = "Design: connection, transport and baud detection"
+path = "docs/design.md"
+
+[[docs]]
+label = "Protocol coverage against the manufacturer's v1.90 document"
+path = "docs/protocol_coverage.md"
+
+[[docs]]
+label = "Live runs against a real panel over serial (dated sections)"
+path = "docs/live_qualification.md"
+
+[[probe]]
+id = "baud_rates"
+path = "custom_components/elkm1/helpers/baud_probe.py"
+method = "regex_count"
+arg = '\n    [0-9]+,'
+
+[[claim]]
+id = "disarm-needs-caller-code"
+control = "access"
+status = "enforced"
+rank = 2
+text = "A disarm of an armed area that arrives with no code, an empty code or a code of 0 is refused before any frame is built, even with stored-PIN arming turned on: `parse_user_code` rejects 0, and `_resolve_code` lets the stored PIN stand in only for an arm request."
+code = { path = "custom_components/elkm1/coordinator.py", anchor = 'if arming and self._allow_stored_pin_for_arm and self._pin:' }
+test = { path = "tests/test_coordinator.py", name = "test_disarm_never_falls_back_to_the_stored_pin" }
+
+[[claim]]
+id = "frames-printable-ascii"
+control = "input"
+status = "enforced"
+text = "`Connection.send` refuses any outbound frame that contains a character outside printable ASCII, so a CR or LF in caller-supplied text cannot end a frame early and carry a second, correctly checksummed command to the panel."
+code = { path = "custom_components/elkm1/helpers/elk/connection.py", anchor = 'if not is_printable_ascii(msg.message):' }
+test = { path = "tests/test_elk_connection.py", name = "test_send_rejects_frames_with_control_or_non_ascii_characters" }
+
+[[claim]]
+id = "write-log-masks-codes"
+control = "secrets"
+status = "enforced"
+text = "The write path logs each outbound frame only after `redact_frame` masks its user-code digits, so the code in an arm or disarm frame (both use the `a` command) does not appear in the outbound-frame log line."
+code = { path = "custom_components/elkm1/helpers/elk/connection.py", anchor = 'redact_frame(msg[:-2])' }
+test = { path = "tests/test_elk_connection.py", name = "test_write_log_redacts_user_codes" }
+
+[[claim]]
+id = "network-entries-refused"
+control = "transport"
+status = "enforced"
+text = "A config entry saved by the removed M1XEP network transport fails migration and raises a repair issue instead of being reinterpreted, so old settings cannot bring a network connection back."
+code = { path = "custom_components/elkm1/__init__.py", anchor = 'if not serial_port and not legacy_host.startswith("serial://"):' }
+test = { path = "tests/test_init.py", name = "test_migrate_entry_rejects_a_network_shaped_entry" }
+
+[[claim]]
+id = "diagnostics-redaction"
+control = "secrets"
+status = "enforced"
+text = "The diagnostics download redacts values by key name, so the stored PIN, a password field, the serial port path and the device id, which can embed a USB adapter's serial number, are replaced with a redaction marker."
+code = { path = "custom_components/elkm1/diagnostics.py", anchor = '"data": async_redact_data(dict(entry.data), TO_REDACT),' }
+test = { path = "tests/test_diagnostics.py", name = "test_diagnostics_redacts_identity_secrets" }
+
+[[claim]]
+id = "programmer-write-needs-current-copy"
+control = "input"
+status = "unverified"
+text = "The Elk Programmer app refuses to write a programming record unless the CRC the panel reports for it equals the CRC of the copy read in this session, so a change made at a keypad between the read and that check is caught before the write. The test runs against a simulated panel; the programming protocol, including the record-CRC request, has not yet been run on a real panel."
+verify = "On a bench panel, confirm that the panel's record CRC matches the app's own CRC of the bytes it read (step 6 of the app's live qualification plan), then change a record at a keypad after a read and confirm the app refuses the write."
+code = { path = "src/elk_programmer/protocol/sync.py", anchor = 'if panel_crc != expected:' }
+test = { path = "tests_programmer/test_sync.py", name = "test_send_refused_when_the_panel_copy_changed_since_receive" }
+
+[[claim]]
+id = "app-install-hash-checked"
+control = "supply_chain"
+status = "unverified"
+text = "When the Supervisor builds the Elk Programmer app from a release, the Dockerfile checks the wheel and its constraints file against the release's `SHA256SUMS` and installs with pip in hash-checking mode, so a wheel that does not match stops the build."
+verify = "CI builds the image only from a git commit, so the release path has no test. Building the app against a release whose wheel does not match `SHA256SUMS` should fail at the `sha256sum -c` step."
+code = { path = "elk_programmer_app/Dockerfile", anchor = 'sha256sum -c checked;' }

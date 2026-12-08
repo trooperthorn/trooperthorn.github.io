@@ -1,0 +1,30 @@
+repo = "ha_app_config_sync"
+title = "Config Sync (Forgejo)"
+kind = "app"
+origin = "original"
+tier = "table"
+order = 50
+group = "apps"
+summary = "Synchronizes the Home Assistant configuration directory with a Forgejo or other git repository in both directions on an interval, committing and pushing host changes and merging repository changes into `/config` with one exclude list applied both ways; it is still marked experimental in its app configuration, although its decision log records runs on a live installation between 2026-09-22 and 2026-10-11."
+transports = [
+  { kind = "lan_tcp", to = "Forgejo or other git remote", label = "git over SSH or HTTPS; the remote can be on the LAN or the internet" },
+  { kind = "internal", to = "Home Assistant Core", label = "Optional reload after a pull" },
+]
+docs = [
+  { label = "Security", path = "docs/security.md" },
+  { label = "Decision records", path = "docs/decisions.md" },
+]
+
+[[claim]]
+id = "secret-scan"
+control = "secrets"
+status = "unverified"
+text = "With `secret_scan` on, which is the default, a staged text file that contains a private key block, or a credential-named key such as `password` or `api_token` with a long literal value that is not a `!secret` reference or a template, is unstaged and named in the log instead of being pushed. The match is a pattern heuristic, so a credential in another shape can still be committed."
+verify = "The smoke test that the Test workflow runs against the built image writes such a file and fails if it reaches the remote or if a file holding only a `!secret` reference is withheld. It is a shell script rather than a named test function."
+
+[[claim]]
+id = "ssh-host-pinning"
+control = "transport"
+status = "unverified"
+text = "With no key supplied, the app generates an `ed25519` deploy key on first start and logs only its public half. With no known_hosts file supplied, it fetches the remote's SSH host key once, pins it, logs its fingerprint, and connects with strict host key checking from then on, so a changed host key stops the sync."
+verify = "No automated test covers the SSH path; the smoke test uses a local bare repository as the remote. The decision log records key generation and host-key pinning on a live installation on 2026-09-22, but not a changed host key. On a test install, replace the remote's host key after the first sync and confirm the next cycle fails with a host key error and pushes nothing."

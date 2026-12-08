@@ -1,0 +1,39 @@
+repo = "ha_int_kidde"
+title = "Kidde HomeSafe"
+kind = "integration"
+origin = "fork"
+tier = "table"
+order = 3
+group = "forks"
+summary = "Reads smoke, CO, water-leak, fault, air-quality and battery status from Kidde HomeSafe devices by polling the Kidde cloud, sends their test, hush and identify commands, and adds an experimental passive Bluetooth path that fingerprints alarms and matches their identity across transports without creating any smoke or CO entity from unmapped protocol bytes ({n:ha_int_kidde.fork.ahead} commits ahead of upstream); it mirrors alarm status into Home Assistant for automations and is not a safety device or a substitute for the alarms and their own warnings."
+
+[[transports]]
+kind = "cloud_https"
+to = "Kidde HomeSafe cloud"
+label = "account polling and alarm commands"
+
+[[transports]]
+kind = "ble"
+to = "Kidde alarms"
+label = "passive advertisements, experimental"
+aux = true
+
+[[docs]]
+label = "Bluetooth protocol notes"
+path = "docs/BLE_PROTOCOL.md"
+
+[[claim]]
+id = "kidde-ble-fingerprint"
+control = "input"
+status = "enforced"
+text = "The Bluetooth parser keeps an advertisement only when its name is `KIDDE SMOKE CO` (ignoring case and surrounding spaces) or it carries manufacturer data under company ID `0x0C81` from an address starting `84:07:C4`, the prefix the code treats as Kidde's; anything else is rejected, including an advertisement named for another Kidde product that carries that company ID from a different address."
+code = { path = "custom_components/kidde_homesafe/ble.py", anchor = "if not exact_name and not (status_payload is not None and has_verified_oui):" }
+test = { path = "tests/test_ble.py", name = "test_broad_kidde_name_without_verified_oui_rejected" }
+
+[[claim]]
+id = "kidde-ble-no-safety-entities"
+control = "input"
+status = "unverified"
+text = "A Bluetooth entry sets up only signal-strength, raw-payload, cloud-link and status-broadcast entities, so no Bluetooth byte turns a smoke, CO or problem entity on or off. The one mapped value, a cloud-link byte of `05` with the other bytes at their idle values, can only make the cloud entities of the alarm with the same serial number unavailable, and the raw-payload entity labels a five-byte payload that matches neither the verified idle value nor the verified cloud-disconnected value `unmapped`."
+code = { path = "custom_components/kidde_homesafe/binary_sensor.py", anchor = "if isinstance(coordinator, KiddeBLECoordinator):" }
+verify = "A Home Assistant setup test for a Bluetooth entry that asserts no smoke, CO or problem entity is created, that an unmapped payload changes only the diagnostic entities, and that a cloud-link byte of `05` makes only the matching cloud entities unavailable; today only the parser's payload labels and the cloud-link byte decoding are unit-tested."

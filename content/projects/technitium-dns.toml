@@ -1,0 +1,25 @@
+repo = "ha_app_technitium_dns"
+title = "Technitium DNS Server"
+kind = "app"
+origin = "original"
+tier = "table"
+order = 20
+group = "apps"
+summary = "Runs Technitium DNS Server as a Home Assistant app that answers DNS on port 53 through explicit port mappings instead of host networking, serves its web console only through Home Assistant Ingress behind nginx, and can open an optional read-only monitoring port; it was promoted to stable on 2026-09-15 after a real installation ran it as the household resolver."
+transports = [
+  { kind = "lan_udp", to = "LAN DNS clients", label = "DNS over UDP on port 53" },
+  { kind = "lan_tcp", to = "LAN DNS clients", label = "DNS over TCP on port 53" },
+  { kind = "internal", to = "Home Assistant Ingress", label = "Web console" },
+  { kind = "lan_tcp", to = "LAN monitor", label = "Optional read-only monitoring API", aux = true },
+  { kind = "cloud_https", to = "Block list hosts", label = "Block list downloads, when blocking is configured", aux = true },
+]
+docs = [
+  { label = "Notice crediting the Ingress proxy block adapted from another community Technitium app (MIT License)", path = "NOTICE.md" },
+]
+
+[[claim]]
+id = "monitoring-port-fence"
+control = "access"
+status = "unverified"
+text = "The optional monitoring listener proxies three exact read-only API paths (dashboard statistics, update check, session check) and answers HTTP 403 to every other path, including login, token creation, settings and zones, even when the caller holds a valid admin token; Technitium still checks its own token on the three allowed paths."
+verify = "The Test workflow's image smoke job maps the port on the built image, requests a list of refused paths with an invalid token, repeats three of them with a valid admin token, and fails unless every answer is HTTP 403. That check is a workflow step, not a named test function, so the claim is held below enforced until one exists."

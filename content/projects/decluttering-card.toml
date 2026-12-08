@@ -1,0 +1,8 @@
+repo = "decluttering-card"
+title = "Decluttering Card"
+kind = "card"
+origin = "fork"
+tier = "table"
+order = 5
+group = "cards"
+summary = "A fork of decluttering-card that adds `for_each`, which stamps a template once per entity matched by area, floor, label, domain or device class against Home Assistant's registries and matches again on the next Home Assistant update after an entity, device, area or label registry-updated event; `repeat`, which stamps a template once per item of a literal list; a guard against templates that reference themselves; and Playwright screenshot comparisons of the debug and empty views in CI."

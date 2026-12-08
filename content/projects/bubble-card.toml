@@ -1,0 +1,44 @@
+repo = "ha_card_bubble"
+title = "Bubble Card"
+kind = "card"
+origin = "fork"
+tier = "table"
+order = 4
+group = "cards"
+summary = "A patch fork of Bubble Card that takes each upstream release and carries a small set of patches on top of it; among them, the visual editor (which also carries the pop-up onboarding) and js-yaml load on demand from two separate chunks instead of at startup, CI fails when the startup file exceeds a 600 KiB budget, and text that comes from entities is HTML-escaped before the scrolling-text writer assigns it to `innerHTML`."
+
+[[decisions]]
+label = "Fork decisions, with bundle sizes measured before and after the patches that shrink the startup file"
+path = "docs/decisions.md"
+
+[[claim]]
+id = "friendly-name-escaped"
+control = "input"
+status = "enforced"
+text = "When the card resolves an entity's friendly name for the scrolling-text writer, which assigns `innerHTML`, it escapes `&`, `<` and `>`, so markup in a friendly name is shown as text instead of being parsed; a `name:` that the dashboard author writes is left as written, as upstream intends."
+code = { path = "src/tools/utils.js", anchor = "if (entityName) return html ? escapeText(entityName) : entityName;" }
+test = { path = "src/fork/escape-text.test.js", name = "a friendly name is escaped when it is written as markup" }
+
+[[claim]]
+id = "state-line-escaped"
+control = "input"
+status = "enforced"
+text = "An entity state shown on the card's state line has `&`, `<` and `>` escaped before the line is handed to the scrolling-text writer, which assigns `innerHTML`, so markup that an integration puts in a state is shown as text instead of being parsed."
+code = { path = "src/components/base-card/state-line.js", anchor = "if (text) parts.push(isTemplate(item) || item === 'name' ? text : escapeText(text));" }
+test = { path = "src/fork/escape-text.test.js", name = "a state from an integration is escaped" }
+
+[[claim]]
+id = "media-metadata-escaped"
+control = "input"
+status = "enforced"
+text = "The media player card escapes the media title and the artist line before the scrolling-text writer assigns them to `innerHTML`, so markup carried in stream metadata is shown as text instead of being parsed."
+code = { path = "src/cards/media-player/changes.js", anchor = "applyScrollingEffect(context, context.elements.title, escapeText(title));" }
+test = { path = "src/cards/media-player/changes.escape.test.js", name = "stream metadata is written as text, not markup" }
+
+[[claim]]
+id = "calendar-text-escaped"
+control = "input"
+status = "enforced"
+text = "The calendar card escapes each event's summary and location before the scrolling-text writer assigns them to `innerHTML`, so markup in an event that arrives from an outside invite is shown as text instead of being parsed."
+code = { path = "src/cards/calendar/changes.js", anchor = "applyScrollingEffect(context, eventName, escapeText(eventText));" }
+test = { path = "src/cards/calendar/changes.escape.test.js", name = "a summary and a location with markup are escaped" }

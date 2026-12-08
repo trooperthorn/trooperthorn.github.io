@@ -1,0 +1,40 @@
+repo = "ha_app_grafana"
+title = "Grafana (hardened)"
+kind = "app"
+origin = "original"
+tier = "table"
+order = 40
+group = "apps"
+summary = "Runs Grafana OSS behind Home Assistant Ingress with a Grafana role set per Home Assistant user, a random admin password and cookie signing key generated on first start, no Home Assistant directories mapped in, digest-pinned build images, and {n:ha_app_grafana.probes.datasource_plugins} data source plugins (SolarWinds SWIS among them) built from source in the image and loaded as unsigned plugins; it is still marked experimental."
+transports = [
+  { kind = "internal", to = "Home Assistant Ingress", label = "Grafana with per-user roles" },
+  { kind = "lan_tcp", to = "LAN automation clients", label = "Optional API port, service-account tokens only", aux = true },
+  { kind = "lan_tcp", to = "SolarWinds, Technitium, Music Assistant and UniFi servers", label = "Data source queries, when configured", aux = true },
+  { kind = "internal", to = "Home Assistant Core", label = "WebSocket API for the Home Assistant and HA SOC data sources, when configured", aux = true },
+  { kind = "cloud_https", to = "Grafana plugin catalogue or a configured URL", label = "Plugin downloads at start, when listed", aux = true },
+]
+docs = [
+  { label = "README", path = "README.md" },
+  { label = "Decision records", path = "docs/decisions.md" },
+]
+
+[[probe]]
+id = "datasource_plugins"
+path = "grafana/Dockerfile"
+method = "regex_count"
+arg = 'AS [a-z]+-backend'
+
+[[claim]]
+id = "ingress-role-gate"
+control = "access"
+status = "unverified"
+text = "nginx sets Grafana's auth-proxy user and role from the Home Assistant user that Ingress attaches and from the `admin_users` and `editor_users` options, overwrites any role header the browser sends, and answers HTTP 403 to a user in neither list when `default_role` is `none`."
+verify = "`scripts/smoke_test.sh`, run by the Test workflow against the built image, fails unless listed users get their roles, a browser-sent role header is ignored and an unlisted user gets HTTP 403. It is a shell script rather than a named test function, and the app is still marked experimental."
+
+[[claim]]
+id = "url-plugin-digest"
+control = "supply_chain"
+status = "unverified"
+text = "A plugin installed from a URL is unpacked only when the downloaded file's `sha256` equals the digest configured for it, and the option schema refuses a plugin entry without a digest; on a mismatch the error is logged and the plugin is not installed."
+code = { path = "grafana/rootfs/run.sh", anchor = 'if [ "$got" = "$sha" ]; then' }
+verify = "No automated test covers this path. Configure a custom plugin with a wrong digest on a test install and confirm that the log reports a mismatch and that nothing new appears under `/data/plugins`."

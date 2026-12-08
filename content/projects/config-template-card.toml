@@ -1,0 +1,16 @@
+repo = "ha_card_config-template"
+title = "Config Template Card"
+kind = "card"
+origin = "fork"
+tier = "table"
+order = 7
+group = "cards"
+summary = "A fork of config-template-card, started from upstream's Lit 3 rebuild while fixes for a card left blank after a late card-helpers load, for multi-statement and embedded templates and for templated entity lists were still open upstream pull requests, that has since ported upstream's later fixes for nested cards, card size before the first render and failing templates, and that differs from upstream's current code by keeping the wrapped card element and pushing each Home Assistant update into it while the evaluated configuration is unchanged, where upstream builds a new element each time it re-renders, and by loading the card helpers once for every card on the page through a shared loader that tries again after a failed load."
+
+[[docs]]
+label = "Design: template evaluation and re-rendering"
+path = "docs/design.md"
+
+[[docs]]
+label = "Security: the trust boundary of a card that evaluates configuration"
+path = "docs/security.md"

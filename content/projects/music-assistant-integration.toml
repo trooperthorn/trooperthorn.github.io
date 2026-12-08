@@ -1,0 +1,36 @@
+repo = "ha_int_music_assistant"
+title = "Music Assistant (Platinum rework)"
+kind = "integration"
+origin = "rework"
+upstream_ref = "Home Assistant core `music_assistant` at 2026.9.1"
+tier = "table"
+order = 2
+group = "integrations"
+summary = "A rework of the core Music Assistant integration, kept under the `music_assistant` domain so it replaces the built-in copy in place, that fixes the core defects recorded in its findings document, turns server certificate verification on by default for new entries, and adds the quality-scale rules needed to declare the Platinum tier in its own manifest where core declares Bronze, with {n:ha_int_music_assistant.probes.rework_tests} test functions for the changed behaviour in `tests/test_rework.py` and further regression tests for core issues and feature requests in `tests/test_issues.py`."
+
+[[transports]]
+kind = "lan_tcp"
+to = "Music Assistant server"
+label = "WebSocket API"
+
+[[docs]]
+label = "Security: trust boundaries and certificate verification"
+path = "docs/security.md"
+
+[[docs]]
+label = "Core defects found, with the fix and the test for each"
+path = "docs/upstream_findings.md"
+
+[[probe]]
+id = "rework_tests"
+path = "tests/test_rework.py"
+method = "literal_count"
+arg = "def test_"
+
+[[claim]]
+id = "verify-ssl-per-entry"
+control = "transport"
+status = "enforced"
+text = "Setup builds the client session for the Music Assistant server from the certificate-verification choice stored in the config entry, where core always turned verification off; an entry that stores the choice as on gets a verifying session, and an entry created before the option existed keeps the old unverified behaviour until verification is switched on in the reconfigure flow."
+code = { path = "custom_components/music_assistant/__init__.py", anchor = "verify_ssl: bool = entry.data.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL)" }
+test = { path = "tests/test_rework.py", name = "test_setup_uses_verify_ssl_from_entry" }

@@ -1,0 +1,22 @@
+repo = "ha_int_catholic_calendar"
+title = "Catholic Calendar"
+kind = "integration"
+origin = "fork"
+tier = "table"
+order = 7
+group = "forks"
+summary = "Computes the Catholic liturgical calendar locally for a Home Assistant calendar and a sensor listing the day's celebrations; the fork replaces YAML setup with a single-instance config flow, builds calendar events in an executor job, rewrites event descriptions to carry USCCB readings and Spotify links plus reflection text from an RSS feed for the days the feed covers, fetching the feed again at most once a day, and adds {n:ha_int_catholic_calendar.tests.fork_added_functions} pytest tests; it is {n:ha_int_catholic_calendar.fork.ahead} commits ahead of upstream."
+
+[[transports]]
+kind = "internal"
+to = "Home Assistant Core"
+label = "Liturgical calendar computed from bundled JSON data files"
+
+[[transports]]
+kind = "cloud_https"
+to = "catholic-daily-reflections.com"
+label = "Reflection RSS feed, fetched at most once a day"
+
+[[docs]]
+label = "Security policy and boundaries"
+path = "SECURITY.md"

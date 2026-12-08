@@ -1,0 +1,176 @@
+repo = "ha_int_solaredge"
+title = "SolarEdge Monitoring API v2"
+kind = "integration"
+origin = "original"
+tier = "featured"
+order = 4
+summary = "Reads a SolarEdge solar site into Home Assistant through the Monitoring API v2, with OAuth 2.0 Site Access or a Fleet Access API key, under a separate `solaredge_v2` domain that runs beside the core integration instead of replacing it."
+problem = "SolarEdge announced that its V1 monitoring API, the one the Home Assistant core `solaredge` integration was built on, would stop responding at the start of November 2026, and V1 keys do not work with V2. V2 makes homeowners authorize through OAuth 2.0 and bills every API call against a monthly credit allowance, so a careless polling loop runs out of credits, and a client also has to keep credentials out of error text: a failed request in the core integration wrote its V1 key to the Home Assistant log. With its default options this integration reads one site inside the Free tier's monthly allowance by the documented arithmetic, and its tests fail the API and token calls on purpose and assert that no credential reaches a captured log line or the coordinator's last error, and that no credential appears in a request URL."
+why = "It keeps solar production and grid import and export in the Home Assistant Energy dashboard after the V1 shutdown, and it sends the API key, tokens and client secret only in request headers or JSON bodies, never in a request URL."
+built = [
+  "An asyncio client for the V2 API inside the integration that takes Home Assistant's shared HTTP session and a pluggable auth provider, so one client serves both access types and the manifest lists no third-party requirements.",
+  "Two access paths: Site Access through Home Assistant's application credentials, with a token implementation that posts JSON to SolarEdge's token endpoint as SolarEdge's documentation specifies, and Fleet Access with an App API Key. Reauthentication and reconfiguration check the new credentials against the configured site before saving them, and an options flow sets the polling interval between 15 minutes and 360 minutes and turns per-device telemetry on or off.",
+  "A coordinator that polls on three schedules (the update interval, every 6 hours, every 12 hours) and, when per-device telemetry is turned on, requests it only for the device families the inventory reports as active. With the default interval of 60 minutes and telemetry off, one site stays inside the Free tier's monthly credits by the documented arithmetic, although setup and each reload spend a few credits more. A test advances the clock one hour at a time for 12 hours and asserts when the site metadata, overview, alerts, lifetime energy and inventory endpoints are called.",
+  "One error translator in the coordinator maps failures during setup and polling: HTTP 401 or a rejected token refresh starts reauthentication, an exhausted monthly quota raises a repair issue and asks Home Assistant to retry after 6 hours, and a per-minute limit passes SolarEdge's `Retry-After` value on as the retry delay. A separate handler around the telemetry calls turns an HTTP 403 into a missing-scope repair issue and stops device telemetry until the entry reloads, while site data keeps updating. A timeout or transport error, where SolarEdge gave no answer, is logged once at info level, while an HTTP error status or a TLS failure, including a server certificate that fails verification, is logged at error level, and a test asserts the log level for a timeout, a transport error, a certificate failure and HTTP 403, HTTP 429 and HTTP 503 responses.",
+  "Secret-leak tests added after a documented case where the core integration wrote its V1 key to the Home Assistant log: they fail the overview call for both access types, and the Site Access token refresh, each with an HTTP 503 and with a transport error. They assert that the API key, access token, refresh token and client secret appear in no captured log record and not in the coordinator's last exception, and that none of the four appears in any request URL.",
+  "CI runs ruff, mypy in strict mode and {n:ha_int_solaredge.tests.functions} test functions under a {n:ha_int_solaredge.coverage_gate}% line and branch coverage gate. The quality-scale self-assessment is at the Platinum tier with {n:ha_int_solaredge.quality.done} rules done, {n:ha_int_solaredge.quality.exempt} exempt with a written reason each, and {n:ha_int_solaredge.quality.todo} still open.",
+]
+known_limits = [
+  "The API key, OAuth tokens and client secret are stored in Home Assistant's config storage, which any code running in the same Home Assistant process or as the same user can read. The integration cannot prevent that.",
+  "Removing the integration does not revoke the Site Access token. Revocation is a manual step in the SolarEdge developer console or through SolarEdge's revoke endpoint, and calling it on removal is still on the backlog.",
+  "Apart from one date-format rule observed against the live API, nothing the code relies on about the API has been checked against the live service: the tests use fixtures built from SolarEdge's documentation. The checks that need a live Site Access grant are still open in the backlog, including whether SolarEdge's consent screen returns the OAuth `state` parameter that Home Assistant's callback requires.",
+  "A Fleet Access key can read every site on the account, because SolarEdge applies no scope filter to API keys, so a leaked key exposes the whole fleet. Site Access tokens are limited to one site and the approved scopes.",
+  "There is no panel-level optimizer data and no instantaneous power: V2 exposes no optimizer telemetry, and site power is the average of the latest quarter-hour bucket. Device power is an hourly average: one call per device family covers the whole day for the daily totals, the API allows at most 12 hours of quarter-hour data in one call, and a second call per family for quarter-hour power would double the telemetry credits.",
+]
+
+[[transports]]
+kind = "cloud_https"
+to = "SolarEdge Monitoring API v2"
+label = "HTTPS polling and OAuth token refresh, credentials only in headers or JSON bodies"
+
+[[docs]]
+label = "README: setup, credit budget and troubleshooting"
+path = "README.md"
+
+[[docs]]
+label = "Security notes: trust boundaries, credential scope and the log-leak analysis"
+path = "docs/security.md"
+
+[[docs]]
+label = "Security policy"
+path = "SECURITY.md"
+
+[[docs]]
+label = "Design: client layers, polling cadences and error translation"
+path = "docs/design.md"
+
+[[docs]]
+label = "Secret-leak tests"
+path = "tests/test_secrets.py"
+
+[[docs]]
+label = "Quality scale self-assessment"
+path = "custom_components/solaredge_v2/quality_scale.yaml"
+
+[[decisions]]
+label = "Core V1 key-leak remediation applied as tests"
+path = "docs/decisions.md"
+anchor = "2026-10-09-core-v1-key-leak-remediation-applied-as-tests-not-code"
+
+[[decisions]]
+label = "A new domain instead of overriding the core integration"
+path = "docs/decisions.md"
+anchor = "2026-09-29-new-domain-solaredge_v2-instead-of-overriding-solaredge"
+
+[[decisions]]
+label = "Own the V2 client in the integration"
+path = "docs/decisions.md"
+anchor = "2026-09-29-own-the-v2-client-in-tree"
+
+[[decisions]]
+label = "Poll for the Free tier by default"
+path = "docs/decisions.md"
+anchor = "2026-09-29-poll-for-the-free-tier-by-default"
+
+[[decisions]]
+label = "Ask for the Site ID after OAuth"
+path = "docs/decisions.md"
+anchor = "2026-09-29-ask-for-the-site-id-after-oauth"
+
+[[claim]]
+id = "api-key-never-logged"
+control = "secrets"
+status = "enforced"
+text = "The Fleet Access API key is sent only in the `X-API-Key` request header, never in a URL. A test fails the site overview call with an HTTP 503 in one run and a transport error in another, captures log records at DEBUG level, and asserts that the key is sent as `X-API-Key` on every call, that it appears in no log record, in the coordinator's last exception or in any request URL, and that the integration logs exactly one record at info level or above for the outage, which names the site ID: an error for the HTTP 503 and an info line for the transport error."
+rank = 3
+
+[claim.code]
+path = "custom_components/solaredge_v2/api/auth.py"
+anchor = 'return {"X-API-Key": self._api_key}'
+
+[claim.test]
+path = "tests/test_secrets.py"
+name = "test_api_key_never_logged"
+
+[[claim]]
+id = "oauth-tokens-never-logged"
+control = "secrets"
+status = "enforced"
+text = "For an HTTP error response the client builds the exception text only from the status code and the problem detail in the response body, and it does not call aiohttp's `raise_for_status()`, whose error text includes the request URL, so no header value or request URL is copied into the error for an HTTP failure. For Site Access, a test fails the site overview call with an HTTP 503 in one run and a transport error in another, and asserts that the access token is sent as the bearer header on every call, and that none of the access token, refresh token or client secret appears in a request URL, a log record or the coordinator's last exception. A separate test calls every client method on success and on HTTP 401, HTTP 403, HTTP 429 and HTTP 503, and asserts that `raise_for_status()` is never called or requested and that the error text is only the status and the problem detail."
+
+[claim.code]
+path = "custom_components/solaredge_v2/api/client.py"
+anchor = "async def _error_for(response: ClientResponse) -> SolarEdgeResponseError:"
+
+[claim.test]
+path = "tests/test_secrets.py"
+name = "test_oauth_token_never_logged"
+
+[[claim]]
+id = "refresh-failure-never-logged"
+control = "secrets"
+status = "enforced"
+text = "The token request carries the refresh token and client secret in a JSON body rather than the URL, so the error raised when a refresh fails carries neither. A test expires the access token, fails the refresh with an HTTP 503 in one run and a transport error in another, asserts that the refresh request went to the bare token URL with the refresh token and client secret in its JSON body, and asserts that neither secret reaches a request URL, a log record or the coordinator's last exception."
+
+[claim.code]
+path = "custom_components/solaredge_v2/application_credentials.py"
+anchor = "resp = await session.post(self.token_url, json=payload)"
+
+[claim.test]
+path = "tests/test_secrets.py"
+name = "test_oauth_refresh_failure_never_logged"
+
+[[claim]]
+id = "new-grant-must-read-site"
+control = "access"
+status = "enforced"
+text = "When Site Access credentials are replaced through reauthentication or reconfiguration, the new token must read the configured site through the site metadata endpoint before it is saved. A reconfiguration test completes the OAuth exchange with a grant that the API refuses with HTTP 403 and asserts that the flow aborts and the stored token is unchanged."
+
+[claim.code]
+path = "custom_components/solaredge_v2/config_flow.py"
+anchor = "return self.async_abort(reason=f\"oauth_{errors['base']}\")"
+
+[claim.test]
+path = "tests/test_config_flow.py"
+name = "test_oauth_reconfigure_wrong_site"
+
+[[claim]]
+id = "rejected-credentials-reauth"
+control = "access"
+status = "enforced"
+text = "An HTTP 401 from the API is translated to `ConfigEntryAuthFailed` in the coordinator's error translator, so Home Assistant starts a reauthentication flow instead of treating rejected credentials as a transient outage. A test returns HTTP 401 on a scheduled update and asserts that a reauthentication flow is in progress."
+scope = "A token refresh that SolarEdge rejects with a client error other than HTTP 429 takes the same branch, but the only test of that path asserts that setup ends in a setup error, not that a reauthentication flow starts."
+
+[claim.code]
+path = "custom_components/solaredge_v2/coordinator.py"
+anchor = "if isinstance(exc, SolarEdgeAuthenticationError | OAuth2TokenRequestReauthError):"
+
+[claim.test]
+path = "tests/test_coordinator.py"
+name = "test_auth_failure_during_update_starts_reauth"
+
+[[claim]]
+id = "diagnostics-redaction"
+control = "secrets"
+status = "enforced"
+text = "Downloaded diagnostics pass the config entry data through Home Assistant's redaction helper, and a test asserts that a Fleet Access entry's API key comes out as the redaction marker."
+scope = "The same redaction set lists the OAuth token fields, but no test asserts them. The site ID, site name, time zone, installation date, peak power, device serial numbers and alert details are kept, so a diagnostics file still identifies the installation."
+
+[claim.code]
+path = "custom_components/solaredge_v2/diagnostics.py"
+anchor = '"data": async_redact_data(dict(entry.data), TO_REDACT),'
+
+[claim.test]
+path = "tests/test_init.py"
+name = "test_diagnostics"
+
+[[claim]]
+id = "https-shared-session"
+control = "transport"
+status = "unverified"
+text = "Every API and token request the integration makes goes to `https://monitoringapi.solaredge.com` through Home Assistant's shared aiohttp session, which verifies server certificates by default. The integration passes no base-URL or SSL override to the client or the session."
+verify = "A test that points the client at a local HTTPS server with an untrusted certificate through the session the integration uses and asserts that the request fails."
+
+[claim.code]
+path = "custom_components/solaredge_v2/__init__.py"
+anchor = "client = SolarEdgeClient(async_get_clientsession(hass), auth)"

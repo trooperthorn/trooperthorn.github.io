@@ -1,0 +1,18 @@
+repo = "ha_int_yamaha_ynca"
+title = "Yamaha (YNCA)"
+kind = "integration"
+origin = "fork"
+tier = "footnote"
+order = 1
+group = "forks"
+summary = "Controls Yamaha AV receivers over the YNCA protocol on a network or serial link; this upkeep fork, {n:ha_int_yamaha_ynca.fork.ahead} commits ahead of upstream, follows the 2026.8 device-registry API, hands zone renames from the protocol reader thread to the event loop, and rejects raw-command calls aimed at another integration's config entry."
+
+[[transports]]
+kind = "lan_tcp"
+to = "Yamaha AV receiver"
+label = "YNCA over TCP"
+
+[[transports]]
+kind = "serial"
+to = "Yamaha AV receiver"
+label = "YNCA over a serial port"

@@ -1,0 +1,32 @@
+repo = "ha_card_keypad"
+title = "Keypad Card"
+kind = "card"
+origin = "original"
+tier = "table"
+order = 1
+group = "cards"
+summary = "A numeric keypad card that sends a typed code to one `alarm_control_panel` action and always shows a Submit button, including while the panel is already disarmed; the card itself checks only that the entry is between `min_length` and `max_length` digits long, and the alarm integration, or the panel behind it, decides whether the code is correct."
+
+[[docs]]
+label = "Design: where the code lives"
+path = "docs/design.md"
+
+[[decisions]]
+label = "No code option, and the idle wipe of a partial entry"
+path = "docs/decisions.md"
+
+[[claim]]
+id = "no-stored-code"
+control = "secrets"
+status = "enforced"
+text = "The configuration parser accepts only a fixed list of option names and `code` is not one of them, so a configuration that sets a `code` option is rejected with the error `unknown option: code` instead of being loaded. The check is by option name: the parser cannot tell whether a free-text option such as `title` or `caption` contains a code."
+code = { path = "src/config.ts", anchor = 'if (!KNOWN_KEYS.has(key)) errors.push(`unknown option: ${key}`);' }
+test = { path = "tests/config.test.ts", name = "never accepts a code in configuration" }
+
+[[claim]]
+id = "code-held-in-component-state"
+control = "secrets"
+status = "unverified"
+text = "Between key presses, typed digits are held in a reactive property of the card element: the readout shows one mask character per digit, the card makes no web storage calls, a partial entry is cleared after `clear_after_ms` of inactivity (unless that is set to 0) and when the card leaves the page, and on submit the element's reference to the code is dropped before the service call is awaited. The code itself still travels to Home Assistant in that service call."
+code = { path = "src/keypad-card.ts", anchor = "const code = this.code;" }
+verify = "A component test that stubs `hass.callService` with a pending promise, enters digits, and asserts that the element's code property is empty while the call is outstanding, that the readout contains only mask characters, and that a fake timer clears a partial entry after `clear_after_ms`."

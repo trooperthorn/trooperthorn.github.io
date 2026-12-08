@@ -1,0 +1,35 @@
+repo = "ha_int_bond"
+title = "Bond Pro"
+kind = "integration"
+origin = "rework"
+upstream_ref = "Home Assistant core `bond` integration and the `bond-async` library, both credited in NOTICE.md; the core release it was taken from is not recorded in the repository"
+tier = "table"
+order = 4
+group = "integrations"
+summary = "A rework of the core Bond integration under its own domain, `bond_pro`, that takes device state from the bridge's local UDP push channel (BPUP), sending a keep-alive every 30 seconds, half of the 60 seconds after which the bridge drops a silent session, and reconnecting with jittered backoff, and that falls back to one poller per bridge, which sweeps every 5 minutes as a drift check while push is alive and every 30 seconds, from its next sweep on, once push has gone quiet."
+
+[[transports]]
+kind = "lan_udp"
+to = "Bond Bridge"
+label = "BPUP push and keep-alives"
+
+[[transports]]
+kind = "lan_tcp"
+to = "Bond Bridge"
+label = "Local HTTP API with the bridge token, and fallback polling"
+
+[[docs]]
+label = "Notice crediting the core Bond integration and bond-async authors"
+path = "NOTICE.md"
+
+[[docs]]
+label = "BPUP keep-alive interval and request concurrency"
+path = "docs/protocol.md"
+
+[[claim]]
+id = "reauth-on-rejected-token"
+control = "access"
+status = "enforced"
+text = "An HTTP 401 response from the bridge during setup raises `ConfigEntryAuthFailed`, which stops setup and starts Home Assistant's reauthentication flow instead of retrying with a token the bridge has rejected."
+code = { path = "custom_components/bond_pro/__init__.py", anchor = 'raise ConfigEntryAuthFailed("Bond token is no longer valid") from ex' }
+test = { path = "tests/test_init.py", name = "test_setup_invalid_token_starts_reauth" }

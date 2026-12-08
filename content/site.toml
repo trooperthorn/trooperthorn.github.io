@@ -1,0 +1,42 @@
+[person]
+name = "Sean T. Martinez"
+handle = "trooperthorn"
+role = "Senior Solutions Architect"
+site_url = "https://trooperthorn.github.io"
+site_repo = "trooperthorn.github.io"
+
+[contact]
+linkedin = "https://www.linkedin.com/in/seanmartinez/"
+email = "sean.martinez.net@gmail.com"
+
+[ai]
+disclosure = "process"
+
+[copy]
+pitch = "I build Home Assistant integrations, apps and dashboard cards the way I review systems for a living: find the trust boundaries, decide what the code must refuse, and test that it does. Each security claim on this site says whether code enforces it, and links to that code and its test at a pinned commit."
+how_i_build = "Much of this code was drafted by AI coding agents working inside a process I designed: a written architecture and acceptance criteria for each piece of work, one small slice per agent, a separate agent that rebuilds and re-runs the tests before a slice is accepted, and an adversarial audit before release. I set the architecture and the threat model, write the gates, and decide what ships. Agent-drafted code passes the same CI as everything else, and each project page shows its commit authorship so you can see the mix for yourself."
+about = [
+  "I am a solutions architect who has spent my career on identity: smart card and certificate authentication, PKI design, and the authentication and authorization frameworks built on them. I learned that work in US Army IT operations, where I led a smart card PKI rollout, and have carried it since to government agencies, defense contractors, financial services, healthcare and enterprise customers.",
+  "That background shapes how I write software. I reason in NIST SP 800-53 control families and in the evaluated-configuration discipline of Common Criteria and DISA requirements, so I label each control by what it actually enforces, keep audit trails tamper-evident, and write down what I could not verify.",
+  "Home Assistant is where I practise that in the open. It runs alarm panels, locks, water valves and cameras, which makes it a real security boundary inside a house, and most of its integrations are written by volunteers without a threat model. The projects here are my attempt to bring one.",
+]
+method = [
+  "Every number on this site is computed from the public default branch of each repository by the collector in this site's source, and written to `facts.json`, which is published with the pages. Nothing is read from my own machine, so unpublished work never counts.",
+  "Tests are counted by reading source, not by running it: Python test functions found with the `ast` module in the files pytest would collect, and JavaScript and TypeScript `it()` and `test()` calls found by pattern in test files. For forks, the tests the fork added are the count at its head minus the count where it diverged from upstream. These are counts of test functions, not pass results; the CI history in each repository is the record of passing.",
+  "Commit authorship is classified by author name into my own commits, AI coding agents, bots, upstream authors and others. For forks, commits inherited from upstream count as upstream.",
+  "Security claims carry one of six statuses. Enforced means a code path refuses or performs the action and a named test asserts it, both at the pinned commit. Anything weaker is labelled as weaker.",
+  "Selection: every public repository I own is either shown here or listed in the site's exclusion file with a reason, and the build fails if one is missing.",
+]
+
+[[career]]
+role = "Senior Solutions Architect"
+org = "Enterprise security and identity solutions"
+from = 2008
+note = "Identity architecture, PKI, smart card and certificate authentication, and defensive architecture for government, defense, financial services, healthcare and enterprise customers. More than twenty years in identity and PKI overall."
+
+[[career]]
+role = "IT operations"
+org = "US Army"
+from = 2003
+to = 2010
+note = "Including two deployments. Led a smart card PKI rollout."

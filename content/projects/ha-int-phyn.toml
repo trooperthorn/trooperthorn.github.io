@@ -1,0 +1,23 @@
+repo = "ha_int_phyn"
+title = "Phyn"
+kind = "integration"
+origin = "fork"
+tier = "table"
+order = 4
+group = "forks"
+summary = "Monitors Phyn shutoff valves and water sensors through the Phyn cloud, by REST polling plus MQTT push updates for the Phyn Plus, and the fork adds optional control of the Phyn Plus valve over the device's local JNAP HTTP API with cloud fallback, plus DHCP discovery that checks the device ID before saving an address (the local API uses fixed firmware credentials, so that path trusts the LAN); the fork is {n:ha_int_phyn.fork.ahead} commits ahead of upstream."
+
+[[transports]]
+kind = "cloud_https"
+to = "Phyn cloud"
+label = "REST polling and MQTT push"
+
+[[transports]]
+kind = "lan_tcp"
+to = "Phyn Plus valve"
+label = "local JNAP over HTTP"
+aux = true
+
+[[docs]]
+label = "Local access research"
+path = "LOCAL_ACCESS.md"

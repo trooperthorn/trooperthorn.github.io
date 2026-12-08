@@ -1,0 +1,159 @@
+repo = "ha_int_monoprice_6chan"
+title = "Monoprice 6-Zone Amplifier"
+kind = "integration"
+origin = "fork"
+tier = "featured"
+order = 6
+
+summary = "A Home Assistant integration that controls Monoprice 6-zone whole-house audio amplifiers, up to three chained units, over a serial `RS-232` link from a USB adapter or a serial-over-TCP bridge."
+
+problem = "The amplifier speaks a small text protocol over a serial cable: it never reports changes on its own, the length of a reply depends on the command, and a link-speed change takes effect on receipt with no acknowledgement. Switch it to a speed the cabling cannot carry and it stops answering until its power is removed, and one misread reply can leave a frame behind that the next command reads as its own answer. This repository began as a GitHub fork of a small community integration that was itself a copy of the Home Assistant Core `monoprice` integration. It has since been rewritten under the `monoprice_custom` domain and relicensed under the Apache License 2.0 with a `NOTICE.md` that credits Home Assistant Core, pymonoprice and the parent project: it is {n:ha_int_monoprice_6chan.fork.ahead} commits ahead of its parent, with a diff from the fork point that adds {n:ha_int_monoprice_6chan.fork.shortstat.insertions} lines."
+
+why = "One wrong link-speed command leaves the amplifier unreachable until its power is removed, so link-speed changes climb one step at a time by default, {n:ha_int_monoprice_6chan.tests.fork_added_functions} test functions run without the amplifier, and the protocol notes mark which protocol facts are verified and which are not."
+
+built = [
+  "One gateway owns the serial port of a running entry. Polling, entity writes, services and raw commands all run under one asyncio lock, with a minimum gap between gateway operations measured from when the previous one finished, so no two of them overlap on the wire and a command that failed still spaces out the next one. A recovery sweep sends several commands inside one operation and spaces them with its own settle waits.",
+  "In automatic mode, the default, the configured link speed is a ceiling, not a target. Recovery looks for the amplifier at 9600 baud first, because losing power resets it there, then at the last known, configured and current rates, then at the rest of the six supported rates. Each link-up (at startup, on reload, or when recovering from a communication failure) then climbs one supported step, so with no outage the link stays where the last link-up left it. A speed confirmed on the cabling is stored in the config entry and returned to directly. A speed that failed to confirm, or whose switch command raised, is stored too, before the error leaves the gateway and whether or not the amplifier is found again, and caps later automatic attempts below it. Manual mode and the `set_baud_rate` action go straight to the requested speed, and a failure there is stored the same way without loosening a lower stored failure.",
+  "Reply length is stated per command (one frame for a control write, two for a query or an acknowledgement, seven for a whole-unit query) and drained where it cannot be known, so a leftover frame is not read as the next command's answer. A reply that contains `Command Error.` raises after the rest of the rejection is taken off the line; when that happens during a poll or a zone refresh, the link is also marked to be found again on the next poll. A control write reads only its own echo, so a rejection of that write is not seen on the write itself.",
+  "Each poll sends one `?N0` query per active unit instead of one query per zone, keeps only the records whose zone ids belong to that unit, and skips entity updates when nothing changed. Expansion units 2 and 3 are probed at startup, after each recovery and every five minutes; a unit that does not answer is not polled, and unit 3 is only probed when unit 2 answered.",
+  "Failed polls back off from the poll interval, doubling up to 120 seconds and resetting on the first success. When the amplifier answers again, the outage is given a suspected cause from the rate the last recovery found it on: a link that was above 9600 baud and comes back at 9600 baud is reported as a power cycle, one that comes back at its previous rate as a serial link fault, and anything else as unknown.",
+  "Setup opens only the port the user picked, and only after an explicit verify step, confirms that an amplifier answers a zone status query, and closes the port again. A local device path is stored as its `/dev/serial/by-id` alias when one exists, a name that does not depend on which USB socket the adapter is in. A USB adapter that reports a serial number is also identified by a hash of its vendor id, product id, serial number and interface, so Reconfigure accepts the same adapter at a new path and refuses a different one, and a second entry for the same adapter is refused, though only after its verify step has opened the port.",
+]
+
+known_limits = [
+  "The development bench is one amplifier with no expansion units. Facts the protocol notes mark as verified on hardware were observed on that unit; others rest on the vendor's command specification or other implementations, and two of the six link speeds are not confirmed on it. The expansion-unit discovery path is covered only by tests against fakes.",
+  "The `remote` entity sends any ASCII text to the amplifier. Its only checks are the ASCII encoding and a `Command Error.` reply, so a raw command skips the configured volume ceiling and the range checks of the normal entities, and any user or automation that can call `remote.send_command` can change the link speed or any zone.",
+  "The serial link and the optional TCP bridge carry no authentication or encryption, so anyone who can reach the cable or the bridge's TCP port can control the amplifier. Over a raw `socket://` bridge, changing the local port speed does not reach the wire, but the speed command itself still reaches the amplifier, so the configured link speed has to stay at the bridge's own fixed rate. Above it, the amplifier moves to a rate the bridge does not use and can no longer be reached through it.",
+  "A failed link speed stored in the config entry is never cleared by the integration, not even by Reconfigure, so after a cabling upgrade automatic mode still stays below it; only removing and re-adding the entry clears it. A speed command sent as raw text through the `remote` entity is not recorded at all.",
+  "Outage classification needs a link negotiated above 9600 baud. At 9600 baud a power cut and a cable fault leave the amplifier in the same state, so both are reported as unknown. A failed poll that is not a communication error does not trigger a recovery sweep, so the outage it opens is labelled from the rate found at the previous link-up and can be labelled wrongly.",
+]
+
+[[transports]]
+kind = "serial"
+to = "Monoprice 6-zone amplifier"
+label = "RS-232 through a USB serial adapter"
+
+[[transports]]
+kind = "lan_tcp"
+to = "Serial-over-TCP bridge"
+label = "Optional serial over TCP (socket URL)"
+
+[[docs]]
+label = "Security policy and trust boundaries"
+path = "SECURITY.md"
+
+[[docs]]
+label = "Release supply-chain controls"
+path = "docs/security.md"
+
+[[docs]]
+label = "Protocol notes, verified and unverified"
+path = "docs/protocol.md"
+
+[[docs]]
+label = "Design notes"
+path = "docs/design.md"
+
+[[decisions]]
+label = "The link speed is a ceiling, climbed one step at a time"
+path = "docs/decisions.md"
+anchor = "2026-09-19-the-configured-link-speed-is-a-ceiling-and-climbing-to-it-is-the-default"
+
+[[decisions]]
+label = "An outage's cause is inferred from the rate it comes back on"
+path = "docs/decisions.md"
+anchor = "2026-09-19-an-outages-cause-is-inferred-from-the-rate-it-comes-back-on"
+
+[[decisions]]
+label = "Failed polls back off"
+path = "docs/decisions.md"
+anchor = "2026-09-19-failed-polls-back-off-and-the-connectivity-entity-never-hides"
+
+[[decisions]]
+label = "Commands are paced, and the pacing lives in the gateway"
+path = "docs/decisions.md"
+anchor = "2026-09-19-commands-are-paced-and-the-pacing-lives-in-the-gateway"
+
+[[decisions]]
+label = "One whole-unit query per poll, and no wake"
+path = "docs/decisions.md"
+anchor = "2026-12-06-the-poll-reads-each-unit-with-one-n0-query-and-sends-no-wake"
+
+[[decisions]]
+label = "A failed link speed is saved before the error"
+path = "docs/decisions.md"
+anchor = "2026-12-07-a-failed-link-speed-is-saved-before-the-error-and-saving-it-does-not-reload"
+
+[[decisions]]
+label = "Licensed under Apache 2.0, with the licence in the integration folder"
+path = "docs/decisions.md"
+anchor = "2026-12-07-the-project-is-licensed-under-apache-20-and-the-licence-ships-in-the-integration-folder"
+
+[[decisions]]
+label = "Nothing written in the parent fork stays"
+path = "docs/decisions.md"
+anchor = "2026-12-07-nothing-written-in-the-parent-fork-stays-but-the-names-automations-call-do"
+
+[[claim]]
+id = "serial-single-owner"
+control = "transport"
+status = "enforced"
+text = "Once an entry is running, every serial command it sends, from polling, an entity, a service or the raw `remote` entity, runs through that entry's gateway lock, so its commands never overlap on the wire."
+code = { path = "custom_components/monoprice_custom/gateway.py", anchor = "async def _async_locked_call(self, function: Callable[..., _T], *args: Any) -> _T:" }
+test = { path = "tests/test_gateway.py", name = "test_operations_are_serialized" }
+
+[[claim]]
+id = "rejection-resync"
+control = "input"
+status = "enforced"
+text = "A `Command Error.` found in any reply the client reads is never returned as data: the client first reads the rest of the rejection off the line, then raises `MonopriceCommandError`, so the leftover frame is not taken as the next command's answer. A control write reads only its own echo, so a rejection of that write is not seen on the write itself."
+code = { path = "custom_components/monoprice_custom/api.py", anchor = "def _checked(self, request: bytes, response: str, *, drain: bool) -> str:" }
+test = { path = "tests/test_api.py", name = "test_drain_pulls_the_rest_of_the_rejection_off_the_line" }
+
+[[claim]]
+id = "failed-rate-cap"
+control = "transport"
+status = "enforced"
+text = "In automatic mode, the default, negotiation never targets a rate at or above one recorded as failed: the ceiling drops to the next supported rate below it, because a rate that failed once on this cabling can fail again and a failed switch can leave the amplifier silent until power is removed. The failed rate is written to the config entry even when the switch leaves the amplifier unreachable, so after a power cycle or a restart the same rate is not sent again. Manual mode and the `set_baud_rate` action still go straight to the requested speed."
+code = { path = "custom_components/monoprice_custom/gateway.py", anchor = "def _ceiling(self, target_baud: int) -> int:" }
+test = { path = "tests/test_coordinator.py", name = "test_a_switch_that_strands_the_amplifier_is_saved_and_not_retried" }
+
+[[claim]]
+id = "diagnostics-redact-port"
+control = "secrets"
+status = "enforced"
+text = "The diagnostics download redacts every entry field that carries the port or is derived from it: the stored `port`, the entry title (which setup sets to the port), the unique id and the device identity. A `/dev/serial/by-id` path that names the adapter's serial number, or a `socket://` bridge address, does not appear in the file."
+code = { path = "custom_components/monoprice_custom/diagnostics.py", anchor = "TO_REDACT = {\"title\", \"unique_id\", \"port\", CONF_DEVICE_IDENTITY}" }
+test = { path = "tests/test_diagnostics.py", name = "test_diagnostics_do_not_reveal_the_port" }
+
+[[claim]]
+id = "setup-submitted-port-only"
+control = "access"
+status = "enforced"
+text = "Setup validation opens only the port the user submitted, sends a wake and zone status queries, and closes the port again when it finishes. It does not open any other serial device on the host."
+code = { path = "custom_components/monoprice_custom/serial.py", anchor = "def validate_monoprice_endpoint(" }
+test = { path = "tests/test_serial.py", name = "test_only_submitted_endpoint_is_opened_and_closed" }
+
+[[claim]]
+id = "source-index-bounds"
+control = "input"
+status = "enforced"
+text = "A keypad source index outside 1 to 6 is refused with `ValueError` before anything is written, so a bad index never reaches the amplifier."
+code = { path = "custom_components/monoprice_custom/api.py", anchor = "def rename_source(self, index: int, name: str) -> None:" }
+test = { path = "tests/test_api.py", name = "test_rejected_index_is_never_sent" }
+
+[[claim]]
+id = "reproducible-archive"
+control = "supply_chain"
+status = "enforced"
+text = "The release zip is built with sorted entries, fixed timestamps and normalized file modes, so building the same tree twice gives a byte-identical archive and digest. Compiled files and `__pycache__` folders are left out."
+code = { path = "scripts/build_release_artifacts.py", anchor = "def build_archive(target: Path | ReleaseConfig, output: Path) -> tuple[str, str]:" }
+test = { path = "tests/test_build_release_artifacts.py", name = "test_build_archive_is_reproducible_and_hacs_compatible" }
+
+[[claim]]
+id = "release-attestation"
+control = "supply_chain"
+status = "unverified"
+text = "The release workflow runs only after the test and validation workflows pass. It generates an SPDX SBOM for the zip with `anchore/sbom-action`, writes a `SHA256SUMS` file, and uses `actions/attest` to record build provenance and an SBOM attestation for the zip, with every third-party action pinned to a commit SHA."
+verify = "Download `monoprice_custom.zip` from the latest release and run `gh attestation verify monoprice_custom.zip -R trooperthorn/ha_int_monoprice_6chan`. No test in the repository asserts these workflow steps."
+code = { path = ".github/workflows/release.yml", anchor = "sbom-path: dist/${{ env.ARCHIVE }}.spdx.json" }

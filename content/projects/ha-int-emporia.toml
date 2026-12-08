@@ -1,0 +1,29 @@
+repo = "ha_int_emporia"
+title = "Emporia Vue"
+kind = "integration"
+origin = "fork"
+tier = "table"
+order = 1
+group = "forks"
+summary = "Reads per-circuit power and energy from Emporia Vue monitors and controls Emporia EV chargers through the Emporia cloud; the fork rewrites the coordinator so it serves last-known-good data only for a bounded grace window after a failed fetch, debounces charger status through brief offline reports, adds a sign-in fix for Python 3.14 that takes the scoped approach proposed in an upstream pull request, and ships an API probe whose Emporia API requests are all GETs unless a charger-command option is given, with reverse-engineering notes ({n:ha_int_emporia.fork.ahead} commits and {n:ha_int_emporia.tests.fork_added_functions} test functions added over upstream)."
+
+[[transports]]
+kind = "cloud_https"
+to = "Emporia cloud"
+label = "PyEmVue REST after Cognito sign-in"
+
+[[docs]]
+label = "Reverse-engineering notes"
+path = "docs/reverse-engineering.md"
+
+[[docs]]
+label = "Cloud API reference"
+path = "docs/api-reference.md"
+
+[[claim]]
+id = "emporia-at-hash"
+control = "access"
+status = "enforced"
+text = "The Python 3.14 sign-in fix, applied only when a runtime probe finds pycognito's string-hashing bug, points PyEmVue's own Cognito reference at a pycognito subclass that hashes the access token as UTF-8 bytes before comparing it with the ID token's `at_hash` claim; that subclass still rejects an ID token whose `at_hash` does not match the access token."
+code = { path = "custom_components/emporia_vue/pycognito_compat.py", anchor = "at_hash claim does not match access_token." }
+test = { path = "tests/test_pycognito_compat.py", name = "test_patched_cognito_still_rejects_wrong_at_hash" }

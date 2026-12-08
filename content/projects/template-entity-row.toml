@@ -1,0 +1,8 @@
+repo = "lovelace-template-entity-row"
+title = "Template Entity Row"
+kind = "card"
+origin = "fork"
+tier = "table"
+order = 6
+group = "cards"
+summary = "A fork of template-entity-row that adds a visual editor (an entity picker, selectors for the three actions, and plain text fields for the icon, name, secondary, state, condition, image, color and toggle options, so a template string can still be typed into any of them), makes a row that has an action reachable and operable from the keyboard (button role, tab stop, Enter and Space), binds the entity's area, labels and device class as the Jinja variables `area`, `label` and `device_class`, fixes the state-color and double-tap bindings, and renders even when Home Assistant has not yet defined its generic entity row element; a CI job compares Playwright screenshots of a rendered row and of a condition-hidden row against committed baselines, fails on any page error, and first asserts that the row rendered its text."

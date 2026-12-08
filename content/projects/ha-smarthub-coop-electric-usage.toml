@@ -1,0 +1,25 @@
+repo = "ha-SmartHub_coop-electric-usage"
+title = "SmartHub Co-op Electric Usage"
+kind = "integration"
+origin = "fork"
+tier = "table"
+order = 5
+group = "forks"
+summary = "Imports hourly electric usage from a NISC SmartHub co-op portal into Home Assistant long-term statistics by making the same JSON service calls as the portal's Usage Explorer (XSRF cookie, bearer-token login, and a usage request re-posted until the portal reports it complete) instead of scraping its HTML pages, and stores consumption, generation and net as separate statistics chosen by each meter channel's flow direction; the fork is {n:ha-SmartHub_coop-electric-usage.fork.ahead} commits ahead of upstream."
+
+[[transports]]
+kind = "cloud_https"
+to = "SmartHub co-op portal"
+label = "portal JSON services"
+
+[[docs]]
+label = "How it works"
+path = "README.md"
+
+[[claim]]
+id = "smarthub-provider-host"
+control = "input"
+status = "enforced"
+text = "The config flow parses the provider field with a URL parser and accepts it only when it reduces to a single DNS label under `smarthub.coop` with no port other than `443`; anything else, such as `example.com#`, a bare `smarthub.coop` or `blue.example.com`, gets an `invalid_provider` error and no login is attempted, so the password is not sent to a host the check refused."
+code = { path = "custom_components/ha_electric_usage_downloader/config_flow.py", anchor = 'errors[CONF_PROVIDER] = "invalid_provider"' }
+test = { path = "tests/test_config_flow.py", name = "test_invalid_provider_is_refused_before_login" }

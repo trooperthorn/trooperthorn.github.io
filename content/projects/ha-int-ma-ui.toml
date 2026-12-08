@@ -1,0 +1,20 @@
+repo = "HA_int_MA-UI"
+title = "Music Assistant frontend with Library Manager"
+kind = "app"
+origin = "fork"
+tier = "table"
+order = 6
+group = "forks"
+summary = "Serves the Music Assistant web interface, kept on upstream fixes that work with the 2.10 server line its companion Home Assistant app pins, and adds a desktop Library Manager (source tree, genre, artist and album browser, dense sortable track list), a login page that auto-connects to a Remote ID with a saved sign-in token only when that token is bound to the same Remote ID, and a publish workflow that builds the wheel under a read-only token and attests its build provenance from a separate job that runs no repository code; the fork is {n:HA_int_MA-UI.fork.ahead} commits ahead of the upstream merge base, a count that includes the upstream fixes it backported."
+
+[[docs]]
+label = "Library Manager"
+path = "docs/LIBRARY-MANAGER.md"
+
+[[claim]]
+id = "ma-ui-web-links"
+control = "input"
+status = "unverified"
+text = "The fork routes server-supplied provider, setup-flow and configuration-help links through `openWebUrl`, which opens a link only when it parses as an `http:` or `https:` URL, so a `javascript:` or `data:` URL from a compromised provider or server is dropped instead of running in the page that holds the session token."
+code = { path = "src/helpers/utils.ts", anchor = "if (!isWebUrl(url)) return;" }
+verify = "A test with a plain title that calls `openWebUrl` with a `javascript:` URL and asserts that nothing opens, plus component tests that click the provider, setup-flow and configuration-help links; today the refusal is asserted only inside an `it.each` table whose generated titles the gate cannot name, and the call sites have no tests."

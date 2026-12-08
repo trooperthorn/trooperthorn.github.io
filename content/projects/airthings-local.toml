@@ -1,0 +1,25 @@
+repo = "ha_int_airthings"
+title = "Airthings BLE (local)"
+kind = "integration"
+origin = "original"
+tier = "table"
+order = 7
+group = "integrations"
+summary = "Polls Airthings Wave, Wave Mini, Wave Plus, Wave Radon, Wave Enhance and Corentium Home 2 monitors over local Bluetooth LE at an interval set in the options flow, under its own domain `airthings_local`, decoding the older models' GATT structures and the newer models' CBOR request and response protocol; the README says the older models' decoders have so far been checked only against hand-built payloads and the Wave Enhance and Corentium Home 2 decoding has not yet been validated against real hardware."
+
+[[transports]]
+kind = "ble"
+to = "Airthings monitors"
+label = "GATT reads and Atom CBOR requests through the Home Assistant Bluetooth stack"
+
+[[docs]]
+label = "Protocol notes, with the source of each fact and what is still unverified"
+path = "docs/protocol.md"
+
+[[claim]]
+id = "atom-frame-validation"
+control = "input"
+status = "enforced"
+text = "A reply on the newer models' Atom channel is accepted only when its header matches, it echoes the random two-byte token sent with the request, its body decodes as CBOR, and it answers the requested resource path with a sample map; any other frame raises an error instead of producing readings. The accept path has not yet been exercised on Wave Enhance or Corentium Home 2 hardware."
+code = { path = "custom_components/airthings_local/client.py", anchor = 'raise AirthingsBleError("Atom response does not echo the request token")' }
+test = { path = "tests/components/airthings_local/test_decoders.py", name = "test_parse_atom_response_rejects_bad_frames" }

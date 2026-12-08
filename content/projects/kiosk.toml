@@ -1,0 +1,65 @@
+repo = "ha_app_kiosk"
+title = "Wayland kiosk for Home Assistant OS"
+kind = "app"
+origin = "original"
+tier = "table"
+order = 10
+group = "apps"
+summary = "Runs a full-screen Home Assistant dashboard on Home Assistant OS by starting Chromium inside the Cage Wayland compositor, under a custom AppArmor profile, without host networking, and with the browser running as an unprivileged user."
+problem = "A wall-mounted touchscreen needs a full-screen browser that starts with the host, recovers from crashes and sends touch input to the right display. Earlier versions of this app got there with full device access, host networking and a browser running as root, which left a compromised dashboard page close to the host. The current version runs with Protection mode on: setup runs as root and the compositor as uid 1000 under the app's AppArmor profile, and the browser runs as uid 1000 under a separate child profile."
+why = "It shows a Home Assistant OS kiosk running under its own AppArmor profile, without host networking and with a non-root browser, with CI loading that profile and running the browser under it."
+built = [
+  "A custom AppArmor profile with a separate `browser` child profile: the root setup is limited to seven capabilities (`chown`, `dac_override`, `fowner`, `fsetid`, `setuid`, `setgid`, `kill`), and Chromium cannot read the options file, root credentials or shared Home Assistant storage.",
+  "CI parses the profile with an AppArmor 3.x parser under the name Supervisor installs it as, then loads it in enforce mode on the runner and runs the real init, the browser security check and a sustained rendering and crash-recovery check inside the confined container.",
+  "Privilege separation: root does bounded setup and runs `seatd`; Cage, Chromium and `swayidle` run as uid 1000; the control service reads the root-only options file, drops to the same user and checks that no root id is left before it opens a socket.",
+  "An optional control API, off by default, that requires a bearer token (option validation refuses one shorter than `32` characters) compared with `hmac.compare_digest`, refuses requests that carry a browser `Origin` header, accepts only JSON objects naming a registered command, and runs commands from a binary allowlist with exec arguments rather than a shell; a read-only health endpoint on the same listener answers without the token.",
+  "Navigation lockdown through Chromium managed policy: a block-all rule plus allow entries for the Home Assistant origin and the origins listed in `allowed_origins`, with each DNS host name written in Chromium's leading-dot form so it does not also allow its subdomains, and a CI check in a real Chromium that loads a subdomain of each and expects it blocked; if the policy file cannot be written, startup stops.",
+  "Cage built from a release tarball checked with `sha512sum`, plus a patch that maps touch and pointer devices without an output assignment to the display connector `run.sh` detects at startup, because a udev rule written inside the container is invisible to the host's udev daemon.",
+  "A capability audit in `docs/security.md` that checks the four capabilities Supervisor 2026.12 stops granting by default (`NET_RAW`, `MKNOD`, `AUDIT_WRITE`, `SETFCAP`) against the profile, the scripts and the Dockerfile, and finds none of them needed.",
+  "{n:ha_app_kiosk.tests.functions} Python test functions covering option validation, the control API, the privilege drop, background task supervision and the watchdog.",
+]
+known_limits = [
+  "The on-device test for the Supervisor 2026.12 capability change has not been run; the audit read the source and did not inspect the built image for file capabilities.",
+  "Headless CI cannot prove touch mapping, rotation, camera video decoding or blank and wake on real hardware; `docs/security.md` lists them as a manual acceptance check to run on Home Assistant OS after installing a breaking release.",
+  "The base image tracks Alpine edge, pinned by digest, because the Cage build needs a wlroots package that only edge carries; `apk upgrade` at build time means a later source build can contain different OS packages than the image CI scanned.",
+  "Navigation lockdown is browser policy, not a network firewall: an origin listed in `allowed_origins` is open to the whole browser, not only to dashboard frames.",
+  "An allowed origin written without a port, or with its scheme's default port, allows every port on that host, because the option drops a default port and Chromium reads an entry without a port as any port; `docs/decisions.md` records this as a known limit and notes that writing the default port explicitly would close it.",
+  "The app is built from source on the device and no signed prebuilt image is published, so no image-signing assurance is claimed.",
+]
+transports = [
+  { kind = "internal", to = "Home Assistant Core", label = "Dashboard over the Supervisor network" },
+]
+docs = [
+  { label = "Architecture", path = "docs/design.md" },
+  { label = "Security and capability audit", path = "docs/security.md" },
+  { label = "Decision records", path = "docs/decisions.md" },
+  { label = "Notices crediting Cage, UI-Lovelace-Minimalist and HAOS-kiosk", path = "NOTICE.md" },
+]
+
+[promote]
+when_paths = ["README.md"]
+replaces = "local-mdm"
+
+[[claim]]
+id = "control-api-auth"
+control = "access"
+status = "enforced"
+text = "The control API is off by default. When it is on, a request that carries a browser `Origin` header gets HTTP 403 and a request without the configured bearer token gets HTTP 401 before any command runs; `bearer_ok` compares the token with `hmac.compare_digest`, so the comparison time does not depend on how much of it matched."
+code = { path = "wayland-kiosk/rest_server.py", anchor = "async def api_handler(request):" }
+test = { path = "tests/test_security.py", name = "test_authentication_and_origin" }
+
+[[claim]]
+id = "privilege-drop"
+control = "access"
+status = "enforced"
+text = "The control service drops from root to the kiosk user (uid 1000) with `setgroups`, `setgid` and `setuid`, then reads back the real, effective and saved ids and raises if any of them is still root, so a failed drop stops the service instead of letting it run on as root."
+code = { path = "wayland-kiosk/prepare_runtime.py", anchor = "def drop_privileges(groups=()):" }
+test = { path = "tests/test_hardening.py", name = "test_drop_that_leaves_root_raises" }
+
+[[claim]]
+id = "navigation-exact-hosts"
+control = "access"
+status = "enforced"
+text = "With navigation lockdown on, which is the default, the managed policy blocks every URL and allows only the Home Assistant origin and the origins in `allowed_origins`. Each DNS host name is written as `scheme://.host[:port]`, Chromium's form for that host alone, so listing a site does not also allow its subdomains; IP addresses are written unchanged, because Chromium already matches them exactly. The unit test asserts the written entries, and a separate CI script in a real Chromium in the app image checks that a subdomain of each is blocked."
+code = { path = "wayland-kiosk/browser_policy.py", anchor = "def allowlist_entry(url):" }
+test = { path = "tests/test_security.py", name = "test_dns_hosts_do_not_allow_their_subdomains" }

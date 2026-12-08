@@ -1,0 +1,39 @@
+repo = "ha_app_music_assistant"
+title = "Music Assistant (Library Manager)"
+kind = "app"
+origin = "original"
+tier = "table"
+order = 30
+group = "apps"
+summary = "Packages the upstream Music Assistant server with a forked library-manager frontend wheel installed over the stock one and {n:ha_app_music_assistant.probes.server_patches} build-time scripts that edit or extend the installed server, and follows the upstream server, the frontend and the upstream app definition through a daily sync that opens pull requests set to merge automatically once their checks pass."
+transports = [
+  { kind = "internal", to = "Home Assistant Core", label = "Home Assistant API and player provider" },
+  { kind = "lan_tcp", to = "Network speakers and receivers", label = "Audio streams on the host network" },
+  { kind = "cloud_https", to = "Streaming music services", label = "Music provider APIs, such as Spotify, when configured", aux = true },
+]
+docs = [
+  { label = "Security", path = "docs/security.md" },
+  { label = "Design", path = "docs/design.md" },
+]
+
+[[probe]]
+id = "server_patches"
+path = "music_assistant_lm/Dockerfile"
+method = "regex_count"
+arg = '/tmp/patches/[a-z_]+\.py'
+
+[[claim]]
+id = "frontend-attestation"
+control = "supply_chain"
+status = "enforced"
+text = "The upstream sync pins a new frontend wheel only after `gh attestation verify` accepts it as built by the frontend repository's publish workflow from `refs/heads/main` on a GitHub-hosted runner, and a wheel whose attestation does not verify is not pinned. The release's own checksum file is not enough, because it is uploaded with the same token as the wheel and proves nothing about where the wheel was built. A separate test, `test_verify_attestation_pins_the_signer_and_ref`, checks that the workflow, ref and runner conditions are passed to `gh`."
+code = { path = "scripts/sync_upstream.py", anchor = "def frontend_pin(release: dict) -> dict[str, str]:" }
+test = { path = "tests/test_sync_upstream.py", name = "test_frontend_pin_refuses_an_unattested_wheel" }
+
+[[claim]]
+id = "base-image-digests"
+control = "supply_chain"
+status = "enforced"
+text = "Both images the Dockerfile builds from, the Music Assistant server and the `uv` installer, are referenced by tag and `sha256` digest, so a rebuild cannot silently pick up different base-image bytes under the same tag, and a test fails if any FROM line lacks a digest. The Debian packages installed on top (`exfatprogs`, `rsync`) are not version-pinned, so a later rebuild can still differ in that layer."
+code = { path = "music_assistant_lm/Dockerfile", anchor = 'FROM ghcr.io/music-assistant/server:${SERVER_VERSION}@${SERVER_DIGEST}' }
+test = { path = "tests/test_sync_upstream.py", name = "test_dockerfile_pins_every_base_image_by_digest" }

@@ -1,0 +1,150 @@
+repo = "SolarWinds_OrionGuides"
+title = "SolarWinds Orion guides, schema data and SWIS tools"
+kind = "docs"
+origin = "original"
+tier = "featured"
+order = 7
+
+summary = "A schema-grounded reference for the SWIS API of SolarWinds Orion (now sold as SolarWinds Observability Self-Hosted): the published platform 2026.2 schema as JSON, offline lookup and SWQL validation tools, guides that CI checks against that data, and client tools built on the same contract."
+
+problem = "Automating SolarWinds Orion means calling its SWIS API, where entity names, property names and the positional order of verb arguments are easy to get subtly wrong, and a wrong name or a reordered argument often fails only on a live server, sometimes without an error. This repository extracts the schema SolarWinds publishes into data, checks the sample queries, and the entity names, counts and verb signatures that the guides write in forms its checkers recognize, against that data on each push, and lists what it cannot verify instead of guessing. The Home Assistant side is a separate integration, [ha_int_SWIS](https://github.com/trooperthorn/ha_int_SWIS), which uses the same SWIS REST API to show monitored nodes as Home Assistant devices."
+
+why = "Because the guides are checked against extracted schema data on every push, a wrong entity name, a wrong count or a reordered verb signature written in a form the checkers recognize fails the build instead of failing in a reader's automation."
+
+built = [
+  "Extraction scripts that turn the schema pages and Swagger contract SolarWinds publishes in its public OrionSDK repository into JSON for platform 2026.2: {n:SolarWinds_OrionGuides.probes.schema_entities} entities, {n:SolarWinds_OrionGuides.probes.schema_verbs} verbs and {n:SolarWinds_OrionGuides.probes.schema_edges} relationship edges. Where the official sources and an older community workbook disagree, `reconciliation.json` records each disagreement and, where a name-similarity check finds candidates, lists likely replacement entities instead of choosing one silently.",
+  "Offline tools that need no SolarWinds server, network or credentials: `schema_query.py` answers which entity holds a property, what a verb takes and returns, and how to join two entities, searching relationships in both directions; `validate_swql.py` resolves the entities, properties, navigation properties and functions a query names against the schema, including inherited members, in `.swql` files and in queries embedded in Markdown, PowerShell, Python, shell and TypeScript files and dashboard JSON. It reports only what the schema proves wrong and stays quiet about constructs it cannot resolve. A Model Context Protocol server exposes the same lookups to clients over stdio.",
+  "A CI gate on every push: the toolchain tests ({n:SolarWinds_OrionGuides.probes.toolchain_tests} test functions); SWQL validation of the sample scripts, the STIG tool, the Grafana plugin and the `sql` blocks in the docs, with templated queries skipped; checks that entity names, counts and verb signatures written in prose, in the forms the checkers recognize, match the data; a runner that executes the documented invocations of the repository's own tools and compares their printed output; a link and anchor check; and a rebuild of the generated reference pages that fails if the committed copy differs or if a rebuild under randomized string hashing changes it.",
+  "`check_gate.py`, a test of the gate itself: it seeds {n:SolarWinds_OrionGuides.probes.gate_cases} realistic defects into real repository files (guide pages, the tools README, a sample dashboard and an API poller template), such as a renamed entity, a count off by one, an argument inserted mid-signature, a stale pasted output and a broken link, requires the check that owns each defect to fail, and restores every file in a `finally` block. Its docstring records the real failures that motivated it, including one check that reported success over pairs it never compared and one whose findings never reached its exit status.",
+  "`docs/reference/unverified.md`, generated from the authored pages under `docs/`, collects the sentences that carry one of a fixed set of uncertainty markers (such as Unverified, Unknown or Not tested), so a reader can see what the guides decline to assert. It is a wording-based index, so a statement missing from it is not thereby verified.",
+  "Client tools built on the same contract (CI validates the SWQL embedded in the STIG tool, the Grafana plugin and the sample scripts): Porter, a Windows WPF app that moves dashboards, alerts, reports, templates and other configuration between installations in packages whose files are checked against `SHA-256` hashes in a manifest and can be encrypted with `AES-256-GCM`; a DISA STIG conversion tool (Python and PowerShell editions) that imports STIG content as NCM or SCM compliance policies, can turn a check text naming one exact registry value into an SCM registry check, can assign an imported SCM policy to nodes and evaluate it, refuses XML that declares a DTD and redacts passwords and tokens from its run log, covered by {n:SolarWinds_OrionGuides.probes.stig_tests} offline test functions in its main test file, with an optional review script that sends each rule's STIG title, check and fix text and its draft pattern to a hosted language model API as a batch job; a Grafana data source plugin whose backend refuses a verb call that is not on the data source's allowlist or comes from a user below the Editor role; and SWQL samples with PowerShell, Python and curl clients.",
+]
+
+known_limits = [
+  "The schema data documents one platform version, 2026.2, from what SolarWinds publishes; the status codes, NetObject prefixes and some function examples come from an older community workbook. Licensed modules, custom properties and account limitations change what a real server exposes, so the guides send readers to `Metadata.*` queries for the server in front of them.",
+  "Static checks establish that names, counts and signatures match the published contract, not that a query runs, returns rows or is permitted for a given account. The checkers match specific phrasings, so a count or signature written another way is not checked. The 2026-09-18 documentation audit states that it did not run a SolarWinds server or import packages.",
+  "The DISA STIG tool's run-log redaction and DTD refusal are covered by offline tests against an in-memory SWIS stand-in and a loopback TLS server. Its README records live runs on platform 2026.4.0 and 2026.4.1 servers, including imports of the Cisco IOS Router package and of generated Windows SCM policies whose registry verdicts were compared with the values the agents collected, and still marks other paths as unverified on a live server, such as importing the files of an SCM policy pack or converting any other Windows STIG. The generated registry checks are drafts: an exception worded other than \"not applicable\" is not recognized, so the README tells the operator to review each rule before relying on its result. Porter's README states that neither its 2026-09-18 review nor its 0.3.0 change performed a live import. CI runs the STIG tool's PowerShell parity tests under PowerShell 7 on Linux, so Windows PowerShell 5.1 is not exercised there.",
+  "The Grafana data source plugin is built and tested in CI (Go backend tests against a stub SWIS and frontend unit tests), but its README states that nobody has yet loaded it in a live Grafana, and Grafana versions before 13.1 are untested although `plugin.json` declares 11.0.0 as the minimum.",
+  "`check_gate.py`, which runs the checkers against seeded defects, and the dashboard and API poller template checks run in `make check` but are not CI steps. CI runs only the cheap half of that self-test, which checks that each seed still matches its file and that no mutation was left behind, so whether the checkers still catch the seeded defects is checked only on a local run. The repository README and the tools README both say that `make check` is what CI runs, which overstates the workflow.",
+  "Workflow actions are pinned to version tags rather than commit SHAs, and the repository has no Dependabot configuration or `SECURITY.md`.",
+]
+
+[[transports]]
+kind = "lan_tcp"
+to = "SWIS REST API on the Orion server"
+label = "HTTPS REST, port 17774 (Porter, STIG tool, Grafana plugin, Python and curl samples)"
+
+[[transports]]
+kind = "lan_tcp"
+to = "SWIS SOAP endpoint on the Orion server"
+label = "port 17777 (PowerShell samples through the SwisPowerShell module)"
+
+[[transports]]
+kind = "cloud_https"
+to = "OrionSDK schema pages on GitHub"
+label = "make data, build time only"
+aux = true
+
+[[transports]]
+kind = "cloud_https"
+to = "Hosted language model API"
+label = "optional STIG pattern review script, sends STIG rule text and draft patterns"
+aux = true
+
+[[docs]]
+label = "README"
+path = "README.md"
+
+[[docs]]
+label = "Instructions for automated clients"
+path = "AGENTS.md"
+
+[[docs]]
+label = "Documentation audit and evidence rules"
+path = "docs/reference/documentation-audit-2026-09-18.md"
+
+[[docs]]
+label = "What this repository does not verify"
+path = "docs/reference/unverified.md"
+
+[[docs]]
+label = "Tools and the check gate"
+path = "tools/README.md"
+
+[[docs]]
+label = "Contributing and generated files"
+path = "CONTRIBUTING.md"
+
+[[docs]]
+label = "Guide to building SWIS integrations"
+path = "docs/guides/building-integrations.md"
+
+[[docs]]
+label = "Porter: transport security and package verification"
+path = "apps/porter/README.md"
+
+[[docs]]
+label = "Grafana SWIS data source"
+path = "apps/grafana-swis-datasource/README.md"
+
+[[probe]]
+id = "schema_entities"
+path = "data/schema/2026.2/index.json"
+method = "literal_count"
+arg = '"entity": "'
+
+[[probe]]
+id = "schema_verbs"
+path = "data/schema/2026.2/verbs.json"
+method = "literal_count"
+arg = '"restPath": "'
+
+[[probe]]
+id = "schema_edges"
+path = "data/schema/2026.2/relationships.json"
+method = "literal_count"
+arg = '"navigationProperty": "'
+
+[[probe]]
+id = "toolchain_tests"
+path = "tools/test_tools.py"
+method = "literal_count"
+arg = "def test_"
+
+[[probe]]
+id = "gate_cases"
+path = "tools/check_gate.py"
+method = "literal_count"
+arg = '["tools/'
+
+[[probe]]
+id = "stig_tests"
+path = "apps/disa-stig-conversion-tool/test_disa_stig_tool.py"
+method = "literal_count"
+arg = "def test_"
+
+[[claim]]
+id = "mcp-read-doc-allowlist"
+control = "access"
+status = "enforced"
+text = "The MCP server's `read_doc` tool returns only files on an allowlist (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `llms.txt`, `tools/README.md`, and files under `docs/`, `scripts/` and `data/reference/`). It strips leading `.` and `/` characters from the requested path, refuses a path that still contains a `..` segment or is not on the allowlist, and then requires the normalized path to stay inside the repository, so a client cannot use it to read the tools' source, the raw schema data or files elsewhere on the host."
+scope = "Paths are normalized, not resolved, so a symbolic link placed under an allowlisted folder would be followed; the repository contains none."
+code = { path = "tools/mcp_server.py", anchor = "def _safe_path(rel: str) -> str | None:" }
+test = { path = "tools/test_tools.py", name = "test_read_doc_stays_inside_the_documentation" }
+
+[[claim]]
+id = "poller-audit-refuses-dtd"
+control = "input"
+status = "enforced"
+text = "`audit_device_pollers.py`, which inventories Device Studio exports without importing them, parses the outer document and every nested XML value through one function that refuses any text containing a `<!DOCTYPE` or `<!ENTITY` declaration before the XML parser sees it, so an entity-expansion payload in an export is refused instead of parsed."
+code = { path = "tools/audit_device_pollers.py", anchor = "def parse_xml(text):" }
+test = { path = "tools/test_tools.py", name = "test_doctype_and_entity_declarations_rejected" }
+
+[[claim]]
+id = "grafana-bound-variables"
+control = "input"
+status = "best_effort"
+text = "The Grafana data source rewrites dashboard variable references in query code (`$var`, `${var}`, `[[var]]`, a string literal that is exactly one reference, and whole `IN (...)` lists) into bound SWQL parameters and sends the values separately, so a variable value such as `O'Brien-DC1` stays data and never becomes statement text. A reference inside a longer string literal or a `--` comment is left as written, not bound. Text substitution happens only for the explicit `:raw` format, used where SWQL cannot take a parameter such as an entity name, and for Grafana's numeric built-ins `$__interval_ms`, `$__range_s` and `$__range_ms`, and only when their value is all digits."
+scope = "The rewrite runs in the browser, in the data source's template-variable step, on queries the Grafana frontend sends. A user who can call Grafana's query API directly can still send any SWQL the data source account may run; SWQL queries are read-only, and verb calls go through a separate allowlist and an Editor or Admin role check in the plugin backend."
+code = { path = "apps/grafana-swis-datasource/src/bindVariables.ts", anchor = "export function bindVariables(" }
+test = { path = "apps/grafana-swis-datasource/src/bindVariables.test.ts", name = "keeps a value with quotes and comment markers out of the statement text" }

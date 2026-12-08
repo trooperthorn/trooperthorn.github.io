@@ -1,0 +1,58 @@
+repo = "ha_int_dashboard_editor"
+title = "Dashboard Editor"
+kind = "integration"
+origin = "original"
+tier = "table"
+order = 3
+group = "integrations"
+summary = "Opens a YAML-mode dashboard in Home Assistant's own graphical editor through a hidden, administrator-only scratch copy, then writes each change it can place back into the file that owns it, following the dashboard's `!include` tags, with a backup and an atomic whole-file replace, through WebSocket commands that each require an administrator session; a change it cannot place, such as an edit to an anchored node or adding, removing or reordering the items of an `!include_dir_list` directory, is reported and left to the file editor."
+
+[[transports]]
+kind = "internal"
+to = "Dashboard YAML files in the configuration directory"
+label = "Round-trip reads, backups and atomic writes"
+
+[[transports]]
+kind = "internal"
+to = "Home Assistant frontend panel"
+label = "Administrator-only WebSocket commands"
+
+[[docs]]
+label = "Security: trust boundary, what the backend writes and what it refuses"
+path = "docs/security.md"
+
+[[docs]]
+label = "Design notes"
+path = "docs/design.md"
+
+[[claim]]
+id = "include-confinement"
+control = "input"
+status = "enforced"
+text = "Every include path is resolved with `Path.resolve`, which collapses `..` segments, and is refused unless the result is inside the Home Assistant configuration directory, so an `!include` that climbs out with `..` or names an absolute path outside that directory cannot bring the file it points to into the editor."
+code = { path = "custom_components/dashboard_editor/yaml_files.py", anchor = "resolved.relative_to(self.config_dir)" }
+test = { path = "tests/test_yaml_files.py", name = "test_include_outside_config_dir_is_refused" }
+
+[[claim]]
+id = "include-symlink-confinement"
+control = "input"
+status = "unverified"
+text = "The same check covers symbolic links, because `Path.resolve` follows a link to its target before the target is compared with the configuration directory, so a link inside the directory that points outside it is refused; no test yet creates such a link."
+verify = "A test that creates a symbolic link inside the configuration directory pointing to a file outside it, includes the link from a dashboard, and asserts that resolving the dashboard raises the outside-the-configuration-directory error."
+code = { path = "custom_components/dashboard_editor/yaml_files.py", anchor = "resolved.relative_to(self.config_dir)" }
+
+[[claim]]
+id = "secret-tags-refused"
+control = "secrets"
+status = "enforced"
+text = "A dashboard value tagged `!secret` is refused rather than resolved: the resolver raises an error that names the tag for any scalar value whose tag the editor does not register, so a `!secret` reference is never replaced with its value in the editor or its scratch copy. `!env_var` reaches the same refusal through the same branch, but the test exercises only `!secret`."
+code = { path = "custom_components/dashboard_editor/yaml_files.py", anchor = 'f"{self.relative(base)} uses {tag}, which the editor does not resolve"' }
+test = { path = "tests/test_yaml_files.py", name = "test_secret_tag_is_refused" }
+
+[[claim]]
+id = "secrets-file-include-refused"
+control = "secrets"
+status = "enforced"
+text = "Every file the editor reads as YAML, including each `!include` target, must not be named `secrets.yaml` in any letter case, must not sit in a hidden path below the configuration directory and must end in `.yaml` or `.yml`, checked on the path as written and again after `..` and symbolic links are followed, so `!include secrets.yaml`, `!include ../secrets.yaml` or `!include .storage/auth` is refused before the file is opened and its contents never reach the administrator-visible scratch copy."
+code = { path = "custom_components/dashboard_editor/yaml_files.py", anchor = 'raise DashboardFileError(f"{shown} is the secrets file, which the editor never opens")' }
+test = { path = "tests/test_yaml_files.py", name = "test_include_of_a_private_or_non_yaml_file_is_refused" }

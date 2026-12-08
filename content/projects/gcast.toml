@@ -1,0 +1,30 @@
+repo = "ha_int_Gcast"
+title = "Google Cast delivery health"
+kind = "integration"
+origin = "rework"
+upstream_ref = "Home Assistant core `cast` at 2026.9.2"
+tier = "table"
+order = 1
+group = "integrations"
+summary = "A rework of the core Google Cast integration, kept under the `cast` domain so it replaces the built-in copy in place, that turns the outcome of each TTS or media delivery it sends through the default media receiver or a named cast app, judged from the device's media status callbacks, a request watchdog or an error while rendering or sending, into a sensor state, a `cast_delivery_result` event and, where action is needed, a repair issue that clears itself, and that probes idle speakers every 5 minutes by default with a quarter second of silence served by Home Assistant, so a speaker that can no longer fetch media from Home Assistant is reported between announcements instead of only when one fails."
+
+[[transports]]
+kind = "lan_tcp"
+to = "Cast speakers and displays"
+label = "Cast channel: media loads, status callbacks and probe playback"
+
+[[docs]]
+label = "Threat model, with the tests that prove each property"
+path = "THREAT-MODEL.md"
+
+[[docs]]
+label = "Upstream fork point and sync procedure"
+path = "UPSTREAM.md"
+
+[[claim]]
+id = "probe-token"
+control = "access"
+status = "enforced"
+text = "The silent probe clip is served without authentication, because Cast devices cannot present Home Assistant credentials, but only at a path that carries a random token generated once per Home Assistant start with `secrets.token_urlsafe` and compared with `secrets.compare_digest`; a request with a different token gets a not-found response instead of the clip, and a token holding a non-ASCII character is answered with not-found before the comparison rather than with a server error (`test_probe_view_rejects_non_ascii_token` covers that case)."
+code = { path = "custom_components/cast/probe.py", anchor = "if not token.isascii() or not secrets.compare_digest(" }
+test = { path = "tests/test_probe.py", name = "test_probe_view_serves_silence" }

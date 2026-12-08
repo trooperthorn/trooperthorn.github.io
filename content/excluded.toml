@@ -1,0 +1,225 @@
+# Public, non-archived repositories under trooperthorn that the site does not
+# show, each with a reason from the vocabulary in docs/ARCHITECTURE.md.
+# Entries are sorted by name, ignoring case.
+
+# Fork of the aiohomekit library; ha-homekit-pro pins a tag from this fork.
+[[repo]]
+name = "aiohomekit"
+reason = "library-fork"
+
+# Fork of the Bond local API Python library; its default branch matches upstream.
+[[repo]]
+name = "bond-async"
+reason = "library-fork"
+
+# Stale fork of Home Assistant core. Its only own change is a 2020 edit to the
+# Yamaha media player, and it is far behind upstream.
+[[repo]]
+name = "core"
+reason = "trivial-fork"
+
+# Fork of a Grafana data source for SolarWinds SWIS. Its own changes are
+# README edits only.
+[[repo]]
+name = "grafana-swis-datasource"
+reason = "trivial-fork"
+
+# Rework of core's HomeKit controller integration that is still in progress.
+[[repo]]
+name = "ha-homekit-pro"
+reason = "not-ready"
+
+# Fork of an SNMP daemon app for Home Assistant. Its own changes are small
+# config, README and launch script edits.
+[[repo]]
+name = "HA-net-snmpd"
+reason = "trivial-fork"
+
+# Dashboard app that, besides Ingress, publishes its web UI on a direct host
+# port that does not go through Home Assistant sign-in.
+[[repo]]
+name = "ha_app_dynglance"
+reason = "auth-bypass"
+
+# Early GPU speech synthesis investigation. Its README says it is not yet an
+# installable app; it holds a probe and a benchmark only.
+[[repo]]
+name = "ha_app_piper_gpu"
+reason = "not-ready"
+
+# Fork of the tar1090 ADS-B web interface. The current tree no longer carries
+# the Kendo UI or advertising files or a default receiver address, but the two
+# public beta tags still point at older trees that carry files the fork has
+# since removed, so the cleanup is not finished.
+[[repo]]
+name = "ha_app_tar1090"
+reason = "sanitize"
+
+# Dashcam workbench app in debug alpha, not yet tested end to end.
+[[repo]]
+name = "ha_app_viofo"
+reason = "untested"
+
+# Speech recognition app for AMD Vulkan. Its README says GPU inference has not
+# been verified on the target hardware.
+[[repo]]
+name = "ha_app_whisper_vulkan"
+reason = "unverified"
+
+# Maintained fork of card-mod for newer Home Assistant releases. Its README
+# says live behaviour on a running instance has not yet been verified.
+[[repo]]
+name = "ha_card-mod"
+reason = "unverified"
+
+# Fork of a wind rose dashboard card. A few of its changes have unit tests, but
+# the npm test script is a stub and CI runs only HACS validation, so the
+# tests do not run in CI and most changes have no test.
+[[repo]]
+name = "ha_card_windrose"
+reason = "untested"
+
+# BLE sensor integration. It decodes Govee and SwitchBot advertisements, but
+# its light platform is a scaffold with no control protocol, it has one test
+# file, and most quality scale rules beyond Bronze are still todo.
+[[repo]]
+name = "ha_int_BTSensors"
+reason = "not-ready"
+
+# LG ThinQ integration fork that is still in progress.
+[[repo]]
+name = "ha_int_LGthinQ"
+reason = "not-ready"
+
+# Fork of a Mopeka tank sensor integration. Its own changes rename the domain,
+# set the library requirement and update CI and tests; its README says the
+# sensor code and flows are unchanged from the parent.
+[[repo]]
+name = "ha_int_mopeka"
+reason = "trivial-fork"
+
+# Test copy of the Music Assistant integration for a mobile playback
+# experiment; the shown integration is ha_int_music_assistant.
+[[repo]]
+name = "HA_INT_MUSICASSIST-TEST"
+reason = "not-ready"
+
+# Fork of a MyQ garage door integration with no commits of its own on the
+# default branch.
+[[repo]]
+name = "ha_int_MyQ"
+reason = "upstream-mirror"
+
+# Local-first Sleep Number bed integration that is still in progress.
+[[repo]]
+name = "ha_int_SleepNumb"
+reason = "not-ready"
+
+# Fork of a ventilation assistant integration with real changes and tests. Its
+# README says the fork has not yet been verified on a running installation.
+[[repo]]
+name = "ha_int_ventilation"
+reason = "unverified"
+
+# Index page with HACS one-click links and example YAML packages; no code.
+[[repo]]
+name = "HACS_Integrations"
+reason = "docs-only"
+
+# Fork of an upstream kiosk app. Its own changes are launch script, Dockerfile
+# and config edits, with no tests added.
+[[repo]]
+name = "HAOS-kiosk"
+reason = "trivial-fork"
+
+# Fork of an Ollama app for Home Assistant. Its own changes are config and
+# README edits, and it is far behind upstream.
+[[repo]]
+name = "homeassistant-ollama-addon"
+reason = "trivial-fork"
+
+# Containerized host monitor. It reads the Home Assistant API but is not a
+# Home Assistant integration or app.
+[[repo]]
+name = "hostwatch"
+reason = "non-ha"
+
+# Fork of the Konnected alarm board firmware. Its own changes are a few small
+# Lua edits from 2021.
+[[repo]]
+name = "konnected-security"
+reason = "trivial-fork"
+
+# Fork of the LiveKit realtime server with no commits of its own.
+[[repo]]
+name = "livekit"
+reason = "upstream-mirror"
+
+# Self-hosted availability monitor for a homelab, not a Home Assistant project.
+[[repo]]
+name = "observe"
+reason = "non-ha"
+
+# Single-file map web app, not a Home Assistant project.
+[[repo]]
+name = "OSH-A-ORG-2"
+reason = "non-ha"
+
+# Privacy self-audit command line tool, not a Home Assistant project.
+[[repo]]
+name = "pOSINT"
+reason = "non-ha"
+
+# Fork of the Davis VantagePro2 Python library. Its own changes are package
+# name, version and README edits.
+[[repo]]
+name = "PyVantagePro"
+reason = "trivial-fork"
+
+# Fork of a Frigate camera card. One commit rewrites its data layer for UniFi
+# Protect, with no tests added.
+[[repo]]
+name = "sightline-for-unifi"
+reason = "trivial-fork"
+
+# Fork of LiveKit's SIP bridge with no commits of its own.
+[[repo]]
+name = "sip"
+reason = "upstream-mirror"
+
+# Fork of Microsoft's support articles documentation with no commits of its own.
+[[repo]]
+name = "SupportArticles-docs"
+reason = "upstream-mirror"
+
+# Small SolarWinds poller that feeds the map web app, not a Home Assistant
+# project.
+[[repo]]
+name = "swis-live-poller"
+reason = "non-ha"
+
+# Fan control service for Linux hosts, not a Home Assistant project.
+[[repo]]
+name = "thermal-control-linux"
+reason = "non-ha"
+
+# Placeholder HACS repository holding a one-line README and two metadata files.
+[[repo]]
+name = "trooperthorn-hacs"
+reason = "scaffold"
+
+# Copy of the digiKam photo manager source with upstream history only and no
+# GitHub fork link.
+[[repo]]
+name = "TrueNAS_DigiKam"
+reason = "reference-clone"
+
+# Empty placeholder with a title-only README and a license.
+[[repo]]
+name = "Web-Documentation"
+reason = "scaffold"
+
+# Windows scheduled task viewer, not a Home Assistant project.
+[[repo]]
+name = "win-task-inspector"
+reason = "non-ha"

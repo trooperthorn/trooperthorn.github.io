@@ -1,0 +1,5472 @@
+{
+  "aggregates": {
+    "actions_sha_pinned": 32,
+    "attestation": 13,
+    "bandit": 22,
+    "codeql": 28,
+    "dependabot": 32,
+    "featured_test_functions": 3094,
+    "grype_gate": 5,
+    "public_repos": 75,
+    "sbom": 12,
+    "security_md": 31,
+    "shown_repos": 36,
+    "with_workflows": 36
+  },
+  "collected_at": "2026-12-08T19:09:55Z",
+  "owner": "trooperthorn",
+  "public_repos": [
+    "HA-net-snmpd",
+    "HACS--GihtHubAuth-integration",
+    "HACS_Integrations",
+    "HAOS-kiosk",
+    "HA_INT_MUSICASSIST-TEST",
+    "HA_int_MA-UI",
+    "OSH-A-ORG-2",
+    "PyVantagePro",
+    "SolarWinds_OrionGuides",
+    "SupportArticles-docs",
+    "TrueNAS_DigiKam",
+    "Web-Documentation",
+    "aiohomekit",
+    "bond-async",
+    "core",
+    "decluttering-card",
+    "grafana-swis-datasource",
+    "ha-SmartHub_coop-electric-usage",
+    "ha-homekit-pro",
+    "ha_Int_soc",
+    "ha_app_config_sync",
+    "ha_app_dynglance",
+    "ha_app_grafana",
+    "ha_app_kiosk",
+    "ha_app_music_assistant",
+    "ha_app_piper_gpu",
+    "ha_app_tar1090",
+    "ha_app_technitium_dns",
+    "ha_app_viofo",
+    "ha_app_whisper_vulkan",
+    "ha_card-mod",
+    "ha_card_HTML-Jinja2-Template",
+    "ha_card_bubble",
+    "ha_card_config-template",
+    "ha_card_keypad",
+    "ha_card_music",
+    "ha_card_weatherwise",
+    "ha_card_windrose",
+    "ha_int_BTSensors",
+    "ha_int_Gcast",
+    "ha_int_LGthinQ",
+    "ha_int_MyQ",
+    "ha_int_SWIS",
+    "ha_int_SleepNumb",
+    "ha_int_airthings",
+    "ha_int_bond",
+    "ha_int_catholic_calendar",
+    "ha_int_dashboard_editor",
+    "ha_int_davis",
+    "ha_int_elkm1",
+    "ha_int_emporia",
+    "ha_int_event_scout",
+    "ha_int_kidde",
+    "ha_int_mdm",
+    "ha_int_monoprice_6chan",
+    "ha_int_mopeka",
+    "ha_int_music_assistant",
+    "ha_int_phyn",
+    "ha_int_smartcar",
+    "ha_int_solaredge",
+    "ha_int_ventilation",
+    "ha_int_yamaha_ynca",
+    "homeassistant-ollama-addon",
+    "hostwatch",
+    "konnected-security",
+    "livekit",
+    "lovelace-template-entity-row",
+    "observe",
+    "pOSINT",
+    "sightline-for-unifi",
+    "sip",
+    "swis-live-poller",
+    "thermal-control-linux",
+    "trooperthorn-hacs",
+    "win-task-inspector"
+  ],
+  "repos": {
+    "HACS--GihtHubAuth-integration": {
+      "anchors": {
+        "credential-handling.code": {
+          "end": 80,
+          "path": "custom_components/hacs/diagnostics.py",
+          "start": 16,
+          "url": "https://github.com/trooperthorn/HACS--GihtHubAuth-integration/blob/bd24b1573b2ac479f8817fb97cb899fda0efca6d/custom_components/hacs/diagnostics.py#L16-L80"
+        },
+        "critical-list.code": {
+          "end": 1094,
+          "path": "custom_components/hacs/base.py",
+          "start": 1034,
+          "url": "https://github.com/trooperthorn/HACS--GihtHubAuth-integration/blob/bd24b1573b2ac479f8817fb97cb899fda0efca6d/custom_components/hacs/base.py#L1034-L1094"
+        },
+        "manifest-domain-pinned.code": {
+          "end": 70,
+          "path": "custom_components/hacs/utils/path.py",
+          "start": 57,
+          "url": "https://github.com/trooperthorn/HACS--GihtHubAuth-integration/blob/bd24b1573b2ac479f8817fb97cb899fda0efca6d/custom_components/hacs/utils/path.py#L57-L70"
+        },
+        "manifest-domain-pinned.test": {
+          "end": 99,
+          "path": "tests/repositories/test_manifest_path_containment.py",
+          "start": 77,
+          "url": "https://github.com/trooperthorn/HACS--GihtHubAuth-integration/blob/bd24b1573b2ac479f8817fb97cb899fda0efca6d/tests/repositories/test_manifest_path_containment.py#L77-L99"
+        },
+        "manifest-paths.code": {
+          "end": 97,
+          "path": "custom_components/hacs/utils/path.py",
+          "start": 73,
+          "url": "https://github.com/trooperthorn/HACS--GihtHubAuth-integration/blob/bd24b1573b2ac479f8817fb97cb899fda0efca6d/custom_components/hacs/utils/path.py#L73-L97"
+        },
+        "manifest-paths.test": {
+          "end": 54,
+          "path": "tests/repositories/test_manifest_path_containment.py",
+          "start": 41,
+          "url": "https://github.com/trooperthorn/HACS--GihtHubAuth-integration/blob/bd24b1573b2ac479f8817fb97cb899fda0efca6d/tests/repositories/test_manifest_path_containment.py#L41-L54"
+        },
+        "persistent-directory-contained.code": {
+          "end": 97,
+          "path": "custom_components/hacs/utils/path.py",
+          "start": 73,
+          "url": "https://github.com/trooperthorn/HACS--GihtHubAuth-integration/blob/bd24b1573b2ac479f8817fb97cb899fda0efca6d/custom_components/hacs/utils/path.py#L73-L97"
+        },
+        "persistent-directory-contained.test": {
+          "end": 126,
+          "path": "tests/repositories/test_manifest_path_containment.py",
+          "start": 102,
+          "url": "https://github.com/trooperthorn/HACS--GihtHubAuth-integration/blob/bd24b1573b2ac479f8817fb97cb899fda0efca6d/tests/repositories/test_manifest_path_containment.py#L102-L126"
+        },
+        "release-integrity.code": {
+          "end": 743,
+          "path": "custom_components/hacs/base.py",
+          "start": 668,
+          "url": "https://github.com/trooperthorn/HACS--GihtHubAuth-integration/blob/bd24b1573b2ac479f8817fb97cb899fda0efca6d/custom_components/hacs/base.py#L668-L743"
+        },
+        "update-authenticity.code": {
+          "end": 91,
+          "path": "custom_components/hacs/update.py",
+          "start": 81,
+          "url": "https://github.com/trooperthorn/HACS--GihtHubAuth-integration/blob/bd24b1573b2ac479f8817fb97cb899fda0efca6d/custom_components/hacs/update.py#L81-L91"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 7,
+        "agent_coauthored": 1,
+        "bot": 0,
+        "other": 0,
+        "owner": 2,
+        "total": 2606,
+        "upstream": 2597
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": false,
+        "codeql": false,
+        "dependabot": false,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": false
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-23T18:32:38Z",
+      "default_branch": "main",
+      "first_commit_date": "2019-02-26",
+      "fork": {
+        "ahead": 9,
+        "behind": 56,
+        "diff_complete": true,
+        "merge_base": "3249355704d1a716e637d4d044b6cb4ae72dc271",
+        "parent": "hacs/integration",
+        "parent_branch": "main",
+        "shortstat": {
+          "deletions": 40,
+          "files": 27,
+          "insertions": 1644
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/HACS--GihtHubAuth-integration",
+      "hygiene": [
+        {
+          "path": "custom_components/hacs/repositories/appdaemon.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "custom_components/hacs/repositories/base.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "custom_components/hacs/repositories/integration.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "custom_components/hacs/repositories/plugin.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "custom_components/hacs/repositories/python_script.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "custom_components/hacs/repositories/template.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "custom_components/hacs/repositories/theme.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "custom_components/hacs/utils/backup.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "custom_components/hacs/utils/data.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "custom_components/hacs/websocket/repositories.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "custom_components/hacs/websocket/repository.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/repositories/test_download_repository.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/repositories/test_remove_repository.py",
+          "rule": "internal_host"
+        }
+      ],
+      "images": {},
+      "license_holders": [
+        "Joakim Sørensen (@ludeeus)"
+      ],
+      "manifest": {
+        "dependencies": [
+          "http",
+          "websocket_api",
+          "frontend",
+          "persistent_notification",
+          "lovelace",
+          "repairs"
+        ],
+        "domain": "hacs",
+        "iot_class": "cloud_polling",
+        "quality_scale": null,
+        "requirements": [
+          "aiogithubapi>=22.10.1"
+        ],
+        "version": "0.0.0"
+      },
+      "paths": {
+        "README.md": true,
+        "RED-TEAM.md": true,
+        "TOFIX.md": true,
+        "custom_components/hacs/base.py": true,
+        "custom_components/hacs/diagnostics.py": true,
+        "custom_components/hacs/update.py": true,
+        "custom_components/hacs/utils/path.py": true,
+        "docs/custom-store-sources.md": true,
+        "docs/risk-scoring.md": true,
+        "tests/repositories/test_manifest_path_containment.py": true
+      },
+      "probes": {
+        "risk_signals": 10,
+        "tofix_items": 25,
+        "tofix_product": 9,
+        "tofix_security": 8,
+        "tofix_trust": 8
+      },
+      "pushed_at": "2026-12-08T05:00:15Z",
+      "quality": null,
+      "release": null,
+      "sha": "bd24b1573b2ac479f8817fb97cb899fda0efca6d",
+      "tests": {
+        "files": 62,
+        "fork_added_functions": 19,
+        "functions": 236,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "action-container.yml",
+        "generate-hacs-data.yml",
+        "lint.yaml",
+        "lock.yml",
+        "publish.yml",
+        "pull_requests_labels.yml",
+        "pytest.yml",
+        "stale.yml",
+        "validate.yml"
+      ]
+    },
+    "HA_int_MA-UI": {
+      "anchors": {
+        "ma-ui-web-links.code": {
+          "end": 82,
+          "path": "src/helpers/utils.ts",
+          "start": 82,
+          "url": "https://github.com/trooperthorn/HA_int_MA-UI/blob/34f1625ab8dc6f1b487432338d2ac1fe9b8fb5fd/src/helpers/utils.ts#L82"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 5,
+        "agent_coauthored": 72,
+        "bot": 2,
+        "other": 11,
+        "owner": 106,
+        "total": 4158,
+        "upstream": 4034
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": false,
+        "codeql": false,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-12T14:48:59Z",
+      "default_branch": "main",
+      "first_commit_date": "2022-04-22",
+      "fork": {
+        "ahead": 124,
+        "behind": 843,
+        "diff_complete": true,
+        "merge_base": "ce95e2865e66e20a163c291c9ce3032e72ce9113",
+        "parent": "music-assistant/frontend",
+        "parent_branch": "main",
+        "shortstat": {
+          "deletions": 6240,
+          "files": 488,
+          "insertions": 71726
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/HA_int_MA-UI",
+      "hygiene": [
+        {
+          "path": "docs/LIBRARY-MANAGER-PLAN.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/LIBRARY-MAP.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "patches/@sendspin__sendspin-js@5.0.0.patch",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/components/SendspinPlayer.vue",
+          "rule": "internal_host"
+        },
+        {
+          "path": "src/helpers/openActionUrlEntries.test.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/library-manager/duplicates.ts",
+          "rule": "internal_host"
+        },
+        {
+          "path": "src/plugins/companion.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/plugins/remote/connection-manager.ts",
+          "rule": "internal_host"
+        },
+        {
+          "path": "src/translations/bg_BG.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/cs.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/de.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/el_GR.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/en.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/en_GB.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/es.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/fi_FI.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/fr.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/hu_HU.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/it.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/lt_LT.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/lv_LV.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/nb.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/nl.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/pl.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/pt_BR.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/pt_PT.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/ru_RU.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/sr.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/sr_Latn.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/sv_SE.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/uk_UA.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/translations/zh_CN.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/views/Login.vue",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/views/settings/Duplicates.vue",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/App.test.ts",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/helpers/connection_identity.test.ts",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/plugins/api/index.test.ts",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/plugins/visualizer-relay.test.ts",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/views/ConfigEntryField.test.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/views/Login.test.ts",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/views/SendspinDiscoveryStatus.test.ts",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [],
+      "manifest": null,
+      "paths": {
+        "docs/LIBRARY-MANAGER.md": true,
+        "src/helpers/utils.ts": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-07T01:41:43Z",
+      "quality": null,
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:1271a4a4716372188f3a7cd97c7a2d5f812f9998c5fece3980defea050a3868d",
+            "name": "SHA256SUMS"
+          },
+          {
+            "digest": "sha256:c06a7ce20266901ac7beb408b3bc39e4929ba159e39f6df5772b48dcb39dd1b8",
+            "name": "music_assistant_frontend-2026.12.6.1-py3-none-any.whl"
+          }
+        ],
+        "attested": true,
+        "has_sbom": false,
+        "has_sha256sums": true,
+        "immutable": true,
+        "published_at": "2026-12-07T01:41:46Z",
+        "tag": "v2026.12.06.1"
+      },
+      "sha": "34f1625ab8dc6f1b487432338d2ac1fe9b8fb5fd",
+      "tests": {
+        "files": 403,
+        "fork_added_functions": 1007,
+        "functions": 3818,
+        "method": "js-regex"
+      },
+      "workflows": [
+        "auto-release.yml",
+        "dependency-security.yml",
+        "lokalise-download.yml",
+        "merge-upstream.yml",
+        "pr-labels.yaml",
+        "publish-fork.yml",
+        "redirect-issues.yml",
+        "release.yml",
+        "test.yml"
+      ]
+    },
+    "SolarWinds_OrionGuides": {
+      "anchors": {
+        "grafana-bound-variables.code": {
+          "end": 90,
+          "path": "apps/grafana-swis-datasource/src/bindVariables.ts",
+          "start": 90,
+          "url": "https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/41c6b4a4c7610be689797de8be6baac1d9fa662a/apps/grafana-swis-datasource/src/bindVariables.ts#L90"
+        },
+        "grafana-bound-variables.test": {
+          "end": 59,
+          "path": "apps/grafana-swis-datasource/src/bindVariables.test.ts",
+          "start": 59,
+          "url": "https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/41c6b4a4c7610be689797de8be6baac1d9fa662a/apps/grafana-swis-datasource/src/bindVariables.test.ts#L59"
+        },
+        "mcp-read-doc-allowlist.code": {
+          "end": 160,
+          "path": "tools/mcp_server.py",
+          "start": 151,
+          "url": "https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/41c6b4a4c7610be689797de8be6baac1d9fa662a/tools/mcp_server.py#L151-L160"
+        },
+        "mcp-read-doc-allowlist.test": {
+          "end": 2049,
+          "path": "tools/test_tools.py",
+          "start": 2045,
+          "url": "https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/41c6b4a4c7610be689797de8be6baac1d9fa662a/tools/test_tools.py#L2045-L2049"
+        },
+        "poller-audit-refuses-dtd.code": {
+          "end": 26,
+          "path": "tools/audit_device_pollers.py",
+          "start": 23,
+          "url": "https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/41c6b4a4c7610be689797de8be6baac1d9fa662a/tools/audit_device_pollers.py#L23-L26"
+        },
+        "poller-audit-refuses-dtd.test": {
+          "end": 2157,
+          "path": "tools/test_tools.py",
+          "start": 2154,
+          "url": "https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/41c6b4a4c7610be689797de8be6baac1d9fa662a/tools/test_tools.py#L2154-L2157"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 46,
+        "agent_coauthored": 43,
+        "bot": 0,
+        "other": 0,
+        "owner": 153,
+        "total": 199,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": false,
+        "attestation": false,
+        "bandit": false,
+        "codeql": false,
+        "dependabot": false,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": false
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-21T15:07:26Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-08-21",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/SolarWinds_OrionGuides",
+      "hygiene": [
+        {
+          "path": "apps/disa-stig-conversion-tool/test_disa_stig_tool.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "apps/grafana-swis-datasource/.config/types/webpack-plugins.d.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "apps/porter/Porter.Tests/NodesCpTests.cs",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/automation/discovery.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/automation/high-availability.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/automation/node-management.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/modules/agents.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/modules/ipam.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/modules/nta.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/modules/srm.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/modules/vman.md",
+          "rule": "internal_host"
+        },
+        {
+          "path": "docs/swis/crud.md",
+          "rule": "internal_host"
+        },
+        {
+          "path": "docs/swis/crud.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/swis/invoke-verbs.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/swis/rest-api.md",
+          "rule": "internal_host"
+        },
+        {
+          "path": "docs/swis/uris.md",
+          "rule": "internal_host"
+        },
+        {
+          "path": "docs/webui/ncm-change-template-language.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "reports/orion-wireless-heatmaps-2026-09-10.md",
+          "rule": "internal_host"
+        }
+      ],
+      "images": {},
+      "license_holders": [],
+      "manifest": null,
+      "paths": {
+        "AGENTS.md": true,
+        "CONTRIBUTING.md": true,
+        "README.md": true,
+        "apps/grafana-swis-datasource/README.md": true,
+        "apps/grafana-swis-datasource/src/bindVariables.test.ts": true,
+        "apps/grafana-swis-datasource/src/bindVariables.ts": true,
+        "apps/porter/README.md": true,
+        "docs/guides/building-integrations.md": true,
+        "docs/reference/documentation-audit-2026-09-18.md": true,
+        "docs/reference/unverified.md": true,
+        "tools/README.md": true,
+        "tools/audit_device_pollers.py": true,
+        "tools/mcp_server.py": true,
+        "tools/test_tools.py": true
+      },
+      "probes": {
+        "gate_cases": 10,
+        "schema_edges": 2992,
+        "schema_entities": 2067,
+        "schema_verbs": 1021,
+        "stig_tests": 162,
+        "toolchain_tests": 228
+      },
+      "pushed_at": "2026-12-07T12:55:48Z",
+      "quality": null,
+      "release": null,
+      "sha": "41c6b4a4c7610be689797de8be6baac1d9fa662a",
+      "tests": {
+        "files": 4,
+        "fork_added_functions": null,
+        "functions": 417,
+        "method": "python-ast+js-regex"
+      },
+      "workflows": [
+        "dashboard-porter.yml",
+        "pages.yml",
+        "porter.yml",
+        "validate.yml"
+      ]
+    },
+    "decluttering-card": {
+      "anchors": {},
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 15,
+        "bot": 1,
+        "other": 0,
+        "owner": 15,
+        "total": 67,
+        "upstream": 51
+      },
+      "controls": {
+        "actions_sha_pinned": false,
+        "attestation": false,
+        "bandit": false,
+        "codeql": false,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": false
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-07T21:00:58Z",
+      "default_branch": "master",
+      "first_commit_date": "2019-05-26",
+      "fork": {
+        "ahead": 16,
+        "behind": 0,
+        "diff_complete": true,
+        "merge_base": "6ba2f3f800f32a0859dfa47e65f35c7bc91925be",
+        "parent": "j9brown/decluttering-card",
+        "parent_branch": "master",
+        "shortstat": {
+          "deletions": 25851,
+          "files": 54,
+          "insertions": 8274
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/decluttering-card",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [
+        "Alexandre Garcia"
+      ],
+      "manifest": null,
+      "paths": {
+        "hacs.json": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T05:02:45Z",
+      "quality": null,
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:ff8c76b7f0ea2c6eb47a07e578905efa995e5fd4a7fc1037d222d6cd7a4ac1e1",
+            "name": "decluttering-card.js"
+          }
+        ],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-09-08T03:18:31Z",
+        "tag": "v2026.09.07.2"
+      },
+      "sha": "0286f4f1be31b6a16bcac023a63637404087d86b",
+      "tests": {
+        "files": 7,
+        "fork_added_functions": 58,
+        "functions": 58,
+        "method": "js-regex"
+      },
+      "workflows": [
+        "build.yml",
+        "release.yml",
+        "visual-regression.yml"
+      ]
+    },
+    "ha-SmartHub_coop-electric-usage": {
+      "anchors": {
+        "smarthub-provider-host.code": {
+          "end": 155,
+          "path": "custom_components/ha_electric_usage_downloader/config_flow.py",
+          "start": 112,
+          "url": "https://github.com/trooperthorn/ha-SmartHub_coop-electric-usage/blob/3c5b60e853bf2419a751993e6a77594d1b0dc7e2/custom_components/ha_electric_usage_downloader/config_flow.py#L112-L155"
+        },
+        "smarthub-provider-host.test": {
+          "end": 130,
+          "path": "tests/test_config_flow.py",
+          "start": 119,
+          "url": "https://github.com/trooperthorn/ha-SmartHub_coop-electric-usage/blob/3c5b60e853bf2419a751993e6a77594d1b0dc7e2/tests/test_config_flow.py#L119-L130"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 9,
+        "bot": 6,
+        "other": 0,
+        "owner": 15,
+        "total": 33,
+        "upstream": 12
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-01-22T17:43:18Z",
+      "default_branch": "main",
+      "first_commit_date": "2024-10-12",
+      "fork": {
+        "ahead": 21,
+        "behind": 0,
+        "diff_complete": true,
+        "merge_base": "6da26a18a91419aacd338f9d97bced28c3d70901",
+        "parent": "smue86/ha-electric-usage-downloader",
+        "parent_branch": "main",
+        "shortstat": {
+          "deletions": 233,
+          "files": 36,
+          "insertions": 2911
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha-SmartHub_coop-electric-usage",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [
+        "trooperthorn"
+      ],
+      "manifest": {
+        "dependencies": [
+          "recorder"
+        ],
+        "domain": "ha_electric_usage_downloader",
+        "iot_class": "cloud_polling",
+        "quality_scale": null,
+        "requirements": [],
+        "version": "2026.12.07.2"
+      },
+      "paths": {
+        "README.md": true,
+        "custom_components/ha_electric_usage_downloader/config_flow.py": true,
+        "hacs.json": true,
+        "tests/test_config_flow.py": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T03:51:04Z",
+      "quality": null,
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-12-08T03:51:07Z",
+        "tag": "v2026.12.07.2"
+      },
+      "sha": "3c5b60e853bf2419a751993e6a77594d1b0dc7e2",
+      "tests": {
+        "files": 3,
+        "fork_added_functions": 35,
+        "functions": 35,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_Int_soc": {
+      "anchors": {
+        "admin-targets.code": {
+          "end": 303,
+          "path": "custom_components/ha_soc/websocket_api.py",
+          "start": 289,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/websocket_api.py#L289-L303"
+        },
+        "admin-targets.test": {
+          "end": 246,
+          "path": "tests/test_access_control.py",
+          "start": 166,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_access_control.py#L166-L246"
+        },
+        "audit-chain.code": {
+          "end": 2252,
+          "path": "custom_components/ha_soc/audit.py",
+          "start": 2142,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/audit.py#L2142-L2252"
+        },
+        "audit-chain.test": {
+          "end": 146,
+          "path": "tests/test_audit_durability.py",
+          "start": 128,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_audit_durability.py#L128-L146"
+        },
+        "audit-redaction.code": {
+          "end": 420,
+          "path": "custom_components/ha_soc/audit.py",
+          "start": 382,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/audit.py#L382-L420"
+        },
+        "audit-redaction.test": {
+          "end": 266,
+          "path": "tests/test_audit_integrity.py",
+          "start": 243,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_audit_integrity.py#L243-L266"
+        },
+        "mfa-policy.code": {
+          "end": 96,
+          "path": "custom_components/ha_soc/mfa_policy.py",
+          "start": 30,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/mfa_policy.py#L30-L96"
+        },
+        "mfa-policy.test": {
+          "end": 107,
+          "path": "tests/test_mfa_policy.py",
+          "start": 87,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_mfa_policy.py#L87-L107"
+        },
+        "probe-pairing.code": {
+          "end": 418,
+          "path": "custom_components/ha_soc/probe.py",
+          "start": 372,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/probe.py#L372-L418"
+        },
+        "probe-pairing.test": {
+          "end": 346,
+          "path": "tests/test_firewall_addon_protocol.py",
+          "start": 297,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_firewall_addon_protocol.py#L297-L346"
+        },
+        "scanner-advisory.code": {
+          "end": 852,
+          "path": "custom_components/ha_soc/scanner.py",
+          "start": 797,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/scanner.py#L797-L852"
+        },
+        "ws-fail-closed.code": {
+          "end": 264,
+          "path": "custom_components/ha_soc/websocket_api.py",
+          "start": 240,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/websocket_api.py#L240-L264"
+        },
+        "ws-fail-closed.test": {
+          "end": 303,
+          "path": "tests/test_lifecycle.py",
+          "start": 256,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_lifecycle.py#L256-L303"
+        },
+        "ws-gating.code": {
+          "end": 264,
+          "path": "custom_components/ha_soc/websocket_api.py",
+          "start": 240,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/websocket_api.py#L240-L264"
+        },
+        "ws-gating.test": {
+          "end": 78,
+          "path": "tests/test_access_control.py",
+          "start": 71,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_access_control.py#L71-L78"
+        }
+      },
+      "app_configs": [
+        {
+          "flags": {
+            "docker_api": true,
+            "host_network": true,
+            "privileged": [
+              "NET_ADMIN"
+            ]
+          },
+          "path": "ha_soc_probe/config.yaml"
+        },
+        {
+          "flags": {
+            "hassio_role": "manager",
+            "homeassistant_config": "rw",
+            "ingress": false
+          },
+          "path": "ha_soc_terminal/config.yaml"
+        }
+      ],
+      "commits": {
+        "agent_authored": 71,
+        "agent_coauthored": 103,
+        "bot": 104,
+        "other": 0,
+        "owner": 162,
+        "total": 337,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": true,
+        "sbom": true,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-21T21:42:54Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-08-21",
+      "fork": null,
+      "headings": {
+        "docs/HA-SOC-Security-Work-Plan.md": [
+          "0-how-to-work-this-plan",
+          "01--authenticate-the-probes-callbacks--auth-1-high-decision-d-1-partial",
+          "02--anchor-the-audit-chain-across-retention--aud-1-high",
+          "03--one-firewall-test-at-a-time--fw-1-high",
+          "04--make-entity-remap-apply-reachable-and-confirmed--ui-1-remap-1-part-high",
+          "05--tell-the-truth-about-the-probes-rating-socket-and-privileges--fw-4-documentation-half-high-d-2-recorded",
+          "06--run-the-suite-in-ci-pin-actions-restrict-token--ci-1-medium",
+          "07--ship",
+          "1-sprint-map",
+          "11--private-store-and-audit-files--data-1-medium-d-8-recorded",
+          "12--stop-copying-secrets-into-entryoptions--data-2-medium-d-7-recorded",
+          "13--mask-the-credential-in-scanner-snippets--scan-2-high",
+          "14--put-ha-socs-own-actions-in-the-chain--aud-3-medium-decision-d-14-safe-default",
+          "15--detect-a-wiped-or-reset-chain--aud-2-medium",
+          "16--deeper-service-data-redaction--aud-4-low",
+          "17--flush-high-value-records-immediately--aud-5-low",
+          "18--bound-add-on-supplied-state--data-3-low",
+          "19--back-up-dashboards-and-helpers-before-remap--remap-1-medium-decision-d-13-safe-default",
+          "2-decisions-register-ambiguous-areas",
+          "21--owner-only-firewall-in-full--fw-3-medium-d-4-and-d-5-recorded",
+          "22--validate-the-cap-slug-end-to-end--fw-3-medium",
+          "23--chain-scoped-revert-and-a-checked-backup--fw-2-medium",
+          "24--ipv6-parity--fw-2-medium-d-3-recorded",
+          "25--harden-the-single-add-on--fw-4-high-d-2-recorded",
+          "26--stopped-mid-test-honesty--fw-5-low",
+          "27--real-supervisor-verification-pass--d-21-recorded",
+          "2a-secrets-at-rest-research-options-and-the-design-d-7-d-8",
+          "3-work-items-sprint-0-through-2",
+          "30--tunable-detection-thresholds-with-secure-defaults--d-9-recorded",
+          "31--address-family-aware-prefixes--det-1-high-d-9-recorded",
+          "310--entity-exposure-and-naming--det-5-decision-d-19-safe-default",
+          "311--mfa-policy-documentation-line--mfa-1-decision-d-18-safe-default",
+          "32--bound-disabled_user_activity--det-2-high",
+          "33--detections-retention-and-bulk-resolve--det-2-aud-3-decision-d-6-safe-default",
+          "34--provisional-posture--det-3-medium-decision-d-10-safe-default",
+          "35--reachable-never_logged_in-reconciled-factors-live-learning-period--det-3",
+          "36--new_ip_login-without-amnesty--det-4-d-9-recorded",
+          "37--silent-seeding-pass-for-off-hours--det-4",
+          "38--success_after_failures-on-new-tokens-only--det-4-d-9-recorded",
+          "39--closed-episodes-stay-closed--det-4",
+          "4-work-items-sprint-3-and-4",
+          "41--startup-grace-and-protected-confirmations--hlth-1-high",
+          "410--github-provenance-hardening--gh-1-now-medium",
+          "411--unifi-client-hardening--net-1-net-2-high-and-medium",
+          "412--frontend-truthfulness--ui-2-ui-3-auth-2",
+          "413--peripherals--periph-1",
+          "414--small-items--hlth-4-misc-1",
+          "42--proxy-trust-check--hlth-2-high",
+          "43--supervisor-checks-fail-closed--hlth-3",
+          "44--severity-recalibration--hlth-3-decision-d-11-safe-default",
+          "45--missing-security-entities-alarm--hlth-3",
+          "46--action-inside-data-is-not-a-service--hlth-3",
+          "47--one-yaml-load-per-sweep--hlth-3",
+          "48--scanner-robustness-and-coverage--scan-1-scan-3-high-and-medium",
+          "49--nvd-disclosure-lock-and-paging--scan-4-decision-d-12-safe-default",
+          "5-work-items-sprint-5-through-8-visibility-expansion",
+          "6-platform-facts",
+          "61--verified-with-the-version-they-were-checked-against",
+          "62--unverified-verify-before-code-depends-on-it",
+          "7-running-the-suite",
+          "8-definition-of-done-for-the-whole-plan",
+          "ambiguities-in-existing-intent-not-defects-need-a-statement",
+          "d-1--probe-authentication-model",
+          "d-10--provisional-posture",
+          "d-11--severity-recalibration",
+          "d-12--outbound-lookups-nvd-today-osv-later",
+          "d-13--entity-remap-and-yaml-fidelity",
+          "d-14--audit-logging-of-privileged-reads",
+          "d-15--off-box-export-target",
+          "d-16--ci-matrix-and-minimum-core-version",
+          "d-17--frontend-test-approach",
+          "d-18--mfa-policy-and-external-authentication",
+          "d-19--entity-attribute-exposure",
+          "d-2--probe-privilege-packaging",
+          "d-20--add-on-rating-threshold-and-the-probes-self-flag",
+          "d-21--verification-on-a-real-supervisor",
+          "d-22--upstream-proposals-to-home-assistant-core",
+          "d-23--owner-only-for-the-other-destructive-commands",
+          "d-3--ipv6-firewall-parity",
+          "d-4--privilege-tier-for-host-firewall-mutation",
+          "d-5--behavior-when-the-add-on-goes-silent-mid-test",
+          "d-6--retention-and-evidence-periods",
+          "d-7--mirroring-settings-into-entryoptions",
+          "d-8--secrets-at-rest-beyond-file-mode",
+          "d-9--detection-rule-semantics-and-thresholds",
+          "ha-soc-security-work-plan",
+          "sprint-0--restore-the-claims-hotfix-release",
+          "sprint-1--the-integrations-own-data",
+          "sprint-2--the-probe-contract",
+          "sprint-3--detections-and-scores",
+          "sprint-4--honest-coverage-and-hardening",
+          "sprint-5--ui-surface",
+          "sprint-6--integrations",
+          "sprint-7--add-ons-and-the-platform",
+          "sprint-8--export-and-evidence",
+          "the-design",
+          "what-home-assistant-actually-provides",
+          "what-not-passed-to-other-integrations-can-and-cannot-mean"
+        ]
+      },
+      "html_url": "https://github.com/trooperthorn/ha_Int_soc",
+      "hygiene": [
+        {
+          "path": "README.md",
+          "rule": "cgnat"
+        },
+        {
+          "path": "custom_components/ha_soc/firewall.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "custom_components/ha_soc/frontend/dist/ha-soc-panel.js",
+          "rule": "internal_host"
+        },
+        {
+          "path": "custom_components/ha_soc/frontend/dist/ha-soc-panel.js",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "custom_components/ha_soc/frontend/src/views/network-view.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "custom_components/ha_soc/frontend/src/views/scanner-view.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "custom_components/ha_soc/frontend/src/views/settings-view.ts",
+          "rule": "internal_host"
+        },
+        {
+          "path": "custom_components/ha_soc/frontend/src/views/settings-view.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "custom_components/ha_soc/health.py",
+          "rule": "cgnat"
+        },
+        {
+          "path": "custom_components/ha_soc/inventory.py",
+          "rule": "cgnat"
+        },
+        {
+          "path": "custom_components/ha_soc/inventory.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "custom_components/ha_soc/netscan.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "custom_components/ha_soc/observe_push.py",
+          "rule": "cgnat"
+        },
+        {
+          "path": "custom_components/ha_soc/observe_push.py",
+          "rule": "link_local"
+        },
+        {
+          "path": "custom_components/ha_soc/observe_push.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "custom_components/ha_soc/observe_push.py",
+          "rule": "ula"
+        },
+        {
+          "path": "custom_components/ha_soc/unifi.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/HACS-Takeover-Feasibility-Report.md",
+          "rule": "internal_host"
+        },
+        {
+          "path": "docs/NETWORK-INVENTORY-DESIGN.md",
+          "rule": "cgnat"
+        },
+        {
+          "path": "docs/NETWORK-INVENTORY-DESIGN.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/UNIFI-LOCAL-API-CONTRACT.md",
+          "rule": "link_local"
+        },
+        {
+          "path": "docs/decisions.md",
+          "rule": "cgnat"
+        },
+        {
+          "path": "docs/decisions.md",
+          "rule": "link_local"
+        },
+        {
+          "path": "docs/decisions.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/design.md",
+          "rule": "cgnat"
+        },
+        {
+          "path": "docs/design.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/operations.md",
+          "rule": "cgnat"
+        },
+        {
+          "path": "docs/protocol.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "ha_soc_probe/CHANGELOG.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "ha_soc_probe/rootfs/usr/lib/ha_soc/netscan.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/fixtures/observe_otlp/snapshot.json",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_audit_category_stats.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_detections_rules.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_entity_remap_integration_refs.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_entity_remap_integration_refs.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_firewall.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_firewall.py",
+          "rule": "ula"
+        },
+        {
+          "path": "tests/test_health_sprint4.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_health_sprint4.py",
+          "rule": "ula"
+        },
+        {
+          "path": "tests/test_health_supervisor_checks.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_inventory_export.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_inventory_health.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_inventory_roles.py",
+          "rule": "cgnat"
+        },
+        {
+          "path": "tests/test_inventory_roles.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_netscan.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_netscan.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_netscan_networks.py",
+          "rule": "cgnat"
+        },
+        {
+          "path": "tests/test_netscan_networks.py",
+          "rule": "link_local"
+        },
+        {
+          "path": "tests/test_netscan_networks.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_network_security.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_network_suggestions.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_observe_push.py",
+          "rule": "cgnat"
+        },
+        {
+          "path": "tests/test_observe_push.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_observe_push.py",
+          "rule": "link_local"
+        },
+        {
+          "path": "tests/test_observe_push.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_observe_push.py",
+          "rule": "ula"
+        },
+        {
+          "path": "tests/test_owner_boundaries.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_perf_cpu.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_peripherals.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_pihole.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_probe.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_redteam_fixes.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_repairs_stale_tokens.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_scanner_extraction_rules.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_security_review_fixes.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_security_review_fixes.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_settings_ws.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_snmp.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_snmp.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_snmp.py",
+          "rule": "ula"
+        },
+        {
+          "path": "tests/test_ssh_devices.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_ssh_devices.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_ssh_devices.py",
+          "rule": "ula"
+        },
+        {
+          "path": "tests/test_syslog_export.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_technitium.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_technitium.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_tls_verify_defaults.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_unifi.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_unifi.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_unifi_containment.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_unifi_core.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_unifi_history.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_unifi_ips.py",
+          "rule": "link_local"
+        },
+        {
+          "path": "tests/test_unifi_monitor.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_unifi_review_2026_12.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_unifi_threats.py",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [
+        "trooperthorn"
+      ],
+      "manifest": {
+        "dependencies": [
+          "http",
+          "panel_custom",
+          "websocket_api",
+          "persistent_notification"
+        ],
+        "domain": "ha_soc",
+        "iot_class": "local_push",
+        "quality_scale": null,
+        "requirements": [
+          "asyncssh>=2.24.0,<3"
+        ],
+        "version": "2026.12.08.2"
+      },
+      "paths": {
+        "SECURITY.md": true,
+        "custom_components/ha_soc/audit.py": true,
+        "custom_components/ha_soc/mfa_policy.py": true,
+        "custom_components/ha_soc/probe.py": true,
+        "custom_components/ha_soc/scanner.py": true,
+        "custom_components/ha_soc/websocket_api.py": true,
+        "docs/CEF-SCHEMA.md": true,
+        "docs/HA-SOC-Security-Work-Plan.md": true,
+        "docs/NIST-SOC2-CONTROL-MATRIX.md": true,
+        "docs/THREAT-MODEL.md": true,
+        "docs/security.md": true,
+        "hacs.json": true,
+        "tests/test_access_control.py": true,
+        "tests/test_audit_durability.py": true,
+        "tests/test_audit_integrity.py": true,
+        "tests/test_firewall_addon_protocol.py": true,
+        "tests/test_lifecycle.py": true,
+        "tests/test_mfa_policy.py": true
+      },
+      "probes": {
+        "scanner_rules": 10,
+        "ws_owner": 59,
+        "ws_soc_access": 66
+      },
+      "pushed_at": "2026-12-08T18:39:30Z",
+      "quality": null,
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:3a3f146e43f84ec5ead99f72b321745fbdb482f851e9de969eee6f7c2dcc8426",
+            "name": "SHA256SUMS"
+          },
+          {
+            "digest": "sha256:96e78d39885b810535056988760a546a189e9cbd616c06e4c5a0987ab8cd5b35",
+            "name": "ha_soc.spdx.json"
+          },
+          {
+            "digest": "sha256:ccbf4ed2337109877632139011d722e3486e968bb70dd071adf2bad5dce38f71",
+            "name": "ha_soc.zip"
+          }
+        ],
+        "attested": true,
+        "has_sbom": true,
+        "has_sha256sums": true,
+        "immutable": true,
+        "published_at": "2026-12-08T18:39:35Z",
+        "tag": "v2026.12.08.2"
+      },
+      "sha": "c66b982d738f8681d17909eb4b07428ea736667d",
+      "tests": {
+        "files": 111,
+        "fork_added_functions": null,
+        "functions": 1525,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "compliance-evidence.yml",
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_app_config_sync": {
+      "anchors": {},
+      "app_configs": [
+        {
+          "flags": {
+            "homeassistant_config": true,
+            "ingress": false
+          },
+          "path": "config_sync/config.yaml"
+        }
+      ],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 9,
+        "bot": 3,
+        "other": 0,
+        "owner": 11,
+        "total": 14,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": false,
+        "codeql": false,
+        "dependabot": true,
+        "grype_gate": true,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-22T15:14:09Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-09-22",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_app_config_sync",
+      "hygiene": [
+        {
+          "path": "config_sync/config.yaml",
+          "rule": "internal_host"
+        },
+        {
+          "path": "config_sync/rootfs/usr/local/bin/config_sync.sh",
+          "rule": "internal_host"
+        }
+      ],
+      "images": {},
+      "license_holders": [
+        "trooperthorn"
+      ],
+      "manifest": null,
+      "paths": {
+        "docs/decisions.md": true,
+        "docs/security.md": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T05:01:47Z",
+      "quality": null,
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-10-11T03:51:07Z",
+        "tag": "v2026.10.10.1"
+      },
+      "sha": "204c49d40244b726ff63e768ae86a38cd24f2ab7",
+      "tests": {
+        "files": 0,
+        "fork_added_functions": null,
+        "functions": 0,
+        "method": null
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_app_grafana": {
+      "anchors": {
+        "url-plugin-digest.code": {
+          "end": 235,
+          "path": "grafana/rootfs/run.sh",
+          "start": 235,
+          "url": "https://github.com/trooperthorn/ha_app_grafana/blob/ae5a72183d461cb9508481bca2baf26e232e62ac/grafana/rootfs/run.sh#L235"
+        }
+      },
+      "app_configs": [
+        {
+          "flags": {
+            "ingress": true
+          },
+          "path": "grafana/config.yaml"
+        }
+      ],
+      "commits": {
+        "agent_authored": 16,
+        "agent_coauthored": 10,
+        "bot": 7,
+        "other": 0,
+        "owner": 14,
+        "total": 37,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": false,
+        "codeql": false,
+        "dependabot": true,
+        "grype_gate": true,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-16T23:15:29Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-09-16",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_app_grafana",
+      "hygiene": [
+        {
+          "path": "docs/security.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/DOCS.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/hasoc-datasource/.config/types/webpack-plugins.d.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/hasoc-datasource/pkg/plugin/datasource_test.go",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/homeassistant-datasource/.config/types/webpack-plugins.d.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/homeassistant-datasource/pkg/models/settings.go",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/musicassistant-datasource/.config/types/webpack-plugins.d.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/musicassistant-datasource/pkg/models/settings.go",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/musicassistant-datasource/src/components/ConfigEditor.tsx",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/swis-datasource/.config/types/webpack-plugins.d.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/technitium-datasource/.config/types/webpack-plugins.d.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/technitium-datasource/pkg/models/settings.go",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/technitium-datasource/pkg/plugin/datasource_test.go",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/technitium-datasource/src/components/ConfigEditor.tsx",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/technitium-datasource/src/components/QueryEditor.tsx",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/unifi-network-datasource/.config/types/webpack-plugins.d.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/unifi-network-datasource/pkg/models/settings.go",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/unifi-network-datasource/pkg/plugin/datasource_test.go",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/unifi-network-datasource/src/components/ConfigEditor.tsx",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/unifi-protect-datasource/.config/types/webpack-plugins.d.ts",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/unifi-protect-datasource/pkg/models/settings.go",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/unifi-protect-datasource/pkg/plugin/datasource_test.go",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/plugins-src/unifi-protect-datasource/src/components/ConfigEditor.tsx",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "grafana/rootfs/etc/nginx/nginx.conf",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [
+        "trooperthorn"
+      ],
+      "manifest": null,
+      "paths": {
+        "README.md": true,
+        "docs/decisions.md": true,
+        "grafana/rootfs/run.sh": true
+      },
+      "probes": {
+        "datasource_plugins": 7
+      },
+      "pushed_at": "2026-12-08T14:49:13Z",
+      "quality": null,
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-09-18T02:50:16Z",
+        "tag": "v2026.09.17.5"
+      },
+      "sha": "ae5a72183d461cb9508481bca2baf26e232e62ac",
+      "tests": {
+        "files": 0,
+        "fork_added_functions": null,
+        "functions": 0,
+        "method": null
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_app_kiosk": {
+      "anchors": {
+        "control-api-auth.code": {
+          "end": 849,
+          "path": "wayland-kiosk/rest_server.py",
+          "start": 820,
+          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0c3eefb4a365b02098a6e2d31b87466045bea0d8/wayland-kiosk/rest_server.py#L820-L849"
+        },
+        "control-api-auth.test": {
+          "end": 201,
+          "path": "tests/test_security.py",
+          "start": 197,
+          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0c3eefb4a365b02098a6e2d31b87466045bea0d8/tests/test_security.py#L197-L201"
+        },
+        "navigation-exact-hosts.code": {
+          "end": 34,
+          "path": "wayland-kiosk/browser_policy.py",
+          "start": 11,
+          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0c3eefb4a365b02098a6e2d31b87466045bea0d8/wayland-kiosk/browser_policy.py#L11-L34"
+        },
+        "navigation-exact-hosts.test": {
+          "end": 84,
+          "path": "tests/test_security.py",
+          "start": 80,
+          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0c3eefb4a365b02098a6e2d31b87466045bea0d8/tests/test_security.py#L80-L84"
+        },
+        "privilege-drop.code": {
+          "end": 120,
+          "path": "wayland-kiosk/prepare_runtime.py",
+          "start": 108,
+          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0c3eefb4a365b02098a6e2d31b87466045bea0d8/wayland-kiosk/prepare_runtime.py#L108-L120"
+        },
+        "privilege-drop.test": {
+          "end": 130,
+          "path": "tests/test_hardening.py",
+          "start": 120,
+          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0c3eefb4a365b02098a6e2d31b87466045bea0d8/tests/test_hardening.py#L120-L130"
+        }
+      },
+      "app_configs": [
+        {
+          "flags": {
+            "apparmor": true,
+            "host_network": false
+          },
+          "path": "wayland-kiosk/config.yaml"
+        }
+      ],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 24,
+        "bot": 26,
+        "other": 0,
+        "owner": 153,
+        "total": 179,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-05T15:42:21Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-08-05",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_app_kiosk",
+      "hygiene": [
+        {
+          "path": "docs/README.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_network_info.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_network_info.py",
+          "rule": "ula"
+        }
+      ],
+      "images": {},
+      "license_holders": [
+        "Jente Hidskes",
+        "The Sway authors",
+        "Jente Hidskes and Copyright (C) 2019 The Sway"
+      ],
+      "manifest": null,
+      "paths": {
+        "NOTICE.md": true,
+        "README.md": true,
+        "docs/decisions.md": true,
+        "docs/design.md": true,
+        "docs/security.md": true,
+        "tests/test_hardening.py": true,
+        "tests/test_security.py": true,
+        "wayland-kiosk/browser_policy.py": true,
+        "wayland-kiosk/prepare_runtime.py": true,
+        "wayland-kiosk/rest_server.py": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T15:57:56Z",
+      "quality": null,
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-12-08T15:57:58Z",
+        "tag": "v2026.12.08.2"
+      },
+      "sha": "0c3eefb4a365b02098a6e2d31b87466045bea0d8",
+      "tests": {
+        "files": 10,
+        "fork_added_functions": null,
+        "functions": 123,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_app_music_assistant": {
+      "anchors": {
+        "base-image-digests.code": {
+          "end": 29,
+          "path": "music_assistant_lm/Dockerfile",
+          "start": 29,
+          "url": "https://github.com/trooperthorn/ha_app_music_assistant/blob/02deec25813e2793a3cf22bddc40d28ea6ef66df/music_assistant_lm/Dockerfile#L29"
+        },
+        "base-image-digests.test": {
+          "end": 178,
+          "path": "tests/test_sync_upstream.py",
+          "start": 164,
+          "url": "https://github.com/trooperthorn/ha_app_music_assistant/blob/02deec25813e2793a3cf22bddc40d28ea6ef66df/tests/test_sync_upstream.py#L164-L178"
+        },
+        "frontend-attestation.code": {
+          "end": 295,
+          "path": "scripts/sync_upstream.py",
+          "start": 264,
+          "url": "https://github.com/trooperthorn/ha_app_music_assistant/blob/02deec25813e2793a3cf22bddc40d28ea6ef66df/scripts/sync_upstream.py#L264-L295"
+        },
+        "frontend-attestation.test": {
+          "end": 263,
+          "path": "tests/test_sync_upstream.py",
+          "start": 253,
+          "url": "https://github.com/trooperthorn/ha_app_music_assistant/blob/02deec25813e2793a3cf22bddc40d28ea6ef66df/tests/test_sync_upstream.py#L253-L263"
+        }
+      },
+      "app_configs": [
+        {
+          "flags": {
+            "apparmor": true,
+            "hassio_role": "manager",
+            "host_network": true,
+            "ingress": true,
+            "privileged": [
+              "SYS_ADMIN",
+              "DAC_READ_SEARCH"
+            ]
+          },
+          "path": "music_assistant_lm/config.yaml"
+        }
+      ],
+      "commits": {
+        "agent_authored": 6,
+        "agent_coauthored": 41,
+        "bot": 117,
+        "other": 0,
+        "owner": 63,
+        "total": 186,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-12T20:37:26Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-09-12",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_app_music_assistant",
+      "hygiene": [
+        {
+          "path": "tests/test_patches.py",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [],
+      "manifest": null,
+      "paths": {
+        "docs/design.md": true,
+        "docs/security.md": true,
+        "music_assistant_lm/Dockerfile": true,
+        "scripts/sync_upstream.py": true,
+        "tests/test_sync_upstream.py": true
+      },
+      "probes": {
+        "server_patches": 16
+      },
+      "pushed_at": "2026-12-08T03:55:21Z",
+      "quality": null,
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": true,
+        "published_at": "2026-12-08T03:55:23Z",
+        "tag": "v2026.12.07.1"
+      },
+      "sha": "02deec25813e2793a3cf22bddc40d28ea6ef66df",
+      "tests": {
+        "files": 11,
+        "fork_added_functions": null,
+        "functions": 270,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "sync-upstream.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_app_technitium_dns": {
+      "anchors": {},
+      "app_configs": [
+        {
+          "flags": {
+            "ingress": true
+          },
+          "path": "technitium_dns/config.yaml"
+        }
+      ],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 20,
+        "bot": 18,
+        "other": 0,
+        "owner": 22,
+        "total": 40,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": false,
+        "codeql": false,
+        "dependabot": true,
+        "grype_gate": true,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-15T14:17:15Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-09-15",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_app_technitium_dns",
+      "hygiene": [
+        {
+          "path": "docs/decisions.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/operations.md",
+          "rule": "internal_host"
+        },
+        {
+          "path": "docs/operations.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/security.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "technitium_dns/nginx.conf",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "technitium_dns/nginx.conf",
+          "rule": "ula"
+        }
+      ],
+      "images": {},
+      "license_holders": [
+        "Jeppe Stærk"
+      ],
+      "manifest": null,
+      "paths": {
+        "NOTICE.md": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T17:55:32Z",
+      "quality": null,
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-12-08T17:55:35Z",
+        "tag": "v2026.12.08.1"
+      },
+      "sha": "e087f966f737c7fa576d5409ac854ab404eee8d2",
+      "tests": {
+        "files": 0,
+        "fork_added_functions": null,
+        "functions": 0,
+        "method": null
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "sync-upstream.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_card_HTML-Jinja2-Template": {
+      "anchors": {
+        "forbidden-elements.code": {
+          "end": 9,
+          "path": "src/sanitize.ts",
+          "start": 9,
+          "url": "https://github.com/trooperthorn/ha_card_HTML-Jinja2-Template/blob/2c9d960256053770fdc7ec8705481bb191977e6d/src/sanitize.ts#L9"
+        },
+        "forbidden-elements.test": {
+          "end": 21,
+          "path": "test/sanitize.test.ts",
+          "start": 21,
+          "url": "https://github.com/trooperthorn/ha_card_HTML-Jinja2-Template/blob/2c9d960256053770fdc7ec8705481bb191977e6d/test/sanitize.test.ts#L21"
+        },
+        "rendered-html-sanitized.code": {
+          "end": 138,
+          "path": "src/html-template-card.ts",
+          "start": 138,
+          "url": "https://github.com/trooperthorn/ha_card_HTML-Jinja2-Template/blob/2c9d960256053770fdc7ec8705481bb191977e6d/src/html-template-card.ts#L138"
+        },
+        "rendered-html-sanitized.test": {
+          "end": 208,
+          "path": "test/card.test.ts",
+          "start": 208,
+          "url": "https://github.com/trooperthorn/ha_card_HTML-Jinja2-Template/blob/2c9d960256053770fdc7ec8705481bb191977e6d/test/card.test.ts#L208"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 4,
+        "bot": 1,
+        "other": 0,
+        "owner": 5,
+        "total": 21,
+        "upstream": 15
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": false,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-08T06:53:24Z",
+      "default_branch": "main",
+      "first_commit_date": "2019-08-30",
+      "fork": {
+        "ahead": 6,
+        "behind": 0,
+        "diff_complete": true,
+        "merge_base": "1da4df8f0e926c5532921c8c91cfef4a8dec58fb",
+        "parent": "PiotrMachowski/Home-Assistant-Lovelace-HTML-Jinja2-Template-card",
+        "parent_branch": "master",
+        "shortstat": {
+          "deletions": 327,
+          "files": 53,
+          "insertions": 6583
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_card_HTML-Jinja2-Template",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [
+        "Piotr Machowski",
+        "trooperthorn (fork modifications)"
+      ],
+      "manifest": null,
+      "paths": {
+        "docs/decisions.md": true,
+        "docs/security.md": true,
+        "hacs.json": true,
+        "src/html-template-card.ts": true,
+        "src/sanitize.ts": true,
+        "test/card.test.ts": true,
+        "test/sanitize.test.ts": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T15:26:56Z",
+      "quality": null,
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:15936c61447dd7cb4f5df4f4d4aea21e026c962ae29f6b6680659dd901ebcf1e",
+            "name": "html-template-card.js"
+          },
+          {
+            "digest": "sha256:c38847b7c54f4551364e8fa6b2abafecf45838a1358bcfbc4be130624524bdba",
+            "name": "html-template-card.js.sha256"
+          }
+        ],
+        "attested": true,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": true,
+        "published_at": "2026-12-08T15:14:30Z",
+        "tag": "v2026.12.08.1"
+      },
+      "sha": "2c9d960256053770fdc7ec8705481bb191977e6d",
+      "tests": {
+        "files": 3,
+        "fork_added_functions": 32,
+        "functions": 32,
+        "method": "js-regex"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yaml",
+        "validate.yaml"
+      ]
+    },
+    "ha_card_bubble": {
+      "anchors": {
+        "calendar-text-escaped.code": {
+          "end": 164,
+          "path": "src/cards/calendar/changes.js",
+          "start": 164,
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/cards/calendar/changes.js#L164"
+        },
+        "calendar-text-escaped.test": {
+          "end": 171,
+          "path": "src/cards/calendar/changes.escape.test.js",
+          "start": 171,
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/cards/calendar/changes.escape.test.js#L171"
+        },
+        "friendly-name-escaped.code": {
+          "end": 415,
+          "path": "src/tools/utils.js",
+          "start": 415,
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/tools/utils.js#L415"
+        },
+        "friendly-name-escaped.test": {
+          "end": 48,
+          "path": "src/fork/escape-text.test.js",
+          "start": 48,
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/fork/escape-text.test.js#L48"
+        },
+        "media-metadata-escaped.code": {
+          "end": 159,
+          "path": "src/cards/media-player/changes.js",
+          "start": 159,
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/cards/media-player/changes.js#L159"
+        },
+        "media-metadata-escaped.test": {
+          "end": 20,
+          "path": "src/cards/media-player/changes.escape.test.js",
+          "start": 20,
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/cards/media-player/changes.escape.test.js#L20"
+        },
+        "state-line-escaped.code": {
+          "end": 158,
+          "path": "src/components/base-card/state-line.js",
+          "start": 158,
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/components/base-card/state-line.js#L158"
+        },
+        "state-line-escaped.test": {
+          "end": 65,
+          "path": "src/fork/escape-text.test.js",
+          "start": 65,
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/fork/escape-text.test.js#L65"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 22,
+        "bot": 0,
+        "other": 0,
+        "owner": 29,
+        "total": 1478,
+        "upstream": 1449
+      },
+      "controls": {
+        "actions_sha_pinned": false,
+        "attestation": false,
+        "bandit": false,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": false
+      },
+      "coverage_gate": null,
+      "created_at": "2026-10-11T05:10:51Z",
+      "default_branch": "main",
+      "first_commit_date": "2023-08-18",
+      "fork": {
+        "ahead": 29,
+        "behind": 0,
+        "diff_complete": true,
+        "merge_base": "2c3b43d1168ca05701be15fd96e416609601ecfa",
+        "parent": "Clooos/Bubble-Card",
+        "parent_branch": "main",
+        "shortstat": {
+          "deletions": 4562,
+          "files": 61,
+          "insertions": 7178
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_card_bubble",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [
+        "Cloos"
+      ],
+      "manifest": null,
+      "paths": {
+        "docs/decisions.md": true,
+        "hacs.json": true,
+        "src/cards/calendar/changes.escape.test.js": true,
+        "src/cards/calendar/changes.js": true,
+        "src/cards/media-player/changes.escape.test.js": true,
+        "src/cards/media-player/changes.js": true,
+        "src/components/base-card/state-line.js": true,
+        "src/fork/escape-text.test.js": true,
+        "src/tools/utils.js": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-07T03:26:03Z",
+      "quality": null,
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-12-07T03:26:07Z",
+        "tag": "v2026.12.06.1"
+      },
+      "sha": "6a8aa5906be587f75916d6f886612826f6ffe86c",
+      "tests": {
+        "files": 108,
+        "fork_added_functions": 40,
+        "functions": 1864,
+        "method": "js-regex"
+      },
+      "workflows": [
+        "action.yml",
+        "prepare-release.yml",
+        "release.yml",
+        "security.yaml",
+        "stale.yaml",
+        "validate.yaml"
+      ]
+    },
+    "ha_card_config-template": {
+      "anchors": {},
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 11,
+        "bot": 1,
+        "other": 0,
+        "owner": 11,
+        "total": 104,
+        "upstream": 92
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": false,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-08T06:39:22Z",
+      "default_branch": "main",
+      "first_commit_date": "2019-03-11",
+      "fork": {
+        "ahead": 12,
+        "behind": 52,
+        "diff_complete": true,
+        "merge_base": "4d5777bd95300ad468e80822aeda45d8fa918912",
+        "parent": "iantrich/config-template-card",
+        "parent_branch": "master",
+        "shortstat": {
+          "deletions": 1092,
+          "files": 33,
+          "insertions": 2951
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_card_config-template",
+      "hygiene": [
+        {
+          "path": "src/config-template-card.test.ts",
+          "rule": "internal_host"
+        },
+        {
+          "path": "yarn.lock",
+          "rule": "internal_host"
+        }
+      ],
+      "images": {},
+      "license_holders": [
+        "Ian Richardson"
+      ],
+      "manifest": null,
+      "paths": {
+        "docs/design.md": true,
+        "docs/security.md": true,
+        "hacs.json": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T14:56:05Z",
+      "quality": null,
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:c1d3ba77ae5f67da8e20512b00be4ddfb085166e6ab4ef756cbbdfae72de803a",
+            "name": "config-template-card.js"
+          },
+          {
+            "digest": "sha256:42ee53ba0252b7c4db9766579561280b0bb5bc0cea51d65d8d3b7db63d2c278c",
+            "name": "config-template-card.js.sha256"
+          }
+        ],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-12-07T03:43:25Z",
+        "tag": "2026.12.06.1"
+      },
+      "sha": "12c996885816100bde3396e2ac16c4c8fe745bc4",
+      "tests": {
+        "files": 1,
+        "fork_added_functions": 34,
+        "functions": 50,
+        "method": "js-regex"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yaml",
+        "validate.yaml"
+      ]
+    },
+    "ha_card_keypad": {
+      "anchors": {
+        "code-held-in-component-state.code": {
+          "end": 330,
+          "path": "src/keypad-card.ts",
+          "start": 330,
+          "url": "https://github.com/trooperthorn/ha_card_keypad/blob/22a2cfe616f5268c3289f3a6d6ceacd25ec4616f/src/keypad-card.ts#L330"
+        },
+        "no-stored-code.code": {
+          "end": 86,
+          "path": "src/config.ts",
+          "start": 86,
+          "url": "https://github.com/trooperthorn/ha_card_keypad/blob/22a2cfe616f5268c3289f3a6d6ceacd25ec4616f/src/config.ts#L86"
+        },
+        "no-stored-code.test": {
+          "end": 97,
+          "path": "tests/config.test.ts",
+          "start": 97,
+          "url": "https://github.com/trooperthorn/ha_card_keypad/blob/22a2cfe616f5268c3289f3a6d6ceacd25ec4616f/tests/config.test.ts#L97"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 11,
+        "bot": 49,
+        "other": 0,
+        "owner": 12,
+        "total": 61,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": false,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-11T06:16:23Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-09-11",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_card_keypad",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [
+        "trooperthorn"
+      ],
+      "manifest": null,
+      "paths": {
+        "docs/decisions.md": true,
+        "docs/design.md": true,
+        "hacs.json": true,
+        "src/config.ts": true,
+        "src/keypad-card.ts": true,
+        "tests/config.test.ts": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T16:08:24Z",
+      "quality": null,
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:a9e57671057381218a8e5b34454f705b818a85d83fa320f61ca79b62592ea049",
+            "name": "keypad-card.js"
+          }
+        ],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-12-08T16:08:28Z",
+        "tag": "v2026.12.08.4"
+      },
+      "sha": "22a2cfe616f5268c3289f3a6d6ceacd25ec4616f",
+      "tests": {
+        "files": 1,
+        "fork_added_functions": null,
+        "functions": 8,
+        "method": "js-regex"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yaml",
+        "validate.yaml"
+      ]
+    },
+    "ha_card_music": {
+      "anchors": {},
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 6,
+        "agent_coauthored": 12,
+        "bot": 60,
+        "other": 0,
+        "owner": 15,
+        "total": 81,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": false,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-26T16:32:06Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-08-26",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_card_music",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [
+        "trooperthorn"
+      ],
+      "manifest": null,
+      "paths": {
+        "hacs.json": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T15:58:44Z",
+      "quality": null,
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:14acf005a1a2978020741cd455698a9c881a665ee00580efad71f266fbe70e34",
+            "name": "music-flow-card.js"
+          }
+        ],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-12-08T15:58:49Z",
+        "tag": "v2026.12.08.4"
+      },
+      "sha": "bf5ebfa8212e8d94f3afa41fcb713d8cba4d7d4c",
+      "tests": {
+        "files": 5,
+        "fork_added_functions": null,
+        "functions": 41,
+        "method": "js-regex"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yaml",
+        "validate.yaml"
+      ]
+    },
+    "ha_card_weatherwise": {
+      "anchors": {
+        "map-param-allowlist.code": {
+          "end": 133,
+          "path": "src/map-url.ts",
+          "start": 133,
+          "url": "https://github.com/trooperthorn/ha_card_weatherwise/blob/87b8a5960cd3cae0d533fdb3d02196bfa478ad8e/src/map-url.ts#L133"
+        },
+        "map-param-allowlist.test": {
+          "end": 48,
+          "path": "tests/display.test.ts",
+          "start": 48,
+          "url": "https://github.com/trooperthorn/ha_card_weatherwise/blob/87b8a5960cd3cae0d533fdb3d02196bfa478ad8e/tests/display.test.ts#L48"
+        },
+        "map-url-origin.code": {
+          "end": 99,
+          "path": "src/map-url.ts",
+          "start": 99,
+          "url": "https://github.com/trooperthorn/ha_card_weatherwise/blob/87b8a5960cd3cae0d533fdb3d02196bfa478ad8e/src/map-url.ts#L99"
+        },
+        "map-url-origin.test": {
+          "end": 56,
+          "path": "tests/display.test.ts",
+          "start": 56,
+          "url": "https://github.com/trooperthorn/ha_card_weatherwise/blob/87b8a5960cd3cae0d533fdb3d02196bfa478ad8e/tests/display.test.ts#L56"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 9,
+        "bot": 24,
+        "other": 0,
+        "owner": 9,
+        "total": 33,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": false,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-30T18:39:25Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-09-30",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_card_weatherwise",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [
+        "trooperthorn"
+      ],
+      "manifest": null,
+      "paths": {
+        "docs/design.md": true,
+        "hacs.json": true,
+        "src/map-url.ts": true,
+        "tests/display.test.ts": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T16:55:51Z",
+      "quality": null,
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:4c0e62f515f46ea380843886c292e728a68537d9f8bc668b155cc41b167b123f",
+            "name": "weatherwise-card.js"
+          }
+        ],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-10-01T02:25:57Z",
+        "tag": "v2026.09.30.4"
+      },
+      "sha": "87b8a5960cd3cae0d533fdb3d02196bfa478ad8e",
+      "tests": {
+        "files": 5,
+        "fork_added_functions": null,
+        "functions": 70,
+        "method": "js-regex"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yaml",
+        "validate.yaml"
+      ]
+    },
+    "ha_int_Gcast": {
+      "anchors": {
+        "probe-token.code": {
+          "end": 72,
+          "path": "custom_components/cast/probe.py",
+          "start": 51,
+          "url": "https://github.com/trooperthorn/ha_int_Gcast/blob/3a35f9dba5592d0d82e202c0ec9dded9d2dcd5cc/custom_components/cast/probe.py#L51-L72"
+        },
+        "probe-token.test": {
+          "end": 39,
+          "path": "tests/test_probe.py",
+          "start": 18,
+          "url": "https://github.com/trooperthorn/ha_int_Gcast/blob/3a35f9dba5592d0d82e202c0ec9dded9d2dcd5cc/tests/test_probe.py#L18-L39"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 20,
+        "bot": 33,
+        "other": 0,
+        "owner": 21,
+        "total": 54,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": true,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-22T14:38:24Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-09-22",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_Gcast",
+      "hygiene": [
+        {
+          "path": "RESEARCH.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "custom_components/cast/strings.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "custom_components/cast/translations/en.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_announce.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_config_flow.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_coordinator.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_diagnostics.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_health.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_health.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_home_assistant_cast.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_mac.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_media_player.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_media_player.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_repairs.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_topology.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_topology.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_topology.py",
+          "rule": "ula"
+        },
+        {
+          "path": "tests/test_urls.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_urls.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "unverified.md",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [],
+      "manifest": {
+        "dependencies": [],
+        "domain": "cast",
+        "iot_class": "local_polling",
+        "quality_scale": null,
+        "requirements": [
+          "PyChromecast>=14.0.10"
+        ],
+        "version": "2026.12.08.2"
+      },
+      "paths": {
+        "THREAT-MODEL.md": true,
+        "UPSTREAM.md": true,
+        "custom_components/cast/probe.py": true,
+        "hacs.json": true,
+        "tests/test_probe.py": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T16:12:53Z",
+      "quality": {
+        "done": 46,
+        "exempt": 8,
+        "todo": 0
+      },
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:3f6b1ffcbe276c5eeaca889f4a16ba630e018e13d9be502528063c5a79409b6e",
+            "name": "SHA256SUMS"
+          },
+          {
+            "digest": "sha256:1ea63d27d767dee65ede49174c2f05157e2e6cf0f94d2e371a5ef729d88d5425",
+            "name": "cast.spdx.json"
+          },
+          {
+            "digest": "sha256:8e642eac26a9ad1553c7d57b5a3a9da1d0aef9c4701d3bcebcc4c7c11ca0f9d1",
+            "name": "cast.zip"
+          }
+        ],
+        "attested": true,
+        "has_sbom": true,
+        "has_sha256sums": true,
+        "immutable": true,
+        "published_at": "2026-12-08T16:12:59Z",
+        "tag": "2026.12.08.2"
+      },
+      "sha": "3a35f9dba5592d0d82e202c0ec9dded9d2dcd5cc",
+      "tests": {
+        "files": 16,
+        "fork_added_functions": null,
+        "functions": 129,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_SWIS": {
+      "anchors": {
+        "swql-bound-parameters.code": {
+          "end": 85,
+          "path": "custom_components/swis/api.py",
+          "start": 53,
+          "url": "https://github.com/trooperthorn/ha_int_SWIS/blob/139596f8ae3f75cdfc145b765bab9be382c49d4f/custom_components/swis/api.py#L53-L85"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 7,
+        "agent_coauthored": 11,
+        "bot": 39,
+        "other": 0,
+        "owner": 16,
+        "total": 62,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-22T03:36:02Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-08-22",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_SWIS",
+      "hygiene": [
+        {
+          "path": "tests/test_config_flow.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_coordinator.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_init.py",
+          "rule": "internal_host"
+        }
+      ],
+      "images": {},
+      "license_holders": [
+        "trooperthorn"
+      ],
+      "manifest": {
+        "dependencies": [],
+        "domain": "swis",
+        "iot_class": "local_polling",
+        "quality_scale": null,
+        "requirements": [],
+        "version": "2026.12.07.1"
+      },
+      "paths": {
+        "custom_components/swis/api.py": true,
+        "hacs.json": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-07T14:38:37Z",
+      "quality": null,
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": true,
+        "published_at": "2026-12-07T13:13:42Z",
+        "tag": "v2026.12.07.1"
+      },
+      "sha": "139596f8ae3f75cdfc145b765bab9be382c49d4f",
+      "tests": {
+        "files": 3,
+        "fork_added_functions": null,
+        "functions": 8,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_airthings": {
+      "anchors": {
+        "atom-frame-validation.code": {
+          "end": 395,
+          "path": "custom_components/airthings_local/client.py",
+          "start": 371,
+          "url": "https://github.com/trooperthorn/ha_int_airthings/blob/11cf6457d77cb23fa6e6e9a05463d14d1c9f8be6/custom_components/airthings_local/client.py#L371-L395"
+        },
+        "atom-frame-validation.test": {
+          "end": 189,
+          "path": "tests/components/airthings_local/test_decoders.py",
+          "start": 187,
+          "url": "https://github.com/trooperthorn/ha_int_airthings/blob/11cf6457d77cb23fa6e6e9a05463d14d1c9f8be6/tests/components/airthings_local/test_decoders.py#L187-L189"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 2,
+        "agent_coauthored": 15,
+        "bot": 47,
+        "other": 0,
+        "owner": 18,
+        "total": 67,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-21T00:24:48Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-08-21",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_airthings",
+      "hygiene": [
+        {
+          "path": "scripts/probe_airthings_view.py",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [
+        "trooperthorn"
+      ],
+      "manifest": {
+        "dependencies": [
+          "bluetooth_adapters"
+        ],
+        "domain": "airthings_local",
+        "iot_class": "local_polling",
+        "quality_scale": "silver",
+        "requirements": [
+          "bleak>=3.0.2,<4",
+          "bleak-retry-connector>=4.7.0,<5",
+          "cbor2==6.1.4"
+        ],
+        "version": "2026.12.07.1"
+      },
+      "paths": {
+        "custom_components/airthings_local/client.py": true,
+        "docs/protocol.md": true,
+        "hacs.json": true,
+        "tests/components/airthings_local/test_decoders.py": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-07T14:38:51Z",
+      "quality": null,
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-12-07T13:13:57Z",
+        "tag": "v2026.12.07.1"
+      },
+      "sha": "11cf6457d77cb23fa6e6e9a05463d14d1c9f8be6",
+      "tests": {
+        "files": 3,
+        "fork_added_functions": null,
+        "functions": 18,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_bond": {
+      "anchors": {
+        "reauth-on-rejected-token.code": {
+          "end": 118,
+          "path": "custom_components/bond_pro/__init__.py",
+          "start": 58,
+          "url": "https://github.com/trooperthorn/ha_int_bond/blob/fb3bd24ad1de8cbaff4d5fc17e2c5e1a38aa669b/custom_components/bond_pro/__init__.py#L58-L118"
+        },
+        "reauth-on-rejected-token.test": {
+          "end": 61,
+          "path": "tests/test_init.py",
+          "start": 48,
+          "url": "https://github.com/trooperthorn/ha_int_bond/blob/fb3bd24ad1de8cbaff4d5fc17e2c5e1a38aa669b/tests/test_init.py#L48-L61"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 11,
+        "bot": 35,
+        "other": 0,
+        "owner": 13,
+        "total": 48,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-20T12:45:44Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-08-20",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_bond",
+      "hygiene": [
+        {
+          "path": "tests/common.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_config_flow.py",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [],
+      "manifest": {
+        "dependencies": [],
+        "domain": "bond_pro",
+        "iot_class": "local_push",
+        "quality_scale": null,
+        "requirements": [],
+        "version": "2026.12.07.1"
+      },
+      "paths": {
+        "NOTICE.md": true,
+        "custom_components/bond_pro/__init__.py": true,
+        "docs/protocol.md": true,
+        "hacs.json": true,
+        "tests/test_init.py": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-07T14:38:58Z",
+      "quality": {
+        "done": 47,
+        "exempt": 0,
+        "todo": 5
+      },
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-12-07T13:12:54Z",
+        "tag": "v2026.12.07.1"
+      },
+      "sha": "fb3bd24ad1de8cbaff4d5fc17e2c5e1a38aa669b",
+      "tests": {
+        "files": 8,
+        "fork_added_functions": null,
+        "functions": 52,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_catholic_calendar": {
+      "anchors": {},
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 9,
+        "bot": 4,
+        "other": 0,
+        "owner": 33,
+        "total": 54,
+        "upstream": 17
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-01T15:22:53Z",
+      "default_branch": "main",
+      "first_commit_date": "2023-12-29",
+      "fork": {
+        "ahead": 37,
+        "behind": 0,
+        "diff_complete": true,
+        "merge_base": "2101d1661c69423f940384029ddff94404c6a917",
+        "parent": "jmacri01/homeassistant-custom-components-catholic-calendar",
+        "parent_branch": "main",
+        "shortstat": {
+          "deletions": 183,
+          "files": 40,
+          "insertions": 2391
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_catholic_calendar",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [],
+      "manifest": {
+        "dependencies": [],
+        "domain": "catholic_calendar",
+        "iot_class": "cloud_polling",
+        "quality_scale": null,
+        "requirements": [],
+        "version": "2026.12.08.2"
+      },
+      "paths": {
+        "SECURITY.md": true,
+        "hacs.json": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T15:28:57Z",
+      "quality": null,
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": true,
+        "published_at": "2026-12-08T15:29:00Z",
+        "tag": "2026.12.08.2"
+      },
+      "sha": "1e79388daeeb81c7d30629bd377d422ee7317552",
+      "tests": {
+        "files": 8,
+        "fork_added_functions": 42,
+        "functions": 42,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_dashboard_editor": {
+      "anchors": {
+        "include-confinement.code": {
+          "end": 165,
+          "path": "custom_components/dashboard_editor/yaml_files.py",
+          "start": 152,
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/custom_components/dashboard_editor/yaml_files.py#L152-L165"
+        },
+        "include-confinement.test": {
+          "end": 56,
+          "path": "tests/test_yaml_files.py",
+          "start": 47,
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/tests/test_yaml_files.py#L47-L56"
+        },
+        "include-symlink-confinement.code": {
+          "end": 165,
+          "path": "custom_components/dashboard_editor/yaml_files.py",
+          "start": 152,
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/custom_components/dashboard_editor/yaml_files.py#L152-L165"
+        },
+        "secret-tags-refused.code": {
+          "end": 307,
+          "path": "custom_components/dashboard_editor/yaml_files.py",
+          "start": 281,
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/custom_components/dashboard_editor/yaml_files.py#L281-L307"
+        },
+        "secret-tags-refused.test": {
+          "end": 44,
+          "path": "tests/test_yaml_files.py",
+          "start": 40,
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/tests/test_yaml_files.py#L40-L44"
+        },
+        "secrets-file-include-refused.code": {
+          "end": 205,
+          "path": "custom_components/dashboard_editor/yaml_files.py",
+          "start": 183,
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/custom_components/dashboard_editor/yaml_files.py#L183-L205"
+        },
+        "secrets-file-include-refused.test": {
+          "end": 95,
+          "path": "tests/test_yaml_files.py",
+          "start": 87,
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/tests/test_yaml_files.py#L87-L95"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 8,
+        "bot": 57,
+        "other": 0,
+        "owner": 10,
+        "total": 67,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": true,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-12T06:13:41Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-09-12",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_dashboard_editor",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [
+        "trooperthorn"
+      ],
+      "manifest": {
+        "dependencies": [
+          "http",
+          "lovelace",
+          "panel_custom",
+          "websocket_api"
+        ],
+        "domain": "dashboard_editor",
+        "iot_class": "calculated",
+        "quality_scale": null,
+        "requirements": [
+          "ruamel.yaml==0.19.1"
+        ],
+        "version": "2026.12.07.4"
+      },
+      "paths": {
+        "custom_components/dashboard_editor/yaml_files.py": true,
+        "docs/design.md": true,
+        "docs/security.md": true,
+        "hacs.json": true,
+        "tests/test_yaml_files.py": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T03:56:37Z",
+      "quality": {
+        "done": 17,
+        "exempt": 31,
+        "todo": 4
+      },
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:7170ca812776805a51a7e766c0246ad41c17ceecdabbf472a1b2f452a8c13fa0",
+            "name": "SHA256SUMS"
+          },
+          {
+            "digest": "sha256:15770b954e59173c041b4eccb47af287641db83ea358472c122112824f55bf52",
+            "name": "dashboard_editor.zip"
+          },
+          {
+            "digest": "sha256:e6a4a0cbc71fbb9813fba4c65941a2df21411624f9df8cf68fcf8fda86924695",
+            "name": "dashboard_editor.zip.spdx.json"
+          }
+        ],
+        "attested": true,
+        "has_sbom": true,
+        "has_sha256sums": true,
+        "immutable": true,
+        "published_at": "2026-12-08T03:56:41Z",
+        "tag": "v2026.12.07.4"
+      },
+      "sha": "21d45c78886f0cd45c997ae6d41f7e45e4a4226b",
+      "tests": {
+        "files": 7,
+        "fork_added_functions": null,
+        "functions": 62,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_davis": {
+      "anchors": {
+        "reconfigure-same-usb-logger.code": {
+          "end": 314,
+          "path": "custom_components/davis_vantage/config_flow.py",
+          "start": 255,
+          "url": "https://github.com/trooperthorn/ha_int_davis/blob/a7ffd88703baab17adfde6fb20a8338e0afd5e1b/custom_components/davis_vantage/config_flow.py#L255-L314"
+        },
+        "reconfigure-same-usb-logger.test": {
+          "end": 196,
+          "path": "tests/test_config_flow.py",
+          "start": 162,
+          "url": "https://github.com/trooperthorn/ha_int_davis/blob/a7ffd88703baab17adfde6fb20a8338e0afd5e1b/tests/test_config_flow.py#L162-L196"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 24,
+        "agent_coauthored": 11,
+        "bot": 39,
+        "other": 0,
+        "owner": 29,
+        "total": 92,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": true,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-17T15:05:32Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-08-17",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_davis",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [],
+      "manifest": {
+        "dependencies": [
+          "usb"
+        ],
+        "domain": "davis_vantage",
+        "iot_class": "local_polling",
+        "quality_scale": null,
+        "requirements": [
+          "serialx>=1.9.0,<2"
+        ],
+        "version": "2026.12.08.1"
+      },
+      "paths": {
+        "custom_components/davis_vantage/config_flow.py": true,
+        "docs/decisions.md": true,
+        "docs/protocol.md": true,
+        "hacs.json": true,
+        "tests/test_config_flow.py": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T13:50:35Z",
+      "quality": null,
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:90d9323164b4eb354acedc8a374b2dc4580e2dc04dc133b1ac2705ba0d449b32",
+            "name": "SHA256SUMS"
+          },
+          {
+            "digest": "sha256:dff8e83ab7fff8154e2889132156495cfee9451e478d058967a50d2c0e439b26",
+            "name": "davis_vantage.zip"
+          },
+          {
+            "digest": "sha256:a3393fc4ce1260a7ebc15c17bf20d68d803898c5124f64207f1a6df53a4155be",
+            "name": "davis_vantage.zip.spdx.json"
+          }
+        ],
+        "attested": true,
+        "has_sbom": true,
+        "has_sha256sums": true,
+        "immutable": false,
+        "published_at": "2026-12-08T13:50:40Z",
+        "tag": "v2026.12.08.1"
+      },
+      "sha": "a7ffd88703baab17adfde6fb20a8338e0afd5e1b",
+      "tests": {
+        "files": 15,
+        "fork_added_functions": null,
+        "functions": 233,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_elkm1": {
+      "anchors": {
+        "app-install-hash-checked.code": {
+          "end": 50,
+          "path": "elk_programmer_app/Dockerfile",
+          "start": 50,
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/elk_programmer_app/Dockerfile#L50"
+        },
+        "diagnostics-redaction.code": {
+          "end": 106,
+          "path": "custom_components/elkm1/diagnostics.py",
+          "start": 41,
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/custom_components/elkm1/diagnostics.py#L41-L106"
+        },
+        "diagnostics-redaction.test": {
+          "end": 50,
+          "path": "tests/test_diagnostics.py",
+          "start": 11,
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/tests/test_diagnostics.py#L11-L50"
+        },
+        "disarm-needs-caller-code.code": {
+          "end": 882,
+          "path": "custom_components/elkm1/coordinator.py",
+          "start": 870,
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/custom_components/elkm1/coordinator.py#L870-L882"
+        },
+        "disarm-needs-caller-code.test": {
+          "end": 1552,
+          "path": "tests/test_coordinator.py",
+          "start": 1538,
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/tests/test_coordinator.py#L1538-L1552"
+        },
+        "frames-printable-ascii.code": {
+          "end": 146,
+          "path": "custom_components/elkm1/helpers/elk/connection.py",
+          "start": 132,
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/custom_components/elkm1/helpers/elk/connection.py#L132-L146"
+        },
+        "frames-printable-ascii.test": {
+          "end": 271,
+          "path": "tests/test_elk_connection.py",
+          "start": 267,
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/tests/test_elk_connection.py#L267-L271"
+        },
+        "network-entries-refused.code": {
+          "end": 130,
+          "path": "custom_components/elkm1/__init__.py",
+          "start": 86,
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/custom_components/elkm1/__init__.py#L86-L130"
+        },
+        "network-entries-refused.test": {
+          "end": 103,
+          "path": "tests/test_init.py",
+          "start": 86,
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/tests/test_init.py#L86-L103"
+        },
+        "programmer-write-needs-current-copy.code": {
+          "end": 135,
+          "path": "src/elk_programmer/protocol/sync.py",
+          "start": 108,
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/src/elk_programmer/protocol/sync.py#L108-L135"
+        },
+        "programmer-write-needs-current-copy.test": {
+          "end": 132,
+          "path": "tests_programmer/test_sync.py",
+          "start": 109,
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/tests_programmer/test_sync.py#L109-L132"
+        },
+        "write-log-masks-codes.code": {
+          "end": 94,
+          "path": "custom_components/elkm1/helpers/elk/connection.py",
+          "start": 90,
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/custom_components/elkm1/helpers/elk/connection.py#L90-L94"
+        },
+        "write-log-masks-codes.test": {
+          "end": 290,
+          "path": "tests/test_elk_connection.py",
+          "start": 274,
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/tests/test_elk_connection.py#L274-L290"
+        }
+      },
+      "app_configs": [
+        {
+          "flags": {
+            "hassio_role": "default",
+            "ingress": true
+          },
+          "path": "elk_programmer_app/config.yaml"
+        }
+      ],
+      "commits": {
+        "agent_authored": 20,
+        "agent_coauthored": 46,
+        "bot": 52,
+        "other": 4,
+        "owner": 570,
+        "total": 646,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": true,
+        "sbom": true,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-12T05:57:30Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-08-12",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_elkm1",
+      "hygiene": [
+        {
+          "path": "docs/decisions.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "docs/programmer/app.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "elk_programmer_app/CHANGELOG.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "src/elk_programmer/security.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests_programmer/test_app_mode.py",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [
+        "Glenn Waters"
+      ],
+      "manifest": {
+        "dependencies": [],
+        "domain": "elkm1",
+        "iot_class": "local_push",
+        "quality_scale": null,
+        "requirements": [
+          "serialx>=1.9.0,<2"
+        ],
+        "version": "2026.12.08.1"
+      },
+      "paths": {
+        "README.md": true,
+        "custom_components/elkm1/__init__.py": true,
+        "custom_components/elkm1/coordinator.py": true,
+        "custom_components/elkm1/diagnostics.py": true,
+        "custom_components/elkm1/helpers/elk/connection.py": true,
+        "docs/design.md": true,
+        "docs/live_qualification.md": true,
+        "docs/protocol_coverage.md": true,
+        "elk_programmer_app/Dockerfile": true,
+        "hacs.json": true,
+        "src/elk_programmer/protocol/sync.py": true,
+        "tests/test_coordinator.py": true,
+        "tests/test_diagnostics.py": true,
+        "tests/test_elk_connection.py": true,
+        "tests/test_init.py": true,
+        "tests_programmer/test_sync.py": true
+      },
+      "probes": {
+        "baud_rates": 9
+      },
+      "pushed_at": "2026-12-08T14:34:50Z",
+      "quality": {
+        "done": 46,
+        "exempt": 6,
+        "todo": 0
+      },
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:a15a88383b1b6c3bb7e664cfe66872f6df47cbb67811db6cc9bc86b0cb5fb1be",
+            "name": "SHA256SUMS"
+          },
+          {
+            "digest": "sha256:f39e8e324b789e9928edcaf619e04001603d04d98bca896b4edbe0bb06ee72a4",
+            "name": "constraints.txt"
+          },
+          {
+            "digest": "sha256:78f69e7cea9a8bca3a06f2b0b522936e30e1cffc3fa33629a6e42da858007b68",
+            "name": "elk_programmer-2026.12.8.1-py3-none-any.whl"
+          },
+          {
+            "digest": "sha256:64244bd5a3ae04adef573ebdb9768119bbb6420a150d8bcbb0f4547321f5e26f",
+            "name": "elk_programmer.spdx.json"
+          },
+          {
+            "digest": "sha256:d083134601fa7a3e33955ad67a596ee53f2c8fa7fcf15fa939434fd8fc394161",
+            "name": "elkm1.spdx.json"
+          },
+          {
+            "digest": "sha256:f916e6c7898e8cc511be035d504a6de0fb4da2c75fbd53ba97a2a49f02e7f54d",
+            "name": "elkm1.zip"
+          }
+        ],
+        "attested": true,
+        "has_sbom": true,
+        "has_sha256sums": true,
+        "immutable": false,
+        "published_at": "2026-12-08T14:34:55Z",
+        "tag": "v2026.12.08.1"
+      },
+      "sha": "ca6875d4250a5c5509ccb881d36063eec3d67c5d",
+      "tests": {
+        "files": 52,
+        "fork_added_functions": null,
+        "functions": 850,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_emporia": {
+      "anchors": {
+        "emporia-at-hash.code": {
+          "end": 165,
+          "path": "custom_components/emporia_vue/pycognito_compat.py",
+          "start": 107,
+          "url": "https://github.com/trooperthorn/ha_int_emporia/blob/520a5e5c31d3af74af6f5230c53d74a5509e820d/custom_components/emporia_vue/pycognito_compat.py#L107-L165"
+        },
+        "emporia-at-hash.test": {
+          "end": 146,
+          "path": "tests/test_pycognito_compat.py",
+          "start": 135,
+          "url": "https://github.com/trooperthorn/ha_int_emporia/blob/520a5e5c31d3af74af6f5230c53d74a5509e820d/tests/test_pycognito_compat.py#L135-L146"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 3,
+        "agent_coauthored": 13,
+        "bot": 10,
+        "other": 0,
+        "owner": 72,
+        "total": 201,
+        "upstream": 116
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2021-08-04T23:45:39Z",
+      "default_branch": "main",
+      "first_commit_date": "2020-03-14",
+      "fork": {
+        "ahead": 85,
+        "behind": 8,
+        "diff_complete": true,
+        "merge_base": "11db03e9eb3f255a879e9ac133e1de77316cae4e",
+        "parent": "magico13/ha-emporia-vue",
+        "parent_branch": "master",
+        "shortstat": {
+          "deletions": 860,
+          "files": 65,
+          "insertions": 9175
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_emporia",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [],
+      "manifest": {
+        "dependencies": [],
+        "domain": "emporia_vue",
+        "iot_class": "cloud_polling",
+        "quality_scale": "silver",
+        "requirements": [
+          "pyemvue==0.18.9",
+          "boto3>=1.42.97,<2"
+        ],
+        "version": "2026.12.07.2"
+      },
+      "paths": {
+        "custom_components/emporia_vue/pycognito_compat.py": true,
+        "docs/api-reference.md": true,
+        "docs/reverse-engineering.md": true,
+        "hacs.json": true,
+        "tests/test_pycognito_compat.py": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T03:47:34Z",
+      "quality": {
+        "done": 28,
+        "exempt": 4,
+        "todo": 22
+      },
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": true,
+        "published_at": "2026-12-08T03:47:37Z",
+        "tag": "v2026.12.07.2"
+      },
+      "sha": "520a5e5c31d3af74af6f5230c53d74a5509e820d",
+      "tests": {
+        "files": 9,
+        "fork_added_functions": 94,
+        "functions": 94,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_event_scout": {
+      "anchors": {
+        "mailbox-unchanged-unless-mark-seen.code": {
+          "end": 202,
+          "path": "custom_components/event_scout/sources/vendor_email.py",
+          "start": 143,
+          "url": "https://github.com/trooperthorn/ha_int_event_scout/blob/bab8f978f9b8e1df59f44dcd56534104a544360a/custom_components/event_scout/sources/vendor_email.py#L143-L202"
+        },
+        "mailbox-unchanged-unless-mark-seen.test": {
+          "end": 166,
+          "path": "tests/test_vendor_email_mock_server.py",
+          "start": 145,
+          "url": "https://github.com/trooperthorn/ha_int_event_scout/blob/bab8f978f9b8e1df59f44dcd56534104a544360a/tests/test_vendor_email_mock_server.py#L145-L166"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 8,
+        "bot": 33,
+        "other": 0,
+        "owner": 8,
+        "total": 41,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-22T15:03:23Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-09-22",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_event_scout",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [
+        "Sean (trooperthorn)"
+      ],
+      "manifest": {
+        "dependencies": [],
+        "domain": "event_scout",
+        "iot_class": "cloud_polling",
+        "quality_scale": "silver",
+        "requirements": [
+          "ical>=14.1.1,<15",
+          "aioimaplib>=2.0.1,<3"
+        ],
+        "version": "2026.12.07.1"
+      },
+      "paths": {
+        "custom_components/event_scout/sources/vendor_email.py": true,
+        "docs/sources.md": true,
+        "hacs.json": true,
+        "tests/test_vendor_email_mock_server.py": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T14:45:58Z",
+      "quality": {
+        "done": 41,
+        "exempt": 10,
+        "todo": 3
+      },
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-12-08T14:46:03Z",
+        "tag": "2026.12.07.1"
+      },
+      "sha": "bab8f978f9b8e1df59f44dcd56534104a544360a",
+      "tests": {
+        "files": 20,
+        "fork_added_functions": null,
+        "functions": 174,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_kidde": {
+      "anchors": {
+        "kidde-ble-fingerprint.code": {
+          "end": 193,
+          "path": "custom_components/kidde_homesafe/ble.py",
+          "start": 148,
+          "url": "https://github.com/trooperthorn/ha_int_kidde/blob/36ee3cecb9cfb9702b0e0f7b25da68efd62bc79f/custom_components/kidde_homesafe/ble.py#L148-L193"
+        },
+        "kidde-ble-fingerprint.test": {
+          "end": 124,
+          "path": "tests/test_ble.py",
+          "start": 116,
+          "url": "https://github.com/trooperthorn/ha_int_kidde/blob/36ee3cecb9cfb9702b0e0f7b25da68efd62bc79f/tests/test_ble.py#L116-L124"
+        },
+        "kidde-ble-no-safety-entities.code": {
+          "end": 218,
+          "path": "custom_components/kidde_homesafe/binary_sensor.py",
+          "start": 175,
+          "url": "https://github.com/trooperthorn/ha_int_kidde/blob/36ee3cecb9cfb9702b0e0f7b25da68efd62bc79f/custom_components/kidde_homesafe/binary_sensor.py#L175-L218"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 10,
+        "bot": 6,
+        "other": 0,
+        "owner": 19,
+        "total": 59,
+        "upstream": 34
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": true,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-20T22:47:54Z",
+      "default_branch": "main",
+      "first_commit_date": "2025-05-24",
+      "fork": {
+        "ahead": 25,
+        "behind": 0,
+        "diff_complete": true,
+        "merge_base": "47b9568a309a37e51b71c842913ba994dca7e47a",
+        "parent": "snell-evan-itt/Kidde-HomeSafe",
+        "parent_branch": "main",
+        "shortstat": {
+          "deletions": 328,
+          "files": 61,
+          "insertions": 4580
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_kidde",
+      "hygiene": [
+        {
+          "path": "custom_components/kidde_homesafe/models.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "custom_components/kidde_homesafe/transport/lan.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_models.py",
+          "rule": "internal_host"
+        }
+      ],
+      "images": {},
+      "license_holders": [],
+      "manifest": {
+        "dependencies": [
+          "bluetooth_adapters"
+        ],
+        "domain": "kidde_homesafe",
+        "iot_class": "cloud_polling",
+        "quality_scale": null,
+        "requirements": [],
+        "version": "2026.12.08.1"
+      },
+      "paths": {
+        "custom_components/kidde_homesafe/binary_sensor.py": true,
+        "custom_components/kidde_homesafe/ble.py": true,
+        "docs/BLE_PROTOCOL.md": true,
+        "hacs.json": true,
+        "tests/test_ble.py": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T17:56:36Z",
+      "quality": null,
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:7f4da49927f503ba779ae89ab67ed35867b2cc64d7ec14d60fb4eaf090d9fb86",
+            "name": "Kidde-HomeSafe.zip"
+          },
+          {
+            "digest": "sha256:b63a54e8120d0eeab7f1b6fd3d33b94dc29359d46f180c474e7292db2cf77311",
+            "name": "Kidde-HomeSafe.zip.sigstore.json"
+          },
+          {
+            "digest": "sha256:4e1ae1b02ca3321f7528e298bcd7a23aef98d7775565354f86785bddd57ae77e",
+            "name": "Kidde-HomeSafe.zip.spdx.json"
+          },
+          {
+            "digest": "sha256:8d0a8278776b917c3acb1b7bd82661d1c2299500d5e028d5a624e059845794f4",
+            "name": "SHA256SUMS"
+          }
+        ],
+        "attested": true,
+        "has_sbom": true,
+        "has_sha256sums": true,
+        "immutable": false,
+        "published_at": "2026-12-08T16:22:25Z",
+        "tag": "v2026.12.08.1"
+      },
+      "sha": "36ee3cecb9cfb9702b0e0f7b25da68efd62bc79f",
+      "tests": {
+        "files": 7,
+        "fork_added_functions": 30,
+        "functions": 30,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_mdm": {
+      "anchors": {
+        "brick-guard-dpc.code": {
+          "end": 98,
+          "path": "android/app/src/main/java/com/trooperthorn/localmdm/Policy.kt",
+          "start": 98,
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/android/app/src/main/java/com/trooperthorn/localmdm/Policy.kt#L98"
+        },
+        "brick-guard-ha.code": {
+          "end": 118,
+          "path": "custom_components/local_mdm/policy.py",
+          "start": 65,
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/custom_components/local_mdm/policy.py#L65-L118"
+        },
+        "brick-guard-ha.test": {
+          "end": 27,
+          "path": "tests/test_policy.py",
+          "start": 25,
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/tests/test_policy.py#L25-L27"
+        },
+        "diagnostics-redaction.code": {
+          "end": 30,
+          "path": "custom_components/local_mdm/diagnostics.py",
+          "start": 17,
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/custom_components/local_mdm/diagnostics.py#L17-L30"
+        },
+        "diagnostics-redaction.test": {
+          "end": 151,
+          "path": "tests/test_round_trip.py",
+          "start": 142,
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/tests/test_round_trip.py#L142-L151"
+        },
+        "dpc-bearer-token.code": {
+          "end": 45,
+          "path": "android/app/src/main/java/com/trooperthorn/localmdm/HttpServer.kt",
+          "start": 45,
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/android/app/src/main/java/com/trooperthorn/localmdm/HttpServer.kt#L45"
+        },
+        "reauth-same-device.code": {
+          "end": 287,
+          "path": "custom_components/local_mdm/config_flow.py",
+          "start": 263,
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/custom_components/local_mdm/config_flow.py#L263-L287"
+        },
+        "reauth-same-device.test": {
+          "end": 81,
+          "path": "tests/test_config_flow.py",
+          "start": 74,
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/tests/test_config_flow.py#L74-L81"
+        },
+        "webhook-device-match.code": {
+          "end": 349,
+          "path": "custom_components/local_mdm/coordinator.py",
+          "start": 333,
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/custom_components/local_mdm/coordinator.py#L333-L349"
+        },
+        "webhook-device-match.test": {
+          "end": 128,
+          "path": "tests/test_round_trip.py",
+          "start": 115,
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/tests/test_round_trip.py#L115-L128"
+        },
+        "wifi-password-not-in-state.code": {
+          "end": 138,
+          "path": "custom_components/local_mdm/services.py",
+          "start": 114,
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/custom_components/local_mdm/services.py#L114-L138"
+        },
+        "wifi-password-not-in-state.test": {
+          "end": 90,
+          "path": "tests/test_wifi_networks.py",
+          "start": 68,
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/tests/test_wifi_networks.py#L68-L90"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 36,
+        "bot": 41,
+        "other": 0,
+        "owner": 37,
+        "total": 78,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": true,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-10T13:48:29Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-09-10",
+      "fork": null,
+      "headings": {
+        "docs/decisions.md": [
+          "2026-09-10-agp-940-on-gradle-971-no-kotlin-plugin",
+          "2026-09-10-app-updates-by-signature-continuity-sha256-optional",
+          "2026-09-10-custom-dpc-over-the-android-management-api",
+          "2026-09-10-domain-local_mdm-repository-ha_int_mdm",
+          "2026-09-10-factory_reset_blocked-is-offered",
+          "2026-09-10-forbidden-keys-are-refused-even-with-a-false-value",
+          "2026-09-10-kiosk-home-through-an-activity-alias",
+          "2026-09-10-nanohttpd-422-is-a-private-istatus",
+          "2026-09-10-one-full-policy-document-per-push-not-per-key-calls",
+          "2026-09-10-os-updates-through-systemupdatepolicy-not-a-custom-updater",
+          "2026-09-10-scanner-finding-update-listener-plus-reload-is-not-applicable",
+          "2026-09-10-the-kiosk-activity-requests-a-settled-report",
+          "2026-09-10-the-tablet-is-the-source-of-truth-on-restart",
+          "2026-09-11-a-reboot-action",
+          "2026-09-11-package-visibility-through-queries-not-query_all_packages",
+          "2026-09-11-the-connected-ssid-is-cached-while-wi-fi-stays-connected",
+          "2026-09-11-the-shell-package-is-always-in-the-lock-task-allow-list",
+          "2026-09-11-wi-fi-provisioning-adds-never-switches",
+          "2026-09-29-the-policy-is-unknown-until-the-tablet-answers",
+          "2026-09-29-unifi-network-as-the-address-book",
+          "2026-10-08-minimum-home-assistant-is-2026100-schemas-use-probatio",
+          "2026-12-07-marketplace-categories-and-connectivity-hacs-action-without-ignore",
+          "2026-12-07-minimum-home-assistant-is-2026120-tests-run-on-pytest-homeassistant",
+          "2026-12-07-wi-fi-networks-are-subentries-and-the-action-names-one",
+          "decisions"
+        ]
+      },
+      "html_url": "https://github.com/trooperthorn/ha_int_mdm",
+      "hygiene": [
+        {
+          "path": "docs/live_qualification.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "scripts/live/tablet_drive.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_api.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_unifi.py",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [
+        "trooperthorn"
+      ],
+      "manifest": {
+        "dependencies": [
+          "webhook"
+        ],
+        "domain": "local_mdm",
+        "iot_class": "local_push",
+        "quality_scale": null,
+        "requirements": [],
+        "version": "2026.12.07.2"
+      },
+      "paths": {
+        "README.md": true,
+        "android/app/src/main/java/com/trooperthorn/localmdm/HttpServer.kt": true,
+        "android/app/src/main/java/com/trooperthorn/localmdm/Policy.kt": true,
+        "android/scripts/provision_owner.sh": true,
+        "custom_components/local_mdm/config_flow.py": true,
+        "custom_components/local_mdm/coordinator.py": true,
+        "custom_components/local_mdm/diagnostics.py": true,
+        "custom_components/local_mdm/policy.py": true,
+        "custom_components/local_mdm/services.py": true,
+        "docs/decisions.md": true,
+        "docs/design.md": true,
+        "docs/protocol.md": true,
+        "docs/security.md": true,
+        "hacs.json": true,
+        "tests/test_config_flow.py": true,
+        "tests/test_policy.py": true,
+        "tests/test_round_trip.py": true,
+        "tests/test_wifi_networks.py": true
+      },
+      "probes": {
+        "forbidden_keys": 14,
+        "policy_switches": 15
+      },
+      "pushed_at": "2026-12-08T15:03:11Z",
+      "quality": {
+        "done": 42,
+        "exempt": 3,
+        "todo": 7
+      },
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:4ff2ad5f3fd9ad70f55111720e17113251e1424ea250f01fce9c86ebc547532d",
+            "name": "SHA256SUMS"
+          },
+          {
+            "digest": "sha256:c6d0b4b9c401ae770b3a73668c5a86e9f40e03b9c2bcc12a8d7724de90d08a32",
+            "name": "local-mdm-debug.apk"
+          },
+          {
+            "digest": "sha256:e73dd26a051fe18406133e2d2de143699078ad00fdd6f53cbd1f8558564b8dc5",
+            "name": "local_mdm.zip"
+          },
+          {
+            "digest": "sha256:6dae4db1c0d4d500c3aefb7d7f38483a2738403f4fc844e820dfa762a5b78dd2",
+            "name": "local_mdm.zip.spdx.json"
+          }
+        ],
+        "attested": true,
+        "has_sbom": true,
+        "has_sha256sums": true,
+        "immutable": true,
+        "published_at": "2026-12-08T03:57:50Z",
+        "tag": "v2026.12.07.2"
+      },
+      "sha": "1723aef5a707729b0d97dc0fe6c22d6e6892c8a9",
+      "tests": {
+        "files": 10,
+        "fork_added_functions": null,
+        "functions": 89,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "android.yml",
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_monoprice_6chan": {
+      "anchors": {
+        "diagnostics-redact-port.code": {
+          "end": 17,
+          "path": "custom_components/monoprice_custom/diagnostics.py",
+          "start": 17,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/custom_components/monoprice_custom/diagnostics.py#L17"
+        },
+        "diagnostics-redact-port.test": {
+          "end": 91,
+          "path": "tests/test_diagnostics.py",
+          "start": 43,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/tests/test_diagnostics.py#L43-L91"
+        },
+        "failed-rate-cap.code": {
+          "end": 169,
+          "path": "custom_components/monoprice_custom/gateway.py",
+          "start": 158,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/custom_components/monoprice_custom/gateway.py#L158-L169"
+        },
+        "failed-rate-cap.test": {
+          "end": 598,
+          "path": "tests/test_coordinator.py",
+          "start": 569,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/tests/test_coordinator.py#L569-L598"
+        },
+        "rejection-resync.code": {
+          "end": 124,
+          "path": "custom_components/monoprice_custom/api.py",
+          "start": 110,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/custom_components/monoprice_custom/api.py#L110-L124"
+        },
+        "rejection-resync.test": {
+          "end": 236,
+          "path": "tests/test_api.py",
+          "start": 228,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/tests/test_api.py#L228-L236"
+        },
+        "release-attestation.code": {
+          "end": 108,
+          "path": ".github/workflows/release.yml",
+          "start": 108,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/.github/workflows/release.yml#L108"
+        },
+        "reproducible-archive.code": {
+          "end": 94,
+          "path": "scripts/build_release_artifacts.py",
+          "start": 66,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/scripts/build_release_artifacts.py#L66-L94"
+        },
+        "reproducible-archive.test": {
+          "end": 111,
+          "path": "tests/test_build_release_artifacts.py",
+          "start": 96,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/tests/test_build_release_artifacts.py#L96-L111"
+        },
+        "serial-single-owner.code": {
+          "end": 112,
+          "path": "custom_components/monoprice_custom/gateway.py",
+          "start": 92,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/custom_components/monoprice_custom/gateway.py#L92-L112"
+        },
+        "serial-single-owner.test": {
+          "end": 129,
+          "path": "tests/test_gateway.py",
+          "start": 122,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/tests/test_gateway.py#L122-L129"
+        },
+        "setup-submitted-port-only.code": {
+          "end": 192,
+          "path": "custom_components/monoprice_custom/serial.py",
+          "start": 132,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/custom_components/monoprice_custom/serial.py#L132-L192"
+        },
+        "setup-submitted-port-only.test": {
+          "end": 105,
+          "path": "tests/test_serial.py",
+          "start": 90,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/tests/test_serial.py#L90-L105"
+        },
+        "source-index-bounds.code": {
+          "end": 204,
+          "path": "custom_components/monoprice_custom/api.py",
+          "start": 191,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/custom_components/monoprice_custom/api.py#L191-L204"
+        },
+        "source-index-bounds.test": {
+          "end": 169,
+          "path": "tests/test_api.py",
+          "start": 165,
+          "url": "https://github.com/trooperthorn/ha_int_monoprice_6chan/blob/803cd7084a14193aa584a2543de5433492fdb7de/tests/test_api.py#L165-L169"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 6,
+        "agent_coauthored": 22,
+        "bot": 15,
+        "other": 0,
+        "owner": 83,
+        "total": 199,
+        "upstream": 95
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": true,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-12T19:26:36Z",
+      "default_branch": "main",
+      "first_commit_date": "2022-04-19",
+      "fork": {
+        "ahead": 104,
+        "behind": 0,
+        "diff_complete": true,
+        "merge_base": "f1997443d95ab729401d0d493d9d8ce55b34cd49",
+        "parent": "thebradleysanders/Monoprice-6-Zone-Audio-Controller",
+        "parent_branch": "main",
+        "shortstat": {
+          "deletions": 802,
+          "files": 113,
+          "insertions": 11025
+        }
+      },
+      "headings": {
+        "docs/decisions.md": [
+          "2026-09-03-sequence-numbers-are-unpadded-and-start-at-1",
+          "2026-09-03-the-manifest-is-the-version-source-not-tag-history",
+          "2026-09-03-the-release-archive-stays-even-though-hacs-installs-the-tree",
+          "2026-09-06-serialx-is-now-declared-in-the-manifest",
+          "2026-09-08-this-same-design-already-told-a-live-install-that-removing-and",
+          "2026-09-08-zone-names-live-only-in-the-config-entry-never-on-the-device",
+          "2026-09-18-reply-frame-counts-are-per-command-confirmed-on-hardware",
+          "2026-09-19-an-outages-cause-is-inferred-from-the-rate-it-comes-back-on",
+          "2026-09-19-commands-are-paced-and-the-pacing-lives-in-the-gateway",
+          "2026-09-19-failed-polls-back-off-and-the-connectivity-entity-never-hides",
+          "2026-09-19-new-behaviour-options-are-per-entry-and-the-exclusion-list",
+          "2026-09-19-the-configured-link-speed-is-a-ceiling-and-climbing-to-it-is-the-default",
+          "2026-09-19-this-integration-targets-the-10761-six-zone-family-and-says-so",
+          "2026-12-06-restore-writes-field-by-field-through-the-entity-and-zone_field_status-is-gone",
+          "2026-12-06-the-poll-reads-each-unit-with-one-n0-query-and-sends-no-wake",
+          "2026-12-07-a-failed-link-speed-is-saved-before-the-error-and-saving-it-does-not-reload",
+          "2026-12-07-marketplace-metadata-readme-markers-and-no-ignored-hacs-checks",
+          "2026-12-07-minimum-home-assistant-is-2026120-and-tests-run-on-pytest-homeassistant",
+          "2026-12-07-nothing-written-in-the-parent-fork-stays-but-the-names-automations-call-do",
+          "2026-12-07-the-project-is-licensed-under-apache-20-and-the-licence-ships-in-the-integration-folder",
+          "2026-12-07-which-failed-polls-count-as-unreachable",
+          "decisions",
+          "recorded-devices-are-modeled-controller-unit-zone-through-via_device_id",
+          "recorded-entity-services-register-from-async_setup"
+        ]
+      },
+      "html_url": "https://github.com/trooperthorn/ha_int_monoprice_6chan",
+      "hygiene": [
+        {
+          "path": "README.md",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [],
+      "manifest": {
+        "dependencies": [
+          "usb"
+        ],
+        "domain": "monoprice_custom",
+        "iot_class": "local_polling",
+        "quality_scale": null,
+        "requirements": [
+          "pymonoprice>=0.6.1",
+          "serialx>=1.9.0,<2"
+        ],
+        "version": "2026.12.08.1"
+      },
+      "paths": {
+        ".github/workflows/release.yml": true,
+        "SECURITY.md": true,
+        "custom_components/monoprice_custom/api.py": true,
+        "custom_components/monoprice_custom/diagnostics.py": true,
+        "custom_components/monoprice_custom/gateway.py": true,
+        "custom_components/monoprice_custom/serial.py": true,
+        "docs/decisions.md": true,
+        "docs/design.md": true,
+        "docs/protocol.md": true,
+        "docs/security.md": true,
+        "hacs.json": true,
+        "scripts/build_release_artifacts.py": true,
+        "tests/test_api.py": true,
+        "tests/test_build_release_artifacts.py": true,
+        "tests/test_coordinator.py": true,
+        "tests/test_diagnostics.py": true,
+        "tests/test_gateway.py": true,
+        "tests/test_serial.py": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T13:49:30Z",
+      "quality": null,
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:4806dab575ff3b3eed6abfe4c7a00c9be5e466bde22c302f1c507654dd3a6e23",
+            "name": "SHA256SUMS"
+          },
+          {
+            "digest": "sha256:553c24558cdcdb7271c1f3556cf0f3b304216c450b0dd7cb5a61fe36a7be0d04",
+            "name": "monoprice_custom.zip"
+          },
+          {
+            "digest": "sha256:489b87a13d501a181f723ef97a001cf7938f92606dc0fcb8949f65b67dbf8028",
+            "name": "monoprice_custom.zip.spdx.json"
+          }
+        ],
+        "attested": true,
+        "has_sbom": true,
+        "has_sha256sums": true,
+        "immutable": false,
+        "published_at": "2026-12-08T13:49:35Z",
+        "tag": "v2026.12.08.1"
+      },
+      "sha": "803cd7084a14193aa584a2543de5433492fdb7de",
+      "tests": {
+        "files": 14,
+        "fork_added_functions": 137,
+        "functions": 137,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_music_assistant": {
+      "anchors": {
+        "verify-ssl-per-entry.code": {
+          "end": 321,
+          "path": "custom_components/music_assistant/__init__.py",
+          "start": 137,
+          "url": "https://github.com/trooperthorn/ha_int_music_assistant/blob/e4085c915ee062a7f289e83a4555fd2aff120731/custom_components/music_assistant/__init__.py#L137-L321"
+        },
+        "verify-ssl-per-entry.test": {
+          "end": 515,
+          "path": "tests/test_rework.py",
+          "start": 496,
+          "url": "https://github.com/trooperthorn/ha_int_music_assistant/blob/e4085c915ee062a7f289e83a4555fd2aff120731/tests/test_rework.py#L496-L515"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 13,
+        "bot": 6,
+        "other": 0,
+        "owner": 13,
+        "total": 19,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": false,
+        "grype_gate": false,
+        "sbom": true,
+        "security_md": true
+      },
+      "coverage_gate": 90,
+      "created_at": "2026-09-14T03:56:20Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-09-13",
+      "fork": null,
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_music_assistant",
+      "hygiene": [
+        {
+          "path": "custom_components/music_assistant/config_flow.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/fixtures/players.json",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [],
+      "manifest": {
+        "dependencies": [
+          "auth"
+        ],
+        "domain": "music_assistant",
+        "iot_class": "local_push",
+        "quality_scale": "platinum",
+        "requirements": [
+          "music-assistant-client>=1.5.1"
+        ],
+        "version": "2026.12.08.1"
+      },
+      "paths": {
+        "custom_components/music_assistant/__init__.py": true,
+        "docs/security.md": true,
+        "docs/upstream_findings.md": true,
+        "hacs.json": true,
+        "tests/test_rework.py": true
+      },
+      "probes": {
+        "rework_tests": 20
+      },
+      "pushed_at": "2026-12-08T14:34:47Z",
+      "quality": {
+        "done": 51,
+        "exempt": 3,
+        "todo": 0
+      },
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:e7cf809494d2ef72a8cf7855e5328a39e80a4017d42a38bf6b197d7ac8331d04",
+            "name": "SHA256SUMS"
+          },
+          {
+            "digest": "sha256:22bfb98f34128e6ff89d5c6afb90936367ef6c7969f17fe455bb5643596bb263",
+            "name": "music_assistant.spdx.json"
+          },
+          {
+            "digest": "sha256:8f4e9303c204a7f531593c67e7cfb16a2689340a748e38c1ffab37aab5365f26",
+            "name": "music_assistant.zip"
+          }
+        ],
+        "attested": true,
+        "has_sbom": true,
+        "has_sha256sums": true,
+        "immutable": false,
+        "published_at": "2026-12-08T14:34:52Z",
+        "tag": "v2026.12.08.1"
+      },
+      "sha": "e4085c915ee062a7f289e83a4555fd2aff120731",
+      "tests": {
+        "files": 16,
+        "fork_added_functions": null,
+        "functions": 176,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_phyn": {
+      "anchors": {},
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 1,
+        "agent_coauthored": 15,
+        "bot": 9,
+        "other": 1,
+        "owner": 18,
+        "total": 120,
+        "upstream": 91
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": false,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-11T16:58:30Z",
+      "default_branch": "main",
+      "first_commit_date": "2023-01-11",
+      "fork": {
+        "ahead": 29,
+        "behind": 6,
+        "diff_complete": true,
+        "merge_base": "373705c1cea31d8124e00de2be3b6f34477e5ac0",
+        "parent": "jordanruthe/homeassistant-phyn",
+        "parent_branch": "main",
+        "shortstat": {
+          "deletions": 636,
+          "files": 76,
+          "insertions": 6417
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_phyn",
+      "hygiene": [
+        {
+          "path": "README.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "scripts/jnap_probe.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_jnap.py",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [],
+      "manifest": {
+        "dependencies": [],
+        "domain": "phyn",
+        "iot_class": "cloud_push",
+        "quality_scale": null,
+        "requirements": [
+          "aiophyn==2026.11.1"
+        ],
+        "version": "2026.12.07.3"
+      },
+      "paths": {
+        "LOCAL_ACCESS.md": true,
+        "hacs.json": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-07T20:56:48Z",
+      "quality": null,
+      "release": {
+        "assets": [],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": true,
+        "published_at": "2026-12-07T20:28:59Z",
+        "tag": "v2026.12.07.3"
+      },
+      "sha": "800052eec392004684f991a880ad596ae40de667",
+      "tests": {
+        "files": 8,
+        "fork_added_functions": 109,
+        "functions": 112,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_smartcar": {
+      "anchors": {
+        "smartcar-webhook-signature.code": {
+          "end": 224,
+          "path": "custom_components/smartcar/webhooks.py",
+          "start": 90,
+          "url": "https://github.com/trooperthorn/ha_int_smartcar/blob/ad6407c31e96183fee140c0b737b7af38be9ceef/custom_components/smartcar/webhooks.py#L90-L224"
+        },
+        "smartcar-webhook-signature.test": {
+          "end": 107,
+          "path": "tests/test_webhooks.py",
+          "start": 67,
+          "url": "https://github.com/trooperthorn/ha_int_smartcar/blob/ad6407c31e96183fee140c0b737b7af38be9ceef/tests/test_webhooks.py#L67-L107"
+        },
+        "smartcar-webhook-token-logging.code": {
+          "end": 224,
+          "path": "custom_components/smartcar/webhooks.py",
+          "start": 90,
+          "url": "https://github.com/trooperthorn/ha_int_smartcar/blob/ad6407c31e96183fee140c0b737b7af38be9ceef/custom_components/smartcar/webhooks.py#L90-L224"
+        },
+        "smartcar-webhook-token-logging.test": {
+          "end": 107,
+          "path": "tests/test_webhooks.py",
+          "start": 67,
+          "url": "https://github.com/trooperthorn/ha_int_smartcar/blob/ad6407c31e96183fee140c0b737b7af38be9ceef/tests/test_webhooks.py#L67-L107"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 28,
+        "bot": 2,
+        "other": 0,
+        "owner": 29,
+        "total": 229,
+        "upstream": 198
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": true,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-20T17:31:38Z",
+      "default_branch": "main",
+      "first_commit_date": "2025-05-02",
+      "fork": {
+        "ahead": 31,
+        "behind": 15,
+        "diff_complete": true,
+        "merge_base": "6234add90f1ec9a2582ea8d49d0209b2ac9c37a2",
+        "parent": "wbyoung/smartcar",
+        "parent_branch": "main",
+        "shortstat": {
+          "deletions": 8100,
+          "files": 127,
+          "insertions": 31122
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_smartcar",
+      "hygiene": [
+        {
+          "path": "tests/__init__.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/snapshots/test_config_flow.ambr",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/snapshots/test_diagnostics.ambr",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/snapshots/test_lock.ambr",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/snapshots/test_number.ambr",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/snapshots/test_sensor.ambr",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/snapshots/test_services.ambr",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/snapshots/test_switch.ambr",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_coordinator.py",
+          "rule": "internal_host"
+        },
+        {
+          "path": "tests/test_diagnostics.py",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_webhooks.py",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [],
+      "manifest": {
+        "dependencies": [
+          "application_credentials",
+          "webhook"
+        ],
+        "domain": "smartcar",
+        "iot_class": "cloud_polling",
+        "quality_scale": "silver",
+        "requirements": [],
+        "version": "2026.12.08.2"
+      },
+      "paths": {
+        "Report-upstream.md": true,
+        "custom_components/smartcar/webhooks.py": true,
+        "docs/polling.md": true,
+        "hacs.json": true,
+        "tests/test_webhooks.py": true
+      },
+      "probes": {
+        "upstream_defects": 7
+      },
+      "pushed_at": "2026-12-08T19:00:41Z",
+      "quality": {
+        "done": 45,
+        "exempt": 5,
+        "todo": 4
+      },
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:186b6e5af659dc1c70ee31464170bf93bc9355494a7369a70358899a5e2b1865",
+            "name": "SHA256SUMS"
+          },
+          {
+            "digest": "sha256:a3db613a0b5479c1c4ddcb0bc57f261dfe5427bcbf79cc243b2df9aef5392312",
+            "name": "smartcar.spdx.json"
+          },
+          {
+            "digest": "sha256:cac07e30404a85a1c26ef0e146d35cf5fd11e5bbca57e9522ea056e33cde9c29",
+            "name": "smartcar.zip"
+          }
+        ],
+        "attested": true,
+        "has_sbom": true,
+        "has_sha256sums": true,
+        "immutable": false,
+        "published_at": "2026-12-08T16:23:40Z",
+        "tag": "2026.12.08.2"
+      },
+      "sha": "ad6407c31e96183fee140c0b737b7af38be9ceef",
+      "tests": {
+        "files": 24,
+        "fork_added_functions": 143,
+        "functions": 220,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "commitlint.yaml",
+        "pr-lint.yaml",
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "stale.yaml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_solaredge": {
+      "anchors": {
+        "api-key-never-logged.code": {
+          "end": 25,
+          "path": "custom_components/solaredge_v2/api/auth.py",
+          "start": 23,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/api/auth.py#L23-L25"
+        },
+        "api-key-never-logged.test": {
+          "end": 158,
+          "path": "tests/test_secrets.py",
+          "start": 129,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/tests/test_secrets.py#L129-L158"
+        },
+        "diagnostics-redaction.code": {
+          "end": 30,
+          "path": "custom_components/solaredge_v2/diagnostics.py",
+          "start": 17,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/diagnostics.py#L17-L30"
+        },
+        "diagnostics-redaction.test": {
+          "end": 150,
+          "path": "tests/test_init.py",
+          "start": 144,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/tests/test_init.py#L144-L150"
+        },
+        "https-shared-session.code": {
+          "end": 39,
+          "path": "custom_components/solaredge_v2/__init__.py",
+          "start": 20,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/__init__.py#L20-L39"
+        },
+        "new-grant-must-read-site.code": {
+          "end": 138,
+          "path": "custom_components/solaredge_v2/config_flow.py",
+          "start": 125,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/config_flow.py#L125-L138"
+        },
+        "new-grant-must-read-site.test": {
+          "end": 210,
+          "path": "tests/test_config_flow.py",
+          "start": 192,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/tests/test_config_flow.py#L192-L210"
+        },
+        "oauth-tokens-never-logged.code": {
+          "end": 214,
+          "path": "custom_components/solaredge_v2/api/client.py",
+          "start": 192,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/api/client.py#L192-L214"
+        },
+        "oauth-tokens-never-logged.test": {
+          "end": 189,
+          "path": "tests/test_secrets.py",
+          "start": 162,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/tests/test_secrets.py#L162-L189"
+        },
+        "refresh-failure-never-logged.code": {
+          "end": 53,
+          "path": "custom_components/solaredge_v2/application_credentials.py",
+          "start": 34,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/application_credentials.py#L34-L53"
+        },
+        "refresh-failure-never-logged.test": {
+          "end": 238,
+          "path": "tests/test_secrets.py",
+          "start": 193,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/tests/test_secrets.py#L193-L238"
+        },
+        "rejected-credentials-reauth.code": {
+          "end": 244,
+          "path": "custom_components/solaredge_v2/coordinator.py",
+          "start": 210,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/coordinator.py#L210-L244"
+        },
+        "rejected-credentials-reauth.test": {
+          "end": 289,
+          "path": "tests/test_coordinator.py",
+          "start": 281,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/tests/test_coordinator.py#L281-L289"
+        }
+      },
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 12,
+        "bot": 31,
+        "other": 1,
+        "owner": 12,
+        "total": 44,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": true,
+        "security_md": true
+      },
+      "coverage_gate": 100,
+      "created_at": "2026-09-29T13:39:17Z",
+      "default_branch": "main",
+      "first_commit_date": "2026-09-29",
+      "fork": null,
+      "headings": {
+        "docs/decisions.md": [
+          "2026-09-29-ask-for-the-site-id-after-oauth",
+          "2026-09-29-explicit-windows-hour-for-device-telemetry-year-for-lifetime",
+          "2026-09-29-new-domain-solaredge_v2-instead-of-overriding-solaredge",
+          "2026-09-29-no-optimizer-data",
+          "2026-09-29-own-the-v2-client-in-tree",
+          "2026-09-29-poll-for-the-free-tier-by-default",
+          "2026-09-29-scanner-review-findings-that-do-not-apply",
+          "2026-09-29-support-both-site-access-and-fleet-access",
+          "2026-10-08-minimum-home-assistant-is-2026100-schemas-use-probatio",
+          "2026-10-09-core-v1-key-leak-remediation-applied-as-tests-not-code",
+          "2026-11-23-test-harness-is-pytest-homeassistant",
+          "2026-12-06-unreachable-means-solaredge-gave-no-answer",
+          "decisions"
+        ]
+      },
+      "html_url": "https://github.com/trooperthorn/ha_int_solaredge",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [
+        "trooperthorn"
+      ],
+      "manifest": {
+        "dependencies": [
+          "application_credentials"
+        ],
+        "domain": "solaredge_v2",
+        "iot_class": "cloud_polling",
+        "quality_scale": "platinum",
+        "requirements": [],
+        "version": "2026.11.23.1"
+      },
+      "paths": {
+        "README.md": true,
+        "SECURITY.md": true,
+        "custom_components/solaredge_v2/__init__.py": true,
+        "custom_components/solaredge_v2/api/auth.py": true,
+        "custom_components/solaredge_v2/api/client.py": true,
+        "custom_components/solaredge_v2/application_credentials.py": true,
+        "custom_components/solaredge_v2/config_flow.py": true,
+        "custom_components/solaredge_v2/coordinator.py": true,
+        "custom_components/solaredge_v2/diagnostics.py": true,
+        "custom_components/solaredge_v2/quality_scale.yaml": true,
+        "docs/decisions.md": true,
+        "docs/design.md": true,
+        "docs/security.md": true,
+        "hacs.json": true,
+        "tests/test_config_flow.py": true,
+        "tests/test_coordinator.py": true,
+        "tests/test_init.py": true,
+        "tests/test_secrets.py": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T03:39:25Z",
+      "quality": {
+        "done": 46,
+        "exempt": 8,
+        "todo": 0
+      },
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:9d0661e06a119372923c6931318e38428b994a7ad74d705beea64391ad172478",
+            "name": "SHA256SUMS"
+          },
+          {
+            "digest": "sha256:f13102992c6497a6e357b91706e44ed9f31eff1f56c587f4c6f6fa03c400725d",
+            "name": "solaredge_v2.spdx.json"
+          },
+          {
+            "digest": "sha256:14a310256826facfc453ac0f3fd3434a855c216df8ea29fc43938c02a9088f3f",
+            "name": "solaredge_v2.zip"
+          }
+        ],
+        "attested": true,
+        "has_sbom": true,
+        "has_sha256sums": true,
+        "immutable": false,
+        "published_at": "2026-11-23T16:10:41Z",
+        "tag": "v2026.11.23.1"
+      },
+      "sha": "744b03eb2ccb4280fd48228c67a1b681898bd76b",
+      "tests": {
+        "files": 7,
+        "fork_added_functions": null,
+        "functions": 57,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yml",
+        "security.yml",
+        "test.yml",
+        "validate.yml"
+      ]
+    },
+    "ha_int_yamaha_ynca": {
+      "anchors": {},
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 12,
+        "bot": 7,
+        "other": 0,
+        "owner": 14,
+        "total": 514,
+        "upstream": 493
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": true,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": true,
+        "security_md": true
+      },
+      "coverage_gate": null,
+      "created_at": "2026-08-17T20:25:05Z",
+      "default_branch": "main",
+      "first_commit_date": "2019-05-07",
+      "fork": {
+        "ahead": 21,
+        "behind": 17,
+        "diff_complete": true,
+        "merge_base": "76b53984a1f78f2bec3b41f6129043b83aff7362",
+        "parent": "mvdwetering/yamaha_ynca",
+        "parent_branch": "dev",
+        "shortstat": {
+          "deletions": 911,
+          "files": 62,
+          "insertions": 2325
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/ha_int_yamaha_ynca",
+      "hygiene": [
+        {
+          "path": "README.md",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "custom_components/yamaha_ynca/translations/en.json",
+          "rule": "rfc1918"
+        },
+        {
+          "path": "tests/test_migrations.py",
+          "rule": "rfc1918"
+        }
+      ],
+      "images": {},
+      "license_holders": [],
+      "manifest": {
+        "dependencies": [
+          "usb"
+        ],
+        "domain": "yamaha_ynca",
+        "iot_class": "local_push",
+        "quality_scale": null,
+        "requirements": [
+          "ynca==7.0.0"
+        ],
+        "version": "2026.12.07.2"
+      },
+      "paths": {
+        "hacs.json": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-07T18:41:52Z",
+      "quality": {
+        "done": 42,
+        "exempt": 7,
+        "todo": 3
+      },
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:d194256f02e9036e0ea9f21b225205a08b03e7bbdf8cd6fc855f5c3591582286",
+            "name": "SHA256SUMS"
+          },
+          {
+            "digest": "sha256:9f4428b33721a6e8579bed30bd61d77c0548d438c1777bf0864e0b168f9c229c",
+            "name": "yamaha_ynca.spdx.json"
+          },
+          {
+            "digest": "sha256:7347d3f07756ee93df68c0930a9a516a5b0dbd9d35c595602b8f2f4b797d2647",
+            "name": "yamaha_ynca.zip"
+          }
+        ],
+        "attested": true,
+        "has_sbom": true,
+        "has_sha256sums": true,
+        "immutable": false,
+        "published_at": "2026-12-07T18:41:58Z",
+        "tag": "v2026.12.07.2"
+      },
+      "sha": "fb55a623f1655cca9432f78a13d579f05f62bae1",
+      "tests": {
+        "files": 17,
+        "fork_added_functions": 14,
+        "functions": 170,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "prepare-release.yml",
+        "release.yaml",
+        "security.yaml",
+        "validations.yaml"
+      ]
+    },
+    "lovelace-template-entity-row": {
+      "anchors": {},
+      "app_configs": [],
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 11,
+        "bot": 1,
+        "other": 0,
+        "owner": 11,
+        "total": 54,
+        "upstream": 42
+      },
+      "controls": {
+        "actions_sha_pinned": false,
+        "attestation": false,
+        "bandit": false,
+        "codeql": false,
+        "dependabot": false,
+        "grype_gate": false,
+        "sbom": false,
+        "security_md": false
+      },
+      "coverage_gate": null,
+      "created_at": "2026-09-07T21:01:00Z",
+      "default_branch": "master",
+      "first_commit_date": "2020-01-03",
+      "fork": {
+        "ahead": 12,
+        "behind": 0,
+        "diff_complete": true,
+        "merge_base": "aa28bcc3e7ea681594d5af2e1d51311a14d5ab82",
+        "parent": "Csontikka/lovelace-template-entity-row",
+        "parent_branch": "master",
+        "shortstat": {
+          "deletions": 27,
+          "files": 29,
+          "insertions": 1236
+        }
+      },
+      "headings": {},
+      "html_url": "https://github.com/trooperthorn/lovelace-template-entity-row",
+      "hygiene": [],
+      "images": {},
+      "license_holders": [],
+      "manifest": null,
+      "paths": {
+        "hacs.json": true
+      },
+      "probes": {},
+      "pushed_at": "2026-12-08T03:41:25Z",
+      "quality": null,
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:51b0a6e0f247bd8add05e1f2f2f75d7448853573c7f9159c1e637b29148fe441",
+            "name": "template-entity-row.js"
+          }
+        ],
+        "attested": false,
+        "has_sbom": false,
+        "has_sha256sums": false,
+        "immutable": false,
+        "published_at": "2026-09-08T02:06:47Z",
+        "tag": "v2026.09.07.1"
+      },
+      "sha": "1181aabe5aae45bebe4d738cdb8cc27c2fdb57d5",
+      "tests": {
+        "files": 4,
+        "fork_added_functions": 15,
+        "functions": 15,
+        "method": "js-regex"
+      },
+      "workflows": [
+        "build.yml",
+        "release.yml",
+        "visual-regression.yml"
+      ]
+    }
+  },
+  "schema": 1
+}

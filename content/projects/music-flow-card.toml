@@ -1,0 +1,8 @@
+repo = "ha_card_music"
+title = "Music Flow Card"
+kind = "card"
+origin = "original"
+tier = "table"
+order = 2
+group = "cards"
+summary = "A Lovelace card that draws whole-home audio as a signal path from a Music Assistant player through a Chromecast to receiver and amplifier zones, treats a zone as in the path when it is powered on and its selected input matches a configured feed source name, and routes a zone with a tap by calling `media_player.turn_on` and then `media_player.select_source`."

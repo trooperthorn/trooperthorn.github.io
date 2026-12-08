@@ -1,0 +1,45 @@
+repo = "ha_int_smartcar"
+title = "Smartcar"
+kind = "integration"
+origin = "fork"
+tier = "table"
+order = 2
+group = "forks"
+summary = "Exposes vehicle battery, range, location, lock and charging state from the Smartcar API, by polling and from signed webhook pushes, with lock, charging and charge-limit commands; the fork fixes the {n:ha_int_smartcar.probes.upstream_defects} v3 API defects it documents in a report for upstream, keeps scheduled polling inside an estimate of each vehicle's monthly call allowance with a persisted budget that holds a reserve for commands, and optionally subscribes each vehicle to the webhook through Smartcar's Management API ({n:ha_int_smartcar.fork.ahead} commits ahead of upstream)."
+
+[[transports]]
+kind = "cloud_https"
+to = "Smartcar API"
+label = "REST polling, commands and signed webhooks"
+
+[[docs]]
+label = "Upstream defect report"
+path = "Report-upstream.md"
+
+[[docs]]
+label = "Polling and call budget"
+path = "docs/polling.md"
+
+[[probe]]
+id = "upstream_defects"
+path = "Report-upstream.md"
+method = "regex_count"
+arg = '(?m)^### [0-9]+\. '
+
+[[claim]]
+id = "smartcar-webhook-signature"
+control = "access"
+status = "enforced"
+text = "A webhook delivery other than Smartcar's `VERIFY` challenge is answered with HTTP 401, before the handler looks up any vehicle, unless its `SC-Signature` header equals the `HMAC-SHA256` of the raw body under the application management token, compared with `hmac.compare_digest`."
+scope = "The handler still answers an unsigned `VERIFY` challenge with an HMAC under the same token, as Smartcar's protocol requires, but only for a challenge of letters, digits, dashes and underscores, so the answer can never serve as a signature for a JSON delivery body. The named test sends a wrong signature; a delivery with no signature header takes the same branch in the code, but no test sends one."
+code = { path = "custom_components/smartcar/webhooks.py", anchor = "if signature is None or not hmac.compare_digest(" }
+test = { path = "tests/test_webhooks.py", name = "test_webhook_does_not_log_management_token" }
+
+[[claim]]
+id = "smartcar-webhook-token-logging"
+control = "secrets"
+status = "enforced"
+text = "The webhook handler keeps the application management token (the HMAC key) out of the log, debug level included, for correctly and incorrectly signed deliveries alike."
+scope = "Covers the token only: the raw body of every delivery, rejected ones included, is written to the debug log before the signature check."
+code = { path = "custom_components/smartcar/webhooks.py", anchor = '"Ignoring webhook message with an invalid signature (deliveryId=%s)",' }
+test = { path = "tests/test_webhooks.py", name = "test_webhook_does_not_log_management_token" }
