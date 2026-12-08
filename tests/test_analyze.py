@@ -563,5 +563,37 @@ class LicenseHoldersTest(TreeCase):
         self.assertEqual(analyze.license_holders(self.root), [])
 
 
+class HeadingSlugTest(TreeCase):
+    def test_en_dash_heading(self):
+        self.assertEqual(
+            analyze.heading_slugs("## D-1 \u2013 Probe authentication model\n"),
+            ["d-1--probe-authentication-model"],
+        )
+
+    def test_colon_and_commas_dropped(self):
+        text = "## D-12 \u2013 Outbound lookups: NVD today, OSV later\n"
+        expected = ["d-12--outbound-lookups-nvd-today-osv-later"]
+        self.assertEqual(analyze.heading_slugs(text), expected)
+
+    def test_duplicate_headings_get_numeric_suffixes(self):
+        text = "# Notes\n\n## Notes\n\n## Notes\n"
+        self.assertEqual(analyze.heading_slugs(text), ["notes", "notes-1", "notes-2"])
+
+    def test_headings_in_fenced_code_are_ignored(self):
+        text = "# Real\n\n```sh\n# comment\n## Not a heading\n```\n\n~~~\n# tilde\n~~~\n## After\n"
+        self.assertEqual(analyze.heading_slugs(text), ["after", "real"])
+
+    def test_closing_hashes_and_underscores(self):
+        self.assertEqual(analyze.heading_slugs("## snake_case Name ##\n"), ["snake_case-name"])
+
+    def test_not_a_heading_without_space(self):
+        self.assertEqual(analyze.heading_slugs("#nope\n"), [])
+
+    def test_headings_for_paths_skips_missing_and_bad_paths(self):
+        self.put("docs/a.md", "## One\n")
+        result = analyze.headings(self.root, ["docs/a.md", "docs/missing.md", "../x.md"])
+        self.assertEqual(result, {"docs/a.md": ["one"]})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -107,6 +107,20 @@ def _referenced_paths(project: dict[str, Any]) -> Iterator[str]:
             yield image["path"]
 
 
+def _anchor_problems(project: dict[str, Any], repo_facts: dict[str, Any]) -> Iterator[str]:
+    """Decision anchors that are not among the collected headings of the linked file."""
+    headings = repo_facts.get("headings")
+    for item in _dicts(project.get("decisions")):
+        path, anchor = item.get("path"), item.get("anchor")
+        if not isinstance(path, str) or not isinstance(anchor, str) or not anchor:
+            continue
+        if _path_problem(repo_facts, path, known_only=False):
+            continue  # reported as a path problem already
+        found = headings.get(path) if isinstance(headings, dict) else None
+        if not isinstance(found, list) or anchor not in found:
+            yield f"decision anchor '{anchor}' is not a heading in '{path}' at the pinned commit"
+
+
 def check_link_paths(projects: Any, facts: dict[str, Any]) -> list[Problem]:
     """Each docs, decisions, claim and image path exists at the pinned SHA and is clean."""
     problems: list[Problem] = []
@@ -120,6 +134,8 @@ def check_link_paths(projects: Any, facts: dict[str, Any]) -> list[Problem]:
             reason = _path_problem(repo_facts, path, known_only=False)
             if reason:
                 problems.append(Problem("LINK", content.project_file(slug), reason))
+        for reason in _anchor_problems(project, repo_facts):
+            problems.append(Problem("LINK", content.project_file(slug), reason))
     return problems
 
 

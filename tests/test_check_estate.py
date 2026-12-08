@@ -93,6 +93,22 @@ class LinkTest(EstateCase):
         lines = self.assert_only("LINK")
         self.assertIn("hygiene", lines[0])
 
+    def test_decision_anchor_present_passes(self):
+        code, lines = run(self.root)
+        self.assertEqual((code, lines), (0, []))
+
+    def test_decision_anchor_absent_is_one_problem(self):
+        self.edit_facts(
+            lambda f: f["repos"]["ha_int_demo"]["headings"].update(
+                {"docs/decisions/001-serial.md": ["why-serial"]}
+            )
+        )
+        lines = self.assert_only("LINK")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("demo-panel", lines[0])
+        self.assertIn("docs/decisions/001-serial.md", lines[0])
+        self.assertIn("context", lines[0])
+
     def test_prose_link_to_blob_with_hygiene_finding(self):
         url = "https://github.com/trooperthorn/ha_int_demo/blob/0123456789abcdef/docs/x.md"
         self.edit(DEMO, "https://github.com/trooperthorn/ha_int_demo)", url + ")")

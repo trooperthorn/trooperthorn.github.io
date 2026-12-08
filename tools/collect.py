@@ -78,6 +78,12 @@ def referenced_paths(projects: list[dict[str, Any]]) -> list[str]:
     return sorted(found)
 
 
+def anchored_decision_paths(projects: list[dict[str, Any]]) -> list[str]:
+    """Paths of decision records that a project links with an anchor."""
+    entries = [d for project in projects for d in project.get("decisions", [])]
+    return [str(d["path"]) for d in entries if d.get("anchor")]
+
+
 def _release_facts(client: github.Client, repo: str, release: dict[str, Any]) -> dict[str, Any]:
     assets = sorted(
         ({"name": str(a["name"]), "digest": a.get("digest")} for a in release.get("assets", [])),
@@ -182,6 +188,7 @@ def collect_repo(
             ),
             "probes": probe_values,
             "anchors": anchor_values,
+            "headings": analyze.headings(root, anchored_decision_paths(projects)),
             "paths": analyze.paths_exist(root, referenced_paths(projects)),
             "hygiene": analyze.hygiene(root),
             "images": image_hashes,

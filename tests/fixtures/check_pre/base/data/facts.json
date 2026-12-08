@@ -25,6 +25,12 @@
           "url": "https://github.com/trooperthorn/ha_int_demo/blob/0123456789abcdef0123456789abcdef01234567/tests/test_ws.py#L20-L30"
         }
       },
+      "headings": {
+        "docs/decisions/001-serial.md": [
+          "context",
+          "why-serial"
+        ]
+      },
       "hygiene": [],
       "images": {
         "Screenshots/main-ui.png": "0000000000000000000000000000000000000000000000000000000000000000"

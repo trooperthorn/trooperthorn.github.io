@@ -449,6 +449,14 @@ class LinkTest(SiteCase):
                 self.assertTrue(external or local, f"{path.name}: <{tag}> {value}")
 
 
+    def test_decision_links_path_and_anchor_at_pinned_sha(self):
+        self.build_ok()
+        sha = self.load_facts()["repos"]["ha_int_demo"]["sha"]
+        page = self.read("projects/demo-panel.html")
+        url = f"https://github.com/trooperthorn/ha_int_demo/blob/{sha}/docs/decisions/001-serial.md#context"
+        self.assertIn(f'href="{url}"', page)
+
+
 class OutputFolderTest(SiteCase):
     def test_refuses_to_replace_a_folder_that_is_not_a_build(self):
         self.dist.mkdir()

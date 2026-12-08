@@ -47,6 +47,12 @@
       },
       "coverage_gate": 85,
       "default_branch": "main",
+      "headings": {
+        "docs/decisions/001-serial.md": [
+          "context",
+          "why-serial"
+        ]
+      },
       "html_url": "https://github.com/trooperthorn/ha_int_demo",
       "hygiene": [],
       "images": {

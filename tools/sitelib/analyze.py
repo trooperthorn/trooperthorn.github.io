@@ -521,6 +521,66 @@ def paths_exist(root: Path, paths: list[str]) -> dict[str, bool]:
     return result
 
 
+_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+_ATX = re.compile(r"^ {0,3}#{1,6}(?:[ ]+(.*?))?[ ]*$")
+_ATX_CLOSE = re.compile(r"[ ]+#+$")
+_MD_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+
+
+def heading_slug(text: str) -> str:
+    """GitHub's anchor for heading text, before any duplicate suffix is added."""
+    text = _MD_LINK.sub(r"\1", text).lower()
+    kept = [c for c in text if c.isalnum() or c in " -_"]
+    return "".join(kept).replace(" ", "-")
+
+
+def _heading_texts(text: str) -> list[str]:
+    """The text of every ATX heading outside fenced code blocks, in document order."""
+    found: list[str] = []
+    fence = ""
+    for line in text.splitlines():
+        opener = _FENCE.match(line)
+        if fence:
+            marker = opener.group(1) if opener else ""
+            closes = marker[:1] == fence[0] and len(marker) >= len(fence)
+            if closes and not line.strip().lstrip(fence[0]):
+                fence = ""
+            continue
+        if opener:
+            fence = opener.group(1)
+            continue
+        match = _ATX.match(line)
+        if match:
+            found.append(_ATX_CLOSE.sub("", match.group(1) or ""))
+    return found
+
+
+def heading_slugs(text: str) -> list[str]:
+    """Sorted unique anchors for the headings of a Markdown file; repeats get -1, -2 suffixes."""
+    used: set[str] = set()
+    counts: dict[str, int] = {}
+    for heading in _heading_texts(text):
+        base = heading_slug(heading)
+        slug = base
+        while slug in used:
+            counts[base] = counts.get(base, 0) + 1
+            slug = f"{base}-{counts[base]}"
+        used.add(slug)
+    return sorted(used)
+
+
+def headings(root: Path, paths: list[str]) -> dict[str, list[str]]:
+    """Map each readable Markdown path to its heading anchors; others are left out."""
+    result: dict[str, list[str]] = {}
+    for rel in sorted(set(paths)):
+        if path_error(rel) is not None:
+            continue
+        text = _read(root / rel)
+        if text is not None:
+            result[rel] = heading_slugs(text)
+    return result
+
+
 def _blob_url(repo: str, sha: str, path: str, start: int, end: int) -> str:
     frag = f"#L{start}" if start == end else f"#L{start}-L{end}"
     return f"https://github.com/trooperthorn/{repo}/blob/{sha}/{path}{frag}"

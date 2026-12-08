@@ -148,6 +148,9 @@ class CollectOutputTest(CollectCase):
         self.assertEqual(sorted(demo["anchors"]), ["ws-gating.code", "ws-gating.test"])
         self.assertTrue(demo["anchors"]["ws-gating.code"]["url"].startswith(
             f"https://github.com/trooperthorn/ha_int_demo/blob/{demo['sha']}/"))
+        self.assertEqual(
+            demo["headings"], {"docs/decisions/001-serial.md": ["context", "why-serial"]}
+        )
         self.assertEqual(demo["commits"]["owner"], 1)
         self.assertEqual(demo["commits"]["total"], 1)
         self.assertEqual(demo["hygiene"], [{"rule": "rfc1918", "path": "docs/notes.md"}])

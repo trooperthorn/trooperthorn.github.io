@@ -277,6 +277,7 @@ newline. Schema version 1:
       "probes": {"ws_owner": 46},
       "anchors": {"ws-gating.code": {"path": "...", "start": 212, "end": 251,
                   "url": "https://github.com/trooperthorn/ha_Int_soc/blob/<sha>/...#L212-L251"}},
+      "headings": {"docs/decisions/001-serial.md": ["context", "why-serial"]},
       "paths": {"docs/security.md": true},
       "hygiene": [{"rule": "rfc1918", "path": "docs/x.md"}],
       "images": {"Screenshots/main-ui.png": "<sha256>"}
@@ -369,6 +370,14 @@ Field rules:
   classes are exclusive and tried in the order upstream, owner, agent, bot, other.
   Patterns are `fnmatch` globs with `[` taken literally, so `*[bot]` means a name
   ending in `[bot]`.
+- `headings`: for every `decisions` entry that has an `anchor`, the sorted anchors of the
+  linked file's Markdown ATX headings at the pinned SHA, keyed by path.
+  `analyze.headings(root, paths)` reads each file (invalid, missing and non-text paths
+  are left out) and `analyze.heading_slugs(text)` computes GitHub's slugs: lowercase,
+  remove every character that is not a letter, digit, space, hyphen or underscore,
+  then turn spaces into hyphens (so `## D-1 – Probe` gives `d-1--probe`). A repeated
+  slug gets `-1`, `-2`, ... in document order. Headings inside fenced code blocks
+  (``` or ~~~) are ignored. The key is `{}` when no decision has an anchor.
 - `paths`: existence at the pinned SHA of every path the content references
   (`docs`, `decisions`, claim paths, `promote.when_paths`, images), plus `hacs.json` for
   every `integration` and `card` project (read by the hero diagram).
@@ -510,6 +519,11 @@ not carry:
   prose links that `paths` does not mention are not judged, because the collector
   only records paths that content references. Projects whose repository is absent
   from `facts.json` skip the path checks. Repository names compare case-insensitively.
+  A `decisions` entry with an `anchor` also fails, as one problem naming the project
+  file, path and anchor, when the anchor is not in
+  `facts.repos.<repo>.headings.<path>` (a missing list counts as absent). It is not
+  reported a second time when the path itself already fails. `build.py` links such an
+  entry as `<path>#<anchor>` at the pinned SHA.
 - `DIAGRAM` runs for projects of kind `integration` whose facts have a manifest. A
   `cloud_https` edge with `aux = true` satisfies the presence checks (a `cloud_*`
   class, `serialx` or `pyserial` in requirements, `bluetooth_adapters` in
@@ -541,7 +555,7 @@ Pre-build rules:
 | `CLAIM-SCOPE` | `advisory` and `intent` claims have `scope`; `unverified` claims have `verify`. |
 | `KNOWN-LIMITS` | Featured projects have non-empty `known_limits`. |
 | `COMPLETE` | Every repository in `facts.public_repos` is either shown or in `excluded.toml`; nothing is both; nothing in `excluded.toml` is absent from `public_repos`. |
-| `LINK` | No link targets an excluded repository, a path missing at the pinned SHA, or a path with a hygiene finding; markup links use allowlisted hosts. |
+| `LINK` | No link targets an excluded repository, a path missing at the pinned SHA, a path with a hygiene finding, or a decision anchor that is not a heading; markup links use allowlisted hosts. |
 | `DIAGRAM` | For integrations with a manifest: a `cloud_*` iot_class needs a `cloud_https` transport; a `local_*` iot_class has no `cloud_https` transport unless `aux = true`; `serialx` or `pyserial` in requirements needs a `serial` transport; `bluetooth_adapters` in dependencies needs a `ble` transport. |
 | `IMAGE-HASH` | Each `[[image]]` sha256 equals the hash in `facts.json`. |
 | `FONT-HASH` | Every file in `static/fonts/` other than `OFL.txt` and `LOCK` is listed in `LOCK` with a matching sha256. |
