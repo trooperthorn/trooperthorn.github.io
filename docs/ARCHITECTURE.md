@@ -346,10 +346,16 @@ Field rules:
 - `anchors`: `analyze.anchors(root, repo, sha, claims)` returns
   `({"<id>.code" | "<id>.test": {path, start, end, url}}, problems)`; every failure
   (invalid path, missing file, literal not exactly once, test not found) is an
-  `ANCHOR` problem. A Python test resolves to its `def` through `end_lineno`; a
-  TypeScript test or non-Python literal resolves to its single line (`#L<n>`
-  instead of `#L<n>-L<m>`). When a test name matches more than once, the first
-  match is used. The URL is `https://github.com/trooperthorn/<repo>/blob/<sha>/<path>`.
+  `ANCHOR` problem. A Python test resolves to its `def` through `end_lineno`; when a
+  Python name matches more than once, the first match is used. A JavaScript or
+  TypeScript test (`.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.tsx`) resolves to the single
+  line of its `it(...)` or `test(...)` call (optional modifier such as `.only`), whose
+  title is the exact name in single quotes, double quotes or a backtick template without
+  `${ }`; matches inside `//` or `*` comment lines are ignored, and a title that occurs
+  more than once is an `ANCHOR` problem naming the count. Any other test file suffix is
+  rejected with a message listing the allowed suffixes. A non-Python code literal
+  resolves to its single line (`#L<n>` instead of `#L<n>-L<m>`).
+  The URL is `https://github.com/trooperthorn/<repo>/blob/<sha>/<path>`.
   `analyze.paths_exist(root, paths)` returns `{path: bool}` using the same path
   validation as content (`content.path_error`) and never follows a path out of the root.
 - `license_holders`: `analyze.license_holders(root)` returns the unique names, in order,

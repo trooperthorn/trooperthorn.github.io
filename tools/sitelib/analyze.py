@@ -557,24 +557,47 @@ def _code_range(path: str, text: str, anchor: str) -> tuple[int, int] | str:
     return line, line
 
 
-def _test_range(path: str, text: str, name: str) -> tuple[int, int] | str:
+_JS_TEST_SUFFIXES = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx")
+
+
+def _in_js_comment(text: str, index: int) -> bool:
+    prefix = text[text.rfind("\n", 0, index) + 1 : index]
+    return "//" in prefix or prefix.lstrip().startswith(("*", "/*"))
+
+
+def _js_test_matches(text: str, name: str) -> list[int]:
     escaped = re.escape(name)
-    if path.endswith(".py"):
-        pattern = re.compile(rf"^[ \t]*(?:async\s+)?def\s+{escaped}\s*\(", re.MULTILINE)
-    elif path.endswith(".ts"):
-        quoted = rf"(['\"]){escaped}\1"
-        pattern = re.compile(rf"(?<![\w.$])(?:it|test)\s*(?:\.\w+\s*)?\(\s*{quoted}")
-    else:
-        return f"test file {path} is neither .py nor .ts"
+    quoted = rf"(['\"]){escaped}\1"
+    if "${" not in name and "`" not in name:
+        quoted = rf"(?:{quoted}|`{escaped}`)"
+    pattern = re.compile(rf"(?<![\w.$])(?:it|test)\s*(?:\.\w+\s*)?\(\s*{quoted}")
+    return [m.start() for m in pattern.finditer(text) if not _in_js_comment(text, m.start())]
+
+
+def _js_test_range(path: str, text: str, name: str) -> tuple[int, int] | str:
+    found = _js_test_matches(text, name)
+    if not found:
+        return f"test {name!r} not found in {path}"
+    if len(found) > 1:
+        return f"test {name!r} occurs {len(found)} times in {path}, expected exactly once"
+    line = _line_of(text, found[0])
+    return line, line
+
+
+def _test_range(path: str, text: str, name: str) -> tuple[int, int] | str:
+    if path.endswith(_JS_TEST_SUFFIXES):
+        return _js_test_range(path, text, name)
+    if not path.endswith(".py"):
+        allowed = ", ".join((".py", *_JS_TEST_SUFFIXES))
+        return f"test file {path} must end in one of: {allowed}"
+    pattern = re.compile(
+        rf"^[ \t]*(?:async\s+)?def\s+{re.escape(name)}\s*\(", re.MULTILINE
+    )
     match = pattern.search(text)
     if not match:
         return f"test {name!r} not found in {path}"
     first = _line_of(text, match.start())
-    if path.endswith(".py"):
-        tree_range = _py_def_range(text, first)
-        if tree_range:
-            return tree_range
-    return first, first
+    return _py_def_range(text, first) or (first, first)
 
 
 def _py_def_range(text: str, line: int) -> tuple[int, int] | None:

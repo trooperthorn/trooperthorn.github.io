@@ -422,6 +422,52 @@ class AnchorTest(TreeCase):
         _, problems = self.resolve(test={"path": "t.test.ts", "name": "nope"})
         self.assertEqual(problems[0].rule, "ANCHOR")
 
+    def js_test(self, path, text, name):
+        self.put(path, text)
+        return analyze.anchors(
+            self.root, "repo", SHA, [{"id": "c", "test": {"path": path, "name": name}}]
+        )
+
+    def test_js_and_mjs_titles_resolve(self):
+        title = "a friendly name is escaped when it is written as markup"
+        text = f"x();\nit('{title}', () => {{}});\n"
+        found, problems = self.js_test("t.test.js", text, title)
+        self.assertEqual(problems, [])
+        self.assertEqual(found["c.test"]["start"], 2)
+        self.assertTrue(found["c.test"]["url"].endswith("/t.test.js#L2"))
+        found, problems = self.js_test("t.test.mjs", 'test("x", () => {});\n', "x")
+        self.assertEqual((problems, found["c.test"]["start"]), ([], 1))
+
+    def test_other_js_suffixes_and_backticks_resolve(self):
+        for path in ("a.cjs", "a.jsx", "a.tsx"):
+            found, problems = self.js_test(path, "it.only(`tpl`, () => {});\n", "tpl")
+            self.assertEqual((problems, found["c.test"]["start"]), ([], 1))
+
+    def test_js_duplicate_title_names_count(self):
+        text = "it('twice', () => {});\ntest('twice', () => {});\n"
+        found, problems = self.js_test("t.test.js", text, "twice")
+        self.assertEqual(found, {})
+        self.assertEqual(problems[0].rule, "ANCHOR")
+        self.assertIn("2 times", problems[0].message)
+
+    def test_js_comment_and_longer_string_do_not_match(self):
+        text = (
+            "// it('x', () => {});\n"
+            "/*\n"
+            " * test('x', () => {});\n"
+            " */\n"
+            "it('x and more', () => {});\n"
+        )
+        found, problems = self.js_test("t.test.js", text, "x")
+        self.assertEqual(found, {})
+        self.assertIn("not found", problems[0].message)
+
+    def test_unsupported_test_suffix_lists_allowed(self):
+        _, problems = self.js_test("t_spec.rb", "it 'x' do\nend\n", "x")
+        self.assertEqual(problems[0].rule, "ANCHOR")
+        for suffix in (".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx"):
+            self.assertIn(suffix, problems[0].message)
+
     def test_bad_path_and_missing_file(self):
         for path in ("../x.py", "missing.py"):
             _, problems = self.resolve(code={"path": path, "anchor": "x"})
