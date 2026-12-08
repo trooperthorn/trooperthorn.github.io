@@ -58,10 +58,16 @@ def shown_repos(projects: dict[str, dict[str, Any]]) -> dict[str, list[dict[str,
     return dict(sorted(grouped.items()))
 
 
+HACS_PATH = "hacs.json"
+HACS_KINDS = ("integration", "card")
+
+
 def referenced_paths(projects: list[dict[str, Any]]) -> list[str]:
     """Every repository path the content references for these projects, sorted and unique."""
     found: set[str] = set()
     for project in projects:
+        if project.get("kind") in HACS_KINDS:
+            found.add(HACS_PATH)
         for key in ("docs", "decisions", "image"):
             found.update(str(item["path"]) for item in project.get(key, []))
         found.update(str(p) for p in project.get("promote", {}).get("when_paths", []))

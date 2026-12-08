@@ -10,6 +10,7 @@ from sitelib.render import (
     Context,
     Project,
     blob_url,
+    diagram_html,
     esc,
     is_count,
     link,
@@ -110,12 +111,12 @@ def matrix_html(ctx: Context) -> str:
 
 
 def security_page(ctx: Context) -> str:
-    diagram = f'<div class="security-diagram">{ctx.diagram}</div>' if ctx.diagram else ""
+    figure = f'<div class="security-diagram">{diagram_html(ctx, "all")}</div>'
     intro = (
         '<section aria-labelledby="top">\n<h1 id="top">Security claims and their evidence</h1>\n'
         "<p>Each claim has one status. A claim is marked Enforced only when a code path and a "
         "named test both resolve at the pinned commit; everything else says what it is not.</p>\n"
-        f"{diagram}\n</section>"
+        f"{figure}\n</section>"
     )
     parts = [intro, definitions_html(), register_html(ctx), threat_html(ctx), matrix_html(ctx)]
     description = "Security claims for each project, with their status, code, tests and controls."

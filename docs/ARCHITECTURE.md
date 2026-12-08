@@ -355,7 +355,8 @@ Field rules:
   Patterns are `fnmatch` globs with `[` taken literally, so `*[bot]` means a name
   ending in `[bot]`.
 - `paths`: existence at the pinned SHA of every path the content references
-  (`docs`, `decisions`, claim paths, `promote.when_paths`, images).
+  (`docs`, `decisions`, claim paths, `promote.when_paths`, images), plus `hacs.json` for
+  every `integration` and `card` project (read by the hero diagram).
 - `hygiene`: findings from scanning text files at the pinned SHA, by rule and
   path only, never the matched text. Rules: `rfc1918`, `cgnat`, `link_local`,
   `ula`, `internal_host` (`.local`, `.lan`, `.internal`, `.home.arpa`, except
@@ -628,8 +629,9 @@ the summary does not carry:
 - Output: text files from `static/` are copied with CRLF normalised to LF; `data/images/`
   goes to `images/`; `facts.json` is a copy of `data/facts.json`; `SHA256SUMS` uses the
   `sha256sum -c` format, sorted by path, and does not list itself.
-- The hero diagram (`sitelib/diagram.py`) is a later slice. Until then `Context.diagram`
-  is empty and the pages omit the diagram.
+- The hero diagram (`sitelib/diagram.py`, see Hero diagram below) is embedded by
+  `render.diagram_html(ctx, scope)`: the index hero uses scope `featured`, `security.html`
+  uses `all` shown projects. `Context` has no diagram field.
 - `static/site.css` is a minimal stylesheet that defines the custom properties the
   `CONTRAST` rule reads; final styling comes in the visual phase.
 
@@ -701,6 +703,30 @@ projects in scope (featured only on the index; all shown on `security.html`).
   wide, zones stacked vertically, 14px labels). CSS shows one per breakpoint.
   Each has `role="img"`, a `<title>`, `aria-labelledby`, and IDs prefixed by
   variant so markers do not collide. A `<details>` text table lists every edge.
+
+Implemented in `sitelib/diagram.py`:
+
+- `model(projects, facts, scope)` with scope `featured` or `all` returns
+  `{scope, zones, nodes, edges}`. Zones are always the four above. Nodes: Home Assistant
+  Core always; "App container" for an `app` project; "Browser (dashboard cards)" in the
+  LAN when a `card` project is in scope; one node per distinct far end (`to`) per zone;
+  GitHub (Vendor cloud zone) only as the source of a code-delivery edge. `integration`,
+  `analysis` and `docs` projects leave from Core. Every declared transport is exactly one
+  edge (`kind`, `label` or the far end, `projects`, `aux`).
+- Code-delivery edges (kinds `hacs` and `attested`, drawn dashed and solid with an arrow):
+  `hacs` when an `integration` or `card` in scope has `facts.repos.<repo>.paths["hacs.json"]`
+  true; `attested` when an `app` in scope has `release.attested` true. The collector adds
+  `hacs.json` to the checked `paths` of every `integration` and `card` project.
+- `render_svg(model, variant)` returns the inline SVG for `wide` (zones in four columns,
+  vertical dashed red boundary line labelled "Trust boundary" between LAN and Vendor cloud)
+  or `narrow` (viewBox 360 wide, zones stacked, horizontal boundary line before Vendor
+  cloud). Node labels wrap to two lines of at most 16 (wide) or 18 (narrow) characters and
+  end in `...` when cut; the text table has the full text. Edges that leave the same node
+  are offset slightly so parallel lines do not overlap.
+- `text_table(model)` returns the `<details class="diagram-table">` element; `diagram_html`
+  joins both SVGs and the table. IDs are `wide-...` and `narrow-...`.
+- CSS in `static/site.css`: `.edge-<kind>` for each kind, `.dg-*` for zones, nodes and the
+  boundary, and `.diagram-wide` / `.diagram-narrow` switched at 40rem.
 
 ## Visual system
 

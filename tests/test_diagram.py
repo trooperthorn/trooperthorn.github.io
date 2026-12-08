@@ -1,0 +1,258 @@
+"""Hero diagram tests: model, SVG variants, ids, text table and the pages that embed it."""
+
+import contextlib
+import io
+import re
+import shutil
+import tempfile
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+import build
+from sitelib import diagram, htmlrules
+
+REPO = Path(__file__).resolve().parent.parent
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "site_basic"
+KINDS = ("serial", "ble", "lan_tcp", "lan_udp", "cloud_https", "internal")
+
+
+def project(kind: str = "integration", tier: str = "featured", order: int = 1, **extra) -> dict:
+    return {"repo": extra.pop("repo", "ha_int_x"), "kind": kind, "tier": tier, "order": order,
+            "title": "X", **extra}  # fmt: skip
+
+
+def facts(repo: str = "ha_int_x", hacs: object = None, attested: object = None) -> dict:
+    entry: dict = {"paths": {}, "release": {}}
+    if hacs is not None:
+        entry["paths"]["hacs.json"] = hacs
+    if attested is not None:
+        entry["release"]["attested"] = attested
+    return {"repos": {repo: entry}}
+
+
+def transports(*kinds: str) -> list[dict]:
+    return [{"kind": k, "to": f"Far {k}"} for k in kinds]
+
+
+class Ids(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.ids: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        self.ids.extend(v for k, v in attrs if k == "id" and v is not None)
+
+
+def ids_of(markup: str) -> list[str]:
+    parser = Ids()
+    parser.feed(markup)
+    return parser.ids
+
+
+def full_model(**extra) -> dict:
+    items = {"a": project(transports=transports(*KINDS), **extra)}
+    return diagram.model(items, facts(), "featured")
+
+
+class ModelTest(unittest.TestCase):
+    def test_every_declared_transport_makes_exactly_one_edge_with_its_class(self):
+        mdl = full_model()
+        self.assertEqual(sorted(e["kind"] for e in mdl["edges"]), sorted(KINDS))
+        svg = diagram.render_svg(mdl, "wide")
+        for kind in KINDS:
+            self.assertEqual(svg.count(f'class="edge edge-{kind}"'), 1, kind)
+
+    def test_nodes_land_in_the_zone_for_their_kind(self):
+        mdl = full_model()
+        nodes = {n["id"]: n for n in mdl["nodes"]}
+        expected = {"serial": "devices", "ble": "devices", "internal": "host",
+                    "lan_tcp": "lan", "lan_udp": "lan", "cloud_https": "cloud"}  # fmt: skip
+        for edge in mdl["edges"]:
+            self.assertEqual(nodes[edge["dst"]]["zone"], expected[edge["kind"]])
+        zones = {z["id"]: z["nodes"] for z in mdl["zones"]}
+        for zone, ids in zones.items():
+            self.assertTrue(all(nodes[i]["zone"] == zone for i in ids))
+
+    def test_cards_attach_to_a_browser_node_in_the_lan(self):
+        items = {"c": project("card", transports=transports("lan_tcp"))}
+        mdl = diagram.model(items, facts(), "featured")
+        nodes = {n["id"]: n for n in mdl["nodes"]}
+        edge = mdl["edges"][0]
+        self.assertEqual(nodes[edge["src"]]["key"], "browser")
+        self.assertEqual(nodes[edge["src"]]["zone"], "lan")
+
+    def test_featured_scope_leaves_out_table_projects_and_all_scope_keeps_them(self):
+        items = {
+            "a": project(transports=transports("serial")),
+            "b": project(tier="table", repo="ha_int_y", transports=transports("ble")),
+        }
+        self.assertEqual([e["kind"] for e in diagram.model(items, facts(), "featured")["edges"]],
+                         ["serial"])  # fmt: skip
+        self.assertEqual([e["kind"] for e in diagram.model(items, facts(), "all")["edges"]],
+                         ["serial", "ble"])  # fmt: skip
+
+    def test_hacs_edge_only_when_hacs_json_is_true_for_an_integration_or_card(self):
+        for kind in ("integration", "card"):
+            items = {"a": project(kind)}
+            on = diagram.model(items, facts(hacs=True), "featured")
+            self.assertEqual([e["kind"] for e in on["edges"]], ["hacs"], kind)
+            self.assertEqual(on["edges"][0]["label"], "HACS: code, unsigned")
+        items = {"a": project()}
+        for value in (False, None):
+            off = diagram.model(items, facts(hacs=value), "featured")
+            self.assertEqual(off["edges"], [])
+        app = diagram.model({"a": project("app")}, facts(hacs=True), "featured")
+        self.assertEqual(app["edges"], [])
+
+    def test_hacs_edge_goes_from_github_into_core(self):
+        mdl = diagram.model({"a": project()}, facts(hacs=True), "featured")
+        nodes = {n["id"]: n for n in mdl["nodes"]}
+        edge = mdl["edges"][0]
+        self.assertEqual(nodes[edge["src"]]["label"], "GitHub")
+        self.assertEqual(nodes[edge["dst"]]["key"], "core")
+
+    def test_attested_edge_only_when_an_app_release_is_attested(self):
+        on = diagram.model({"a": project("app")}, facts(attested=True), "featured")
+        self.assertEqual([e["kind"] for e in on["edges"]], ["attested"])
+        self.assertEqual(on["edges"][0]["label"], "App image: attested")
+        nodes = {n["id"]: n for n in on["nodes"]}
+        self.assertEqual(nodes[on["edges"][0]["dst"]]["key"], "app")
+        for value in (False, None, "true"):
+            off = diagram.model({"a": project("app")}, facts(attested=value), "featured")
+            self.assertEqual(off["edges"], [])
+        integration = diagram.model({"a": project()}, facts(attested=True), "featured")
+        self.assertEqual(integration["edges"], [])
+
+    def test_empty_scope_still_has_core_and_four_zones(self):
+        mdl = diagram.model({}, {}, "featured")
+        self.assertEqual([z["id"] for z in mdl["zones"]], ["devices", "host", "lan", "cloud"])
+        self.assertEqual([n["key"] for n in mdl["nodes"]], ["core"])
+        for variant in ("wide", "narrow"):
+            self.assertIn("<svg", diagram.render_svg(mdl, variant))
+
+
+class SvgTest(unittest.TestCase):
+    def test_wide_and_narrow_viewboxes(self):
+        mdl = full_model()
+        self.assertIn('viewBox="0 0 600 440"', diagram.render_svg(mdl, "wide"))
+        narrow = diagram.render_svg(mdl, "narrow")
+        self.assertRegex(narrow, r'viewBox="0 0 360 \d+"')
+        self.assertEqual(
+            re.search(r'viewBox="0 0 (\d+) (\d+)"', narrow).group(1), "360"
+        )
+
+    def test_accessible_name_and_role(self):
+        for variant in ("wide", "narrow"):
+            svg = diagram.render_svg(full_model(), variant)
+            self.assertIn('role="img"', svg)
+            self.assertIn(f'aria-labelledby="{variant}-title"', svg)
+            self.assertIn(f'<title id="{variant}-title">', svg)
+
+    def test_wide_has_red_dashed_boundary_with_label(self):
+        svg = diagram.render_svg(full_model(), "wide")
+        self.assertIn('class="dg-boundary"', svg)
+        self.assertIn("Trust boundary</text>", svg)
+
+    def test_no_ids_repeat_across_both_variants(self):
+        mdl = diagram.model(
+            {"a": project(transports=transports(*KINDS)), "b": project("app", order=2)},
+            facts(attested=True), "featured",
+        )  # fmt: skip
+        found = ids_of(diagram.diagram_html(mdl))
+        self.assertEqual(len(found), len(set(found)))
+        wide = ids_of(diagram.render_svg(mdl, "wide"))
+        narrow = ids_of(diagram.render_svg(mdl, "narrow"))
+        self.assertTrue(all(i.startswith("wide") for i in wide))
+        self.assertTrue(all(i.startswith("narrow") for i in narrow))
+
+    def test_no_style_attribute_script_or_event_handler(self):
+        html_text = diagram.diagram_html(full_model())
+        page = htmlrules.parse_page(html_text)
+        self.assertEqual(htmlrules.check_no_script("x.html", page), [])
+        self.assertNotIn("style=", html_text)
+        self.assertNotIn("<script", html_text)
+
+    def test_labels_are_escaped(self):
+        items = {"a": project(transports=[{"kind": "lan_tcp", "to": "<b>&\"x\"</b>"}])}
+        html_text = diagram.diagram_html(diagram.model(items, facts(), "featured"))
+        self.assertNotIn("<b>", html_text)
+        self.assertIn("&lt;b&gt;", html_text)
+
+    def test_long_labels_are_wrapped_to_fit_the_zone(self):
+        long = "A very long vendor cloud service name that cannot fit"
+        items = {"a": project(transports=[{"kind": "cloud_https", "to": long}])}
+        mdl = diagram.model(items, facts(), "featured")
+        for variant, width in (("wide", diagram.WIDE_LINE), ("narrow", diagram.NARROW_LINE)):
+            svg = diagram.render_svg(mdl, variant)
+            labels = re.findall(r'class="dg-label"[^>]*>([^<]*)<', svg)
+            self.assertTrue(all(len(text) <= width for text in labels), labels)
+        self.assertEqual(diagram.wrap("one two three", 7), ["one two", "three"])
+        self.assertTrue(diagram.wrap("x" * 40, 10, 1)[0].endswith("..."))
+
+    def test_unknown_variant_is_rejected(self):
+        with self.assertRaises(ValueError):
+            diagram.render_svg(full_model(), "huge")
+
+    def test_many_parallel_edges_stay_inside_their_nodes(self):
+        items = {"a": project(transports=[{"kind": "lan_tcp", "to": "Dev"}] * 6)}
+        svg = diagram.render_svg(diagram.model(items, facts(), "featured"), "wide")
+        self.assertEqual(svg.count('class="edge edge-lan_tcp"'), 6)
+
+
+class TextTableTest(unittest.TestCase):
+    def test_table_lists_every_edge(self):
+        mdl = diagram.model(
+            {"a": project(transports=transports(*KINDS) + [{"kind": "lan_tcp", "to": "Two"}])},
+            facts(hacs=True), "featured",
+        )  # fmt: skip
+        table = diagram.text_table(mdl)
+        self.assertTrue(table.startswith("<details"))
+        body = table.split("<tbody>")[1]
+        self.assertEqual(body.count("<tr>"), len(mdl["edges"]))
+        for edge in mdl["edges"]:
+            self.assertIn(diagram.esc(edge["label"]), body)
+        self.assertIn("HACS: code, unsigned", body)
+
+    def test_aux_edge_is_noted_and_empty_model_says_so(self):
+        items = {"a": project(transports=[{"kind": "cloud_https", "to": "NVD", "aux": True}])}
+        table = diagram.text_table(diagram.model(items, facts(), "featured"))
+        self.assertIn("Not implied by the manifest", table)
+        self.assertIn("No connections", diagram.text_table(diagram.model({}, {}, "featured")))
+
+
+class PageTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name) / "site"
+        shutil.copytree(FIXTURE, self.root)
+        shutil.copytree(REPO / "static", self.root / "static")
+        shutil.copytree(REPO / "templates", self.root / "templates")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build.main(["--root", str(self.root)]), 0)
+        self.dist = self.root / "dist"
+
+    def test_index_and_security_embed_both_variants_and_the_table(self):
+        for name in ("index.html", "security.html"):
+            text = (self.dist / name).read_text(encoding="utf-8")
+            self.assertIn('class="diagram diagram-wide"', text, name)
+            self.assertIn('class="diagram diagram-narrow"', text, name)
+            self.assertIn('class="diagram-table"', text, name)
+            self.assertEqual(text.count("edge edge-serial"), 2, name)
+
+    def test_no_two_elements_on_a_page_share_an_id(self):
+        for path in self.dist.rglob("*.html"):
+            found = ids_of(path.read_text(encoding="utf-8"))
+            self.assertEqual(len(found), len(set(found)), path.name)
+
+    def test_stylesheet_styles_every_edge_kind_and_switches_variants(self):
+        css = (REPO / "static" / "site.css").read_text(encoding="utf-8")
+        for kind in (*KINDS, "hacs", "attested"):
+            self.assertIn(f".edge-{kind}", css)
+        self.assertIn(".diagram-narrow", css)
+        self.assertIn(".dg-boundary", css)
+
+
+if __name__ == "__main__":
+    unittest.main()

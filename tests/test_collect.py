@@ -158,6 +158,7 @@ class CollectOutputTest(CollectCase):
                 "custom_components/demo/ws.py": True,
                 "docs/decisions/001-serial.md": True,
                 "docs/security.md": True,
+                "hacs.json": False,
                 "tests/test_ws.py": True,
             },
         )

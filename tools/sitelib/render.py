@@ -7,7 +7,7 @@ from string import Template
 from typing import Any
 from urllib.parse import quote
 
-from sitelib import content, markup
+from sitelib import content, diagram, markup
 from sitelib.problems import Problem
 from sitelib.tokens import Resolver
 
@@ -86,7 +86,6 @@ class Context:
     facts: dict[str, Any]
     resolver: Resolver
     template: Template
-    diagram: str = ""
     problems: list[Problem] = field(default_factory=list)
 
     def prose(self, text: str, file: str) -> str:
@@ -281,17 +280,22 @@ def contact_links(ctx: Context) -> list[str]:
     return [first, second]
 
 
+def diagram_html(ctx: Context, scope: str) -> str:
+    """The trust-boundary diagram and its text table for 'featured' or 'all' projects."""
+    return diagram.diagram_html(diagram.model(ctx.projects, ctx.facts, scope))
+
+
 def hero_html(ctx: Context) -> str:
     person = ctx.site["person"]
     pitch = ctx.prose(ctx.site["copy"]["pitch"], "content/site.toml")
     facts = "".join(f"<li>{line}</li>" for line in fact_lines(ctx))
-    diagram = f'<div class="hero-diagram">{ctx.diagram}</div>' if ctx.diagram else ""
+    figure = f'<div class="hero-diagram">{diagram_html(ctx, "featured")}</div>'
     return (
         '<section class="hero" aria-labelledby="top">\n'
         f'<h1 id="top">{esc(person["name"])}</h1>\n'
         f'<p class="role">{esc(person["role"])}</p>\n<p class="pitch">{pitch}</p>\n'
         f'<ul class="facts">{facts}</ul>\n'
-        f'<p class="actions">{" ".join(contact_links(ctx))}</p>\n{diagram}\n</section>'
+        f'<p class="actions">{" ".join(contact_links(ctx))}</p>\n{figure}\n</section>'
     )
 
 

@@ -92,3 +92,35 @@ th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.6rem; border-b
   table.stack td { border: 0; padding: 0.15rem 0; }
   table.stack td::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 600; }
 }
+
+/* Trust-boundary diagram: classes only, one variant per breakpoint. */
+.diagram { display: block; width: 100%; height: auto; max-width: 40rem; }
+.diagram-narrow { display: none; max-width: 22.5rem; }
+@media (max-width: 40rem) {
+  .diagram-wide { display: none; }
+  .diagram-narrow { display: block; }
+}
+.dg-zone { fill: none; stroke: var(--rule-strong); stroke-width: 1; }
+.dg-zone-label { fill: var(--muted); font-size: 11px; font-weight: 600; }
+.diagram-narrow .dg-zone-label { font-size: 14px; }
+.dg-box { fill: var(--bg); stroke: var(--ink); stroke-width: 1; }
+.dg-label { fill: var(--ink); font-size: 11px; }
+.diagram-narrow .dg-label { font-size: 14px; }
+.dg-boundary { stroke: var(--boundary); stroke-width: 2; stroke-dasharray: 6 4; }
+.dg-boundary-label { fill: var(--boundary); font-size: 11px; font-weight: 600; }
+.diagram-narrow .dg-boundary-label { font-size: 14px; }
+.dg-edge-label { fill: var(--ink); font-size: 10px; paint-order: stroke; stroke: var(--bg); stroke-width: 3; }
+.diagram-narrow .dg-edge-label { font-size: 14px; }
+.dg-arrowhead { fill: var(--ink); }
+.edge-line, .edge-extra { fill: none; stroke: var(--ink); }
+.edge-serial .edge-line { stroke-width: 4; }
+.edge-serial .edge-extra { stroke: var(--bg); stroke-width: 6; stroke-dasharray: 1 12; }
+.edge-ble .edge-line { stroke-width: 1.5; stroke-dasharray: 1 4; stroke-linecap: round; }
+.edge-lan_tcp .edge-line { stroke-width: 1; }
+.edge-lan_udp .edge-line { stroke-width: 1.5; stroke-dasharray: 12 5; }
+.edge-cloud_https .edge-line { stroke-width: 5; }
+.edge-cloud_https .edge-extra { stroke: var(--bg); stroke-width: 2; }
+.edge-internal .edge-line { stroke-width: 1; }
+.edge-hacs .edge-line, .edge-attested .edge-line { stroke-width: 1.5; stroke-dasharray: 3 3; }
+.edge-attested .edge-line { stroke-dasharray: none; stroke-width: 2; }
+.diagram-table { margin-top: 0.5rem; }
