@@ -1,7 +1,7 @@
 # Tool configuration only. The site has no Python package and no dependencies.
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S"]

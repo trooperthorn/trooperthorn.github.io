@@ -21,7 +21,7 @@ should not, or the output breaks the site's own security policy.
 | Check the built output | `python tools/check.py --post` | no |
 | Preview | `python -m http.server -d dist 8000` | no |
 
-Everything is Python standard library, version 3.11 or later. There is nothing
+Everything is Python standard library, version 3.14. There is nothing
 to install.
 
 Tests:

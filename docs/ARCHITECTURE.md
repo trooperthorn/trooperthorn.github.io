@@ -14,7 +14,7 @@ pinned commit.
 
 1. **Python standard library only.** `tomllib`, `json`, `ast`, `re`, `hashlib`,
    `html`, `string`, `subprocess`, `urllib`, `tempfile`, `pathlib`. No
-   `requirements.txt`, no third-party packages, Python 3.11 or later.
+   `requirements.txt`, no third-party packages, Python 3.14.
 2. **The collector is the only network stage.** `tools/collect.py` talks to
    GitHub. `check.py` and `build.py` are offline and read only `content/`,
    `data/`, `templates/` and `static/`.
@@ -809,8 +809,8 @@ All actions pinned to full commit SHAs with a version comment; top-level
 through `env`, never inside a `run:` script. `tests/test_workflows.py` enforces
 these rules line by line, so a change that breaks one fails the unit tests.
 
-- `ci.yml` (pull request, push to main; `contents: read`): on Python 3.11 (the
-  floor) and 3.14, unittest, ruff (installed with `--require-hashes` from
+- `ci.yml` (pull request, push to main; `contents: read`): on Python 3.14,
+  unittest, ruff (installed with `--require-hashes` from
   `.github/ruff-requirements.txt`), `check --pre`, build, `check --post`, build
   again into `$RUNNER_TEMP`, and `diff -r` of the two builds.
 - `deploy.yml` (push to main, manual; concurrency group `pages`, never
