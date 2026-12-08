@@ -637,9 +637,19 @@ the summary does not carry:
 
 ### `tools/drift.py`
 
-`python tools/drift.py <old facts.json> <new facts.json>` prints a Markdown
-report of every token used in content whose value changed (old, new, and the
-sentence it renders in). The refresh workflow uses it as the pull request body.
+`python tools/drift.py <old facts.json> <new facts.json> [--root <repo root>]`
+prints a Markdown report to stdout. The table lists, for every use of a
+`{n:...}` token in prose whose resolved value differs between the two facts
+files, the token, old value, new value, and the content file and field it
+renders in (`missing` when a token no longer resolves). Rows are sorted by
+token, file, field. Sections follow, only when non-empty: repositories whose
+`sha` changed (7-character short shas), and repositories added to or removed
+from `public_repos` (facts hold only public repositories, so private names
+cannot appear). When no token value changed the table is replaced by the line
+`No rendered numbers changed.`. Output is deterministic and ASCII-dash only.
+Exit 0 on success; exit 1 with a message on stderr if a facts file or the
+content cannot be read. The refresh workflow uses the output as the pull
+request body.
 
 ## Pages
 
