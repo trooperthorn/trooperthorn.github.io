@@ -66,7 +66,7 @@ def run_pre(root: Path, strict: bool = False, now: datetime | None = None) -> li
     problems += prerules.check_claim_scope(projects)
     problems += prerules.check_known_limits(projects)
     if facts is not None:
-        problems += estate.check_complete(projects, excluded, facts)
+        problems += estate.check_complete(site, projects, excluded, facts)
         problems += estate.check_link(site, projects, excluded, facts)
         problems += estate.check_diagram(projects, facts)
         problems += estate.check_image_hash(projects, facts)

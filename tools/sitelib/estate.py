@@ -45,8 +45,23 @@ def _string_list(value: Any) -> list[str]:
     return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
 
 
-def check_complete(projects: Any, excluded: Any, facts: dict[str, Any]) -> list[Problem]:
-    """Every public repository is shown or excluded, never both; excluded must be public."""
+def _unpublished_self(site: Any, excluded: Any) -> set[str]:
+    """The site's own repository when excluded.toml lists it with reason 'self'."""
+    person = site.get("person") if isinstance(site, dict) else None
+    repo = person.get("site_repo") if isinstance(person, dict) else None
+    listed = any(
+        item.get("name") == repo and item.get("reason") == "self" for item in _dicts(excluded)
+    )
+    return {repo} if isinstance(repo, str) and listed else set()
+
+
+def check_complete(
+    site: Any, projects: Any, excluded: Any, facts: dict[str, Any]
+) -> list[Problem]:
+    """Every public repository is shown or excluded, never both; excluded must be public.
+
+    The site's own repository may be excluded as 'self' before its first publish.
+    """
     public = set(_string_list(facts.get("public_repos")))
     shown, hidden = _shown(projects), _excluded(excluded)
     file = "content/excluded.toml"
@@ -57,7 +72,7 @@ def check_complete(projects: Any, excluded: Any, facts: dict[str, Any]) -> list[
     for repo in sorted(set(hidden) & set(shown)):
         message = f"repository '{repo}' is both shown and excluded"
         problems.append(Problem("COMPLETE", file, message))
-    for repo in sorted(set(hidden) - public):
+    for repo in sorted(set(hidden) - public - _unpublished_self(site, excluded)):
         message = f"excluded repository '{repo}' is not in public_repos"
         problems.append(Problem("COMPLETE", file, message))
     for repo, slug in sorted(shown.items()):

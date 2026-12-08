@@ -292,8 +292,37 @@ def load_content(root: Path) -> tuple[dict[str, Any], list[Problem]]:
             problems.append(Problem(RULE, rel, message))
             continue
         projects[path.stem] = _load_checked(path, rel, PROJECT_SPEC, _tier_errors, problems)
+    problems.extend(rank_problems(projects))
     data = {"site": site, "projects": projects, "excluded": excluded.get("repo", [])}
     return data, problems
+
+
+def _ranked_claims(projects: dict[str, Any]) -> Iterator[tuple[str, dict[str, Any]]]:
+    for slug in sorted(projects):
+        claims = projects[slug].get("claim")
+        for claim in claims if isinstance(claims, list) else []:
+            if isinstance(claim, dict) and _is_int(claim.get("rank")):
+                yield slug, claim
+
+
+def rank_problems(projects: dict[str, Any]) -> list[Problem]:
+    """Only enforced claims carry a rank, and each rank is used by one claim site-wide."""
+    problems: list[Problem] = []
+    owners: dict[int, list[str]] = {}
+    for slug, claim in _ranked_claims(projects):
+        file = project_file(slug)
+        if claim.get("status") not in STATUSES:
+            continue  # the bad status is reported already
+        if claim.get("status") != "enforced":
+            message = f"claim '{claim.get('id')}' has a rank but is not enforced"
+            problems.append(Problem(RULE, file, message))
+            continue
+        owners.setdefault(claim["rank"], []).append(file)
+    for rank, files in sorted(owners.items()):
+        if len(files) > 1:
+            message = f"rank {rank} is used by more than one claim: {', '.join(files)}"
+            problems.append(Problem(RULE, files[0], message))
+    return problems
 
 
 def project_file(slug: str) -> str:

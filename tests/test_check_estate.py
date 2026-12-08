@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import check
-from sitelib import assets
+from sitelib import assets, content
 
 from tests.test_check_pre import DEMO, PreCase, run
 
@@ -282,3 +282,59 @@ class FreshTest(EstateCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+FORK = "content/projects/demo-fork.toml"
+EXTRA_CLAIM = (
+    '\n[[claim]]\nid = "extra"\ncontrol = "audit"\nstatus = "{status}"\n'
+    'text = "Extra."\nrank = {rank}\n'
+)
+
+
+class RankTest(EstateCase):
+    def add_claim(self, rel: str, status: str, rank: int) -> None:
+        path = self.root / rel
+        text = path.read_text(encoding="utf-8") + EXTRA_CLAIM.format(status=status, rank=rank)
+        path.write_text(text, encoding="utf-8", newline="\n")
+
+    def test_duplicate_rank_across_projects_is_one_schema_problem(self):
+        self.add_claim(FORK, "enforced", 1)  # the demo panel already holds rank 1
+        _, problems = content.load_content(self.root)
+        self.assertEqual([p.rule for p in problems], ["SCHEMA"])
+        self.assertIn(DEMO, problems[0].message)
+        self.assertIn(FORK, problems[0].message)
+
+    def test_rank_on_best_effort_claim_is_one_schema_problem(self):
+        self.add_claim(FORK, "best_effort", 2)
+        lines = self.assert_only("SCHEMA")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("not enforced", lines[0])
+
+    def test_unique_ranks_pass(self):
+        _, problems = content.load_content(self.root)
+        self.assertEqual(problems, [])
+
+
+class SelfExcludedTest(EstateCase):
+    def exclude(self, name: str, reason: str) -> None:
+        path = self.root / "content" / "excluded.toml"
+        entry = f'\n[[repo]]\nname = "{name}"\nreason = "{reason}"\n'
+        text = path.read_text(encoding="utf-8") + entry
+        path.write_text(text, encoding="utf-8", newline="\n")
+
+    def test_self_entry_for_unpublished_site_repo_passes(self):
+        self.exclude("trooperthorn.github.io", "self")
+        self.assertEqual(run(self.root), (0, []))
+
+    def test_self_entry_for_another_name_fails(self):
+        self.exclude("some_other_repo", "self")
+        lines = self.assert_only("COMPLETE")
+        self.assertIn("some_other_repo", lines[0])
+
+    def test_ordinary_excluded_repo_absent_from_public_repos_fails(self):
+        self.exclude("ha_int_gone", "scaffold")
+        self.assertIn("ha_int_gone", self.assert_only("COMPLETE")[0])
+
+    def test_site_repo_with_other_reason_fails(self):
+        self.exclude("trooperthorn.github.io", "scaffold")
+        self.assert_only("COMPLETE")

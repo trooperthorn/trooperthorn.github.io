@@ -167,7 +167,10 @@ Claim: `{id, control, status, text, code?, test?, scope?, verify?, rank?}`
   either quote style).
 - `scope`: required for `advisory` and `intent`; states the limit of the claim.
 - `verify`: required for `unverified`; states how it would be verified.
-- `rank`: optional 1 to 5; ranked `enforced` claims appear on the index.
+- `rank`: optional 1 to 5; ranked `enforced` claims appear on the index. Only
+  `enforced` claims may carry a rank, and each rank is used by at most one claim
+  across all projects. A rank on any other status, or a rank shared by two claims,
+  is a `SCHEMA` problem; the duplicate message names every file that uses the rank.
 
 ### Status vocabulary
 
@@ -554,7 +557,7 @@ Pre-build rules:
 | `CLAIM-ENFORCED` | An `enforced` claim has `code` and `test`, and both anchors resolved in `facts.json`. |
 | `CLAIM-SCOPE` | `advisory` and `intent` claims have `scope`; `unverified` claims have `verify`. |
 | `KNOWN-LIMITS` | Featured projects have non-empty `known_limits`. |
-| `COMPLETE` | Every repository in `facts.public_repos` is either shown or in `excluded.toml`; nothing is both; nothing in `excluded.toml` is absent from `public_repos`. |
+| `COMPLETE` | Every repository in `facts.public_repos` is either shown or in `excluded.toml`; nothing is both; nothing in `excluded.toml` is absent from `public_repos`, except an entry with reason `self` whose name equals `person.site_repo` (the site's own repository before its first publish). |
 | `LINK` | No link targets an excluded repository, a path missing at the pinned SHA, a path with a hygiene finding, or a decision anchor that is not a heading; markup links use allowlisted hosts. |
 | `DIAGRAM` | For integrations with a manifest: a `cloud_*` iot_class needs a `cloud_https` transport; a `local_*` iot_class has no `cloud_https` transport unless `aux = true`; `serialx` or `pyserial` in requirements needs a `serial` transport; `bluetooth_adapters` in dependencies needs a `ble` transport. |
 | `IMAGE-HASH` | Each `[[image]]` sha256 equals the hash in `facts.json`. |
