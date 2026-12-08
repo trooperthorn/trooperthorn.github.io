@@ -1,0 +1,4 @@
+/* Print: a plain resume-style summary. Final print layout comes with the visual phase. */
+.site-header nav, .skip, .hero-diagram, footer nav { display: none; }
+body { color: #000000; background: #ffffff; }
+a { color: #000000; text-decoration: none; }

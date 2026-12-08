@@ -597,6 +597,42 @@ All internal links are root-absolute (`/static/site.css`). Every value is
 HTML-escaped; prose passes through `sitelib/markup.py`. SVG diagrams use classes
 only (no `style` attributes) so the CSP holds.
 
+Implemented: `python tools/build.py [--out dist] [--root <repo root>]`; a relative
+`--out` is resolved against the root. `build.build(root, out)` returns every problem
+at once and `main` prints them as `<RULE> <file>: <message>` and exits 1. Details that
+the summary does not carry:
+
+- Modules: `sitelib/render.py` (context, helpers, page frame, index and 404),
+  `sitelib/render_project.py` (project pages and the claim list item shared with the
+  register), `sitelib/render_policy.py` (`security.html` and `method.html`) and
+  `sitelib/promote.py`. `templates/base.html` is a `string.Template` with the head
+  order from the Pages section, the skip link, header nav, `<main>` and footer.
+- Content or facts that fail to load, a missing template, a prose problem (`TOKEN`,
+  `LINK`) or a `PROMOTE` problem fails the build and leaves no `dist/`. A pre-existing
+  output folder is replaced only when it is empty or holds a `.nojekyll` marker; anything
+  else is a `BUILD` problem.
+- Promotion (`promote.apply_promotions(projects, facts)`, input not modified): a
+  non-featured project whose `promote.when_paths` are all `true` in
+  `facts.repos.<repo>.paths` becomes featured with the `order` of `promote.replaces`,
+  and that project drops to `table` (keeping its `group`, or the group implied by its
+  kind and origin). Any missing or `false` path leaves everything unchanged. A promotion
+  whose target is absent or not featured, or whose project lacks `problem`, `why`,
+  `built` or `known_limits`, is skipped and reported as a `PROMOTE` problem.
+- Pages: featured projects get `projects/<slug>.html`; table and footnote projects appear
+  only in the index. The everything-else table is one table per group with `data-label`
+  attributes on cells and the CSS class `stack`, which stacks rows as definition-like
+  blocks under 40rem. The controls matrix cells hold an `aria-hidden` symbol plus a
+  `visually-hidden` word. The threat-model index lists `docs` entries whose label contains
+  "threat model". With `ai.disclosure = "off"` the How I build section, the authorship
+  totals and the per-project authorship line are omitted.
+- Output: text files from `static/` are copied with CRLF normalised to LF; `data/images/`
+  goes to `images/`; `facts.json` is a copy of `data/facts.json`; `SHA256SUMS` uses the
+  `sha256sum -c` format, sorted by path, and does not list itself.
+- The hero diagram (`sitelib/diagram.py`) is a later slice. Until then `Context.diagram`
+  is empty and the pages omit the diagram.
+- `static/site.css` is a minimal stylesheet that defines the custom properties the
+  `CONTRAST` rule reads; final styling comes in the visual phase.
+
 ### `tools/drift.py`
 
 `python tools/drift.py <old facts.json> <new facts.json>` prints a Markdown

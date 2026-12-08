@@ -60,5 +60,5 @@ scope = "No test asserts this yet."
 [[image]]
 path = "Screenshots/main-ui.png"
 alt = "Main panel view"
-sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+sha256 = "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5"
 reviewed = true

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<meta name="description" content="$description">
+<meta property="og:title" content="$title">
+<meta property="og:description" content="$description">
+<meta property="og:url" content="$url">
+<meta property="og:type" content="$og_type">
+<link rel="stylesheet" href="/static/site.css">
+<link rel="stylesheet" href="/static/print.css" media="print">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+<a class="brand" href="/">$name</a>
+<nav aria-label="Primary">
+$nav
+</nav>
+</header>
+<main id="main">
+$body
+</main>
+<footer class="site-footer">
+$footer
+</footer>
+</body>
+</html>

@@ -1,0 +1,428 @@
+"""Build tests: the fixture site builds every documented file, passes the gate, and is stable."""
+
+import contextlib
+import hashlib
+import io
+import json
+import shutil
+import tempfile
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+import build
+import check
+from sitelib import assets, htmlrules, promote
+
+REPO = Path(__file__).resolve().parent.parent
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "site_basic"
+XSS = "<script>alert(1)</script>"
+ESCAPED_XSS = "&lt;script&gt;alert(1)&lt;/script&gt;"
+EXPECTED_FILES = {
+    ".nojekyll",
+    "404.html",
+    "SHA256SUMS",
+    "facts.json",
+    "images/ha_int_demo/Screenshots/main-ui.png",
+    "index.html",
+    "method.html",
+    "projects/demo-panel.html",
+    "security.html",
+    "static/favicon.svg",
+    "static/print.css",
+    "static/site.css",
+}
+NEW_PROJECT = """repo = "ha_int_new"
+title = "New Panel"
+kind = "integration"
+origin = "original"
+tier = "table"
+order = 9
+group = "integrations"
+summary = "A newer project that is waiting for its documents."
+problem = "Readers need a second example."
+why = "It proves promotion works."
+built = ["A thing."]
+known_limits = ["Nothing is shipped yet."]
+
+[promote]
+when_paths = ["docs/security.md", "docs/threat-model.md"]
+replaces = "demo-panel"
+"""
+
+
+def run_build(root: Path, *flags: str) -> tuple[int, list[str]]:
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+        code = build.main(["--root", str(root), *flags])
+    return code, out.getvalue().splitlines()
+
+
+def tree_bytes(folder: Path) -> dict[str, bytes]:
+    return {
+        p.relative_to(folder).as_posix(): p.read_bytes() for p in folder.rglob("*") if p.is_file()
+    }
+
+
+class LinkCollector(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.links: list[tuple[str, str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        for name, value in attrs:
+            if name in ("href", "src") and value is not None:
+                self.links.append((tag, value))
+
+
+class SiteCase(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name) / "site"
+        shutil.copytree(FIXTURE, self.root)
+        shutil.copytree(REPO / "static", self.root / "static")
+        shutil.copytree(REPO / "templates", self.root / "templates")
+        self.dist = self.root / "dist"
+
+    def edit(self, rel: str, old: str, new: str) -> None:
+        path = self.root / rel
+        text = path.read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, new, 1), encoding="utf-8", newline="\n")
+
+    def build_ok(self) -> None:
+        code, lines = run_build(self.root)
+        self.assertEqual((code, lines), (0, []))
+
+    def read(self, rel: str) -> str:
+        return (self.dist / rel).read_text(encoding="utf-8")
+
+    def html_files(self) -> list[Path]:
+        return sorted(self.dist.rglob("*.html"))
+
+    def load_facts(self) -> dict:
+        return json.loads((self.root / "data" / "facts.json").read_text(encoding="utf-8"))
+
+    def save_facts(self, facts: dict) -> None:
+        text = json.dumps(facts, indent=2, sort_keys=True) + "\n"
+        (self.root / "data" / "facts.json").write_text(text, encoding="utf-8", newline="\n")
+
+    def add_new_project(self, paths: dict[str, bool]) -> None:
+        (self.root / "content" / "projects" / "demo-new.toml").write_text(
+            NEW_PROJECT, encoding="utf-8", newline="\n"
+        )
+        facts = self.load_facts()
+        facts["repos"]["ha_int_new"] = {"html_url": "https://github.com/trooperthorn/ha_int_new"}
+        facts["repos"]["ha_int_new"]["paths"] = paths
+        facts["public_repos"].append("ha_int_new")
+        self.save_facts(facts)
+
+
+class OutputTest(SiteCase):
+    def test_every_documented_file_is_written(self):
+        self.build_ok()
+        found = {p.relative_to(self.dist).as_posix() for p in self.dist.rglob("*") if p.is_file()}
+        self.assertEqual(found, EXPECTED_FILES)
+
+    def test_post_check_and_pre_check_pass_on_output(self):
+        self.build_ok()
+        self.assertEqual(check.run_post(self.root, strict=True), [])
+        self.assertEqual(check.run_pre(self.root), [])
+
+    def test_two_builds_are_byte_identical(self):
+        self.build_ok()
+        self.assertEqual(run_build(self.root, "--out", "second"), (0, []))
+        self.assertEqual(tree_bytes(self.dist), tree_bytes(self.root / "second"))
+
+    def test_rebuild_over_previous_build_is_identical(self):
+        self.build_ok()
+        first = tree_bytes(self.dist)
+        (self.dist / "stale.html").write_text("old", encoding="utf-8")
+        self.build_ok()
+        self.assertEqual(tree_bytes(self.dist), first)
+
+    def test_output_has_lf_line_endings_and_no_timestamps_but_collected_at(self):
+        self.build_ok()
+        for path in self.dist.rglob("*"):
+            if path.is_file() and path.suffix in {".html", ".css", ".svg", ".json"}:
+                self.assertNotIn(b"\r", path.read_bytes(), path.name)
+        self.assertIn("2026-12-06", self.read("index.html"))
+
+    def test_crlf_static_files_are_normalized(self):
+        css = self.root / "static" / "site.css"
+        css.write_bytes(css.read_bytes().replace(b"\n", b"\r\n"))
+        self.build_ok()
+        self.assertNotIn(b"\r", (self.dist / "static" / "site.css").read_bytes())
+
+    def test_head_follows_the_documented_order(self):
+        self.build_ok()
+        page = htmlrules.parse_page(self.read("index.html"))
+        keys = []
+        for tag, attrs in page.head_tags:
+            label = "charset" if "charset" in attrs else ""
+            for name in ("http-equiv", "name", "property", "rel"):
+                label = label or attrs.get(name, "")
+            keys.append(f"{tag}:{label}")
+        self.assertEqual(
+            keys,
+            [
+                "meta:charset", "meta:Content-Security-Policy", "meta:referrer", "meta:viewport",
+                "title:", "meta:description", "meta:og:title", "meta:og:description",
+                "meta:og:url", "meta:og:type", "link:stylesheet", "link:stylesheet", "link:icon",
+            ],
+        )  # fmt: skip
+
+    def test_bundled_stylesheet_passes_the_contrast_rule(self):
+        self.assertEqual(assets.check_contrast(REPO), [])
+
+
+class ContentTest(SiteCase):
+    def test_featured_projects_get_pages_and_table_projects_do_not(self):
+        self.build_ok()
+        self.assertTrue((self.dist / "projects" / "demo-panel.html").is_file())
+        self.assertFalse((self.dist / "projects" / "demo-fork.html").exists())
+        index = self.read("index.html")
+        self.assertIn('href="/projects/demo-panel.html"', index)
+        self.assertNotIn("demo-fork.html", index)
+
+    def test_table_project_is_in_a_stacked_group_table_with_labels(self):
+        self.build_ok()
+        index = self.read("index.html")
+        self.assertIn('<table class="stack">', index)
+        self.assertIn("<caption>Forks</caption>", index)
+        self.assertIn('data-label="What it does"', index)
+        self.assertIn("Demo Fork", index)
+
+    def test_index_shows_numbers_from_facts_and_ranked_claim(self):
+        self.build_ok()
+        index = self.read("index.html")
+        self.assertIn('<span class="num">2</span> repositories shown', index)
+        self.assertIn("/security.html#claim-demo-panel-ws-gating", index)
+        self.assertIn("(self-reported)", index)
+
+    def test_security_page_has_register_matrix_and_threat_models(self):
+        self.edit("content/projects/demo-panel.toml", "Security notes", "Threat model")
+        self.build_ok()
+        page = self.read("security.html")
+        self.assertIn("<h3>Access control</h3>", page)
+        self.assertIn("<h3>Audit and logging</h3>", page)
+        self.assertIn('<span class="visually-hidden">Yes</span>', page)
+        self.assertIn('<span class="visually-hidden">No</span>', page)
+        self.assertIn("Enforced", page)
+        self.assertIn("Unverified", page)
+        threats = page.split('id="threat-models-h"')[1].split("</section>")[0]
+        self.assertIn(">Threat model</a>", threats)
+
+    def test_security_page_without_threat_models_says_so(self):
+        self.build_ok()
+        self.assertIn("No threat models are published yet.", self.read("security.html"))
+
+    def test_method_page_has_verification_commands_and_authorship(self):
+        self.build_ok()
+        page = self.read("method.html")
+        self.assertIn(
+            "gh attestation verify SHA256SUMS --repo trooperthorn/trooperthorn.github.io", page
+        )
+        self.assertIn("sha256sum -c SHA256SUMS", page)
+        self.assertIn("<code>ha_int_scratch</code>", page)
+        self.assertIn("Authorship totals", page)
+
+    def test_ai_disclosure_off_hides_process_and_authorship(self):
+        self.edit("content/site.toml", 'disclosure = "process"', 'disclosure = "off"')
+        self.build_ok()
+        self.assertNotIn("How I build", self.read("index.html"))
+        self.assertNotIn("Authorship totals", self.read("method.html"))
+        self.assertNotIn("Commit authorship", self.read("projects/demo-panel.html"))
+
+    def test_404_uses_root_absolute_links_only(self):
+        self.build_ok()
+        collector = LinkCollector()
+        collector.feed(self.read("404.html"))
+        for _, value in collector.links:
+            self.assertTrue(value.startswith(("/", "#", "https://")), value)
+
+
+class EscapingTest(SiteCase):
+    def test_script_in_content_and_facts_is_escaped_in_every_page(self):
+        self.edit("content/site.toml", 'name = "Pat Example"', f'name = "Pat {XSS}"')
+        self.edit("content/site.toml", 'role = "Solutions Architect"', f'role = "Role {XSS}"')
+        self.edit("content/site.toml", "careful", f"careful {XSS}")
+        self.edit("content/site.toml", "Agents draft", f"{XSS} Agents draft")
+        self.edit("content/site.toml", "First paragraph.", f"First {XSS}")
+        self.edit("content/site.toml", "Facts come from", f"{XSS} Facts come from")
+        self.edit("content/site.toml", 'role = "Engineer"', f'role = "Eng {XSS}"')
+        self.edit("content/site.toml", 'org = "Example Corp"', f'org = "Org {XSS}"')
+        self.edit("content/site.toml", 'note = "Self-reported."', f'note = "Note {XSS}"')
+        self.edit("content/site.toml", "pat@example.com", f"pat{XSS}@example.com")
+        self.edit("content/site.toml", 'in/example"\nemail', f'in/example?{XSS}"\nemail')
+        panel = "content/projects/demo-panel.toml"
+        self.edit(panel, 'title = "Demo Panel"', f'title = "Panel {XSS}"')
+        self.edit(panel, "A reader task", f"{XSS} A reader task")
+        self.edit(panel, "Only one panel", f"{XSS} Only one panel")
+        self.edit(panel, "The panel has no", f"{XSS} The panel has no")
+        self.edit(panel, "It shows serial", f"{XSS} It shows serial")
+        self.edit(panel, "Logs are meant", f"{XSS} Logs are meant")
+        self.edit(panel, "No test asserts", f"{XSS} No test asserts")
+        self.edit(panel, "Main panel view", f"View {XSS}")
+        self.edit(panel, "Why serial", f"Serial {XSS}")
+        self.edit("content/projects/demo-fork.toml", 'title = "Demo Fork"', f'title = "Fork {XSS}"')
+        self.edit("content/projects/demo-fork.toml", "A fork that", f"{XSS} A fork that")
+        facts = self.load_facts()
+        demo = facts["repos"]["ha_int_demo"]
+        demo["release"]["tag"] = f"v1{XSS}"
+        demo["license_holders"].append(f"Holder {XSS}")
+        demo["quality"] = {"done": 1, "exempt": 0, "todo": 0}
+        demo["tests"]["method"] = f"method {XSS}"
+        demo["release"]["assets"][1]["name"] = f"asset{XSS}"
+        facts["repos"]["ha_int_demo_fork"]["fork"]["parent"] = f"up/{XSS}"
+        facts["collected_at"] = f"2026-12-06{XSS}"
+        self.save_facts(facts)
+        code, lines = run_build(self.root)
+        self.assertEqual(code, 0, lines)
+        text = ""
+        for path in self.html_files():
+            body = path.read_text(encoding="utf-8")
+            self.assertNotIn("<script", body, path.name)
+            self.assertNotIn("alert(1)</", body, path.name)
+            text += body
+        for fragment in ("Panel ", "Pat ", "Role ", "Fork ", "Holder ", "method ", "asset"):
+            self.assertIn(fragment + ESCAPED_XSS.split("alert")[0], text, fragment)
+        self.assertIn(ESCAPED_XSS, self.read("index.html"))
+        self.assertIn(ESCAPED_XSS, self.read("security.html"))
+        self.assertIn(ESCAPED_XSS, self.read("method.html"))
+        self.assertIn(ESCAPED_XSS, self.read("projects/demo-panel.html"))
+
+    def test_site_url_with_markup_is_escaped_in_attributes(self):
+        self.edit(
+            "content/site.toml",
+            'site_url = "https://trooperthorn.github.io"',
+            'site_url = "https://trooperthorn.github.io/\\"><script>"',
+        )
+        self.build_ok()
+        for path in self.html_files():
+            self.assertNotIn("<script", path.read_text(encoding="utf-8"), path.name)
+
+    def test_unresolved_token_fails_the_build_and_leaves_no_dist(self):
+        self.edit("content/site.toml", "{n:agg.shown_repos}", "{n:agg.nothing}")
+        code, lines = run_build(self.root)
+        self.assertEqual(code, 1)
+        self.assertTrue(any(line.startswith("TOKEN ") for line in lines), lines)
+        self.assertFalse(self.dist.exists())
+
+    def test_javascript_url_from_facts_is_not_linked(self):
+        facts = self.load_facts()
+        facts["repos"]["ha_int_demo"]["html_url"] = "javascript:alert(1)"
+        self.save_facts(facts)
+        self.build_ok()
+        for path in self.html_files():
+            self.assertNotIn("javascript:", path.read_text(encoding="utf-8"), path.name)
+
+
+class PromoteTest(SiteCase):
+    def test_promoted_project_takes_the_slot_when_every_path_exists(self):
+        self.add_new_project({"docs/security.md": True, "docs/threat-model.md": True})
+        self.build_ok()
+        self.assertTrue((self.dist / "projects" / "demo-new.html").is_file())
+        self.assertFalse((self.dist / "projects" / "demo-panel.html").exists())
+        index = self.read("index.html")
+        self.assertIn('href="/projects/demo-new.html"', index)
+        self.assertIn("<caption>Integrations</caption>", index)
+        self.assertEqual(check.run_post(self.root), [])
+
+    def test_nothing_changes_when_a_path_is_missing(self):
+        self.add_new_project({"docs/security.md": True, "docs/threat-model.md": False})
+        self.build_ok()
+        self.assertTrue((self.dist / "projects" / "demo-panel.html").is_file())
+        self.assertFalse((self.dist / "projects" / "demo-new.html").exists())
+
+    def test_nothing_changes_when_a_path_is_absent_from_facts(self):
+        self.add_new_project({"docs/security.md": True})
+        self.build_ok()
+        self.assertFalse((self.dist / "projects" / "demo-new.html").exists())
+
+    def test_apply_promotions_swaps_slots_without_changing_its_input(self):
+        projects = {
+            "a": {"repo": "ra", "tier": "featured", "order": 2, "kind": "app", "origin": "original",
+                  "problem": "p", "why": "w", "built": ["b"], "known_limits": ["k"]},
+            "b": {"repo": "rb", "tier": "table", "order": 7, "group": "apps",
+                  "problem": "p", "why": "w", "built": ["b"], "known_limits": ["k"],
+                  "promote": {"when_paths": ["x", "y"], "replaces": "a"}},
+        }  # fmt: skip
+        facts = {"repos": {"rb": {"paths": {"x": True, "y": True}}}}
+        result, problems = promote.apply_promotions(projects, facts)
+        self.assertEqual(problems, [])
+        self.assertEqual((result["b"]["tier"], result["b"]["order"]), ("featured", 2))
+        self.assertEqual((result["a"]["tier"], result["a"]["group"]), ("table", "apps"))
+        self.assertEqual((projects["a"]["tier"], projects["b"]["tier"]), ("featured", "table"))
+        facts["repos"]["rb"]["paths"]["y"] = False
+        unchanged, _ = promote.apply_promotions(projects, facts)
+        self.assertEqual((unchanged["a"]["tier"], unchanged["b"]["tier"]), ("featured", "table"))
+        self.assertEqual(promote.apply_promotions(projects, {})[0]["b"]["tier"], "table")
+
+    def test_promotion_that_cannot_apply_is_reported(self):
+        projects = {
+            "a": {"repo": "ra", "tier": "table", "order": 1, "group": "apps"},
+            "b": {"repo": "rb", "tier": "table", "order": 2, "group": "apps",
+                  "promote": {"when_paths": ["x"], "replaces": "a"}},
+        }  # fmt: skip
+        facts = {"repos": {"rb": {"paths": {"x": True}}}}
+        result, problems = promote.apply_promotions(projects, facts)
+        self.assertEqual({p.rule for p in problems}, {"PROMOTE"})
+        self.assertEqual(result["b"]["tier"], "table")
+
+
+class ChecksumTest(SiteCase):
+    def test_sha256sums_lists_every_file_except_itself_with_correct_hashes(self):
+        self.build_ok()
+        lines = self.read("SHA256SUMS").splitlines()
+        self.assertEqual(self.read("SHA256SUMS")[-1], "\n")
+        entries = [line.split("  ", 1) for line in lines]
+        paths = [path for _, path in entries]
+        self.assertEqual(paths, sorted(paths))
+        files = {p.relative_to(self.dist).as_posix() for p in self.dist.rglob("*") if p.is_file()}
+        self.assertEqual(set(paths), files - {"SHA256SUMS"})
+        for digest, path in entries:
+            actual = hashlib.sha256((self.dist / path).read_bytes()).hexdigest()
+            self.assertEqual(digest, actual, path)
+
+
+class LinkTest(SiteCase):
+    def test_all_internal_links_are_root_absolute(self):
+        self.build_ok()
+        for path in self.html_files():
+            collector = LinkCollector()
+            collector.feed(path.read_text(encoding="utf-8"))
+            self.assertTrue(collector.links)
+            for tag, value in collector.links:
+                external = value.startswith(("https://", "mailto:"))
+                local = value.startswith(("/", "#")) and not value.startswith("//")
+                self.assertTrue(external or local, f"{path.name}: <{tag}> {value}")
+
+
+class OutputFolderTest(SiteCase):
+    def test_refuses_to_replace_a_folder_that_is_not_a_build(self):
+        self.dist.mkdir()
+        (self.dist / "keep.txt").write_text("mine", encoding="utf-8")
+        code, lines = run_build(self.root)
+        self.assertEqual(code, 1)
+        self.assertTrue(lines and lines[0].startswith("BUILD "), lines)
+        self.assertEqual((self.dist / "keep.txt").read_text(encoding="utf-8"), "mine")
+
+    def test_missing_facts_fails_with_a_schema_problem(self):
+        (self.root / "data" / "facts.json").unlink()
+        code, lines = run_build(self.root)
+        self.assertEqual(code, 1)
+        self.assertTrue(lines[0].startswith("SCHEMA data/facts.json"), lines)
+        self.assertFalse(self.dist.exists())
+
+    def test_bad_content_stops_before_writing(self):
+        self.edit("content/site.toml", 'handle = "trooperthorn"', 'handle = ""')
+        code, lines = run_build(self.root)
+        self.assertEqual(code, 1)
+        self.assertTrue(lines[0].startswith("SCHEMA "), lines)
+        self.assertFalse(self.dist.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

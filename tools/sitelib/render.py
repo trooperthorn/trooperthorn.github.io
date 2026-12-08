@@ -1,0 +1,431 @@
+"""HTML fragment and page builders. Every value is escaped; prose goes through markup."""
+
+import html
+import re
+from dataclasses import dataclass, field
+from string import Template
+from typing import Any
+from urllib.parse import quote
+
+from sitelib import content, markup
+from sitelib.problems import Problem
+from sitelib.tokens import Resolver
+
+Project = dict[str, Any]
+
+STATUS_INFO = {
+    "enforced": (
+        "Enforced", "■",
+        "A code path refuses or performs the action, and a named test asserts it. "
+        "Both resolve at the pinned commit.",
+    ),
+    "best_effort": (
+        "Best effort", "◐", "Enforced where the platform allows; not guaranteed.",
+    ),
+    "cosmetic": (
+        "Cosmetic", "○",
+        "Changes only what a UI renders; an API caller can bypass it.",
+    ),
+    "advisory": ("Advisory", "△", "Produces findings for a person; never blocks."),
+    "intent": (
+        "Intent", "◇", "Documented design or analysis that no code enforces.",
+    ),
+    "unverified": (
+        "Unverified", "?", "Implemented or claimed, but untested or not exercised in the "
+        "target environment.",
+    ),
+}  # fmt: skip
+CONTROL_FAMILIES = (
+    ("access", "Access control"),
+    ("audit", "Audit and logging"),
+    ("secrets", "Secrets handling"),
+    ("input", "Input validation"),
+    ("transport", "Transport security"),
+    ("supply_chain", "Supply chain"),
+)
+MATRIX_COLUMNS = (
+    ("actions_sha_pinned", "Actions pinned to SHAs"),
+    ("dependabot", "Dependabot"),
+    ("codeql", "CodeQL"),
+    ("bandit", "Bandit"),
+    ("grype_gate", "Grype gate"),
+    ("sbom", "SBOM"),
+    ("attestation", "Attestation"),
+    ("security_md", "SECURITY.md"),
+)
+GROUP_TITLES = (
+    ("integrations", "Integrations"),
+    ("apps", "Apps"),
+    ("cards", "Dashboard cards"),
+    ("forks", "Forks"),
+    ("analysis", "Analysis and documentation"),
+)
+ORIGIN_LABELS = {"original": "Original work", "fork": "Fork", "rework": "Rework"}
+KIND_LABELS = {
+    "integration": "Integration", "app": "App", "card": "Dashboard card",
+    "analysis": "Analysis", "docs": "Documentation",
+}  # fmt: skip
+NAV = (
+    ("Work", "/#work"),
+    ("Security", "/security.html"),
+    ("Method", "/method.html"),
+    ("About", "/#about"),
+    ("Contact", "/#contact"),
+)
+TOP_CLAIMS = 5
+THREAT_MODEL = "threat model"
+
+
+@dataclass
+class Context:
+    """Everything a page builder needs. problems collects prose problems as pages render."""
+
+    site: dict[str, Any]
+    projects: dict[str, Project]
+    excluded: list[dict[str, Any]]
+    facts: dict[str, Any]
+    resolver: Resolver
+    template: Template
+    diagram: str = ""
+    problems: list[Problem] = field(default_factory=list)
+
+    def prose(self, text: str, file: str) -> str:
+        rendered, found = markup.render_prose(text, self.resolver, file)
+        self.problems.extend(found)
+        return rendered
+
+
+# ----- small helpers -------------------------------------------------------------------
+
+
+def esc(value: object) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def is_count(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def num(value: object) -> str:
+    """A number in the site's number span; anything that is not an integer is escaped text."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        return f'<span class="num">{markup.format_number(value)}</span>'
+    return esc(value)
+
+
+def plain(ctx: Context, text: str, file: str) -> str:
+    """Prose reduced to escaped plain text, for attributes such as the meta description."""
+    stripped = re.sub(r"<[^>]+>", "", ctx.prose(text, file))
+    return esc(html.unescape(stripped))
+
+
+def safe_url(url: object) -> str | None:
+    """The url when it is an https URL without whitespace or control characters."""
+    if not isinstance(url, str) or not url.startswith("https://"):
+        return None
+    if any(ch.isspace() or ord(ch) < 32 for ch in url):
+        return None
+    return url
+
+
+def link(url: object, label_html: str) -> str:
+    """An anchor to an https URL, or the bare label when the URL is not acceptable."""
+    safe = safe_url(url)
+    return f'<a href="{esc(safe)}">{label_html}</a>' if safe else label_html
+
+
+def repo_facts(ctx: Context, project: Project) -> dict[str, Any]:
+    repos = ctx.facts.get("repos")
+    found = repos.get(project.get("repo")) if isinstance(repos, dict) else None
+    return found if isinstance(found, dict) else {}
+
+
+def repo_url(ctx: Context, project: Project) -> str:
+    facts = repo_facts(ctx, project)
+    return facts.get("html_url") or f"https://github.com/trooperthorn/{project['repo']}"
+
+
+def blob_url(ctx: Context, project: Project, path: str, anchor: str | None = None) -> str:
+    facts = repo_facts(ctx, project)
+    ref = facts.get("sha") or facts.get("default_branch") or "HEAD"
+    url = f"{repo_url(ctx, project)}/blob/{quote(str(ref))}/{quote(path)}"
+    return f"{url}#{quote(anchor, safe='')}" if anchor else url
+
+
+def ordered(projects: dict[str, Project], tier: str) -> list[tuple[str, Project]]:
+    """Projects of one tier as (slug, project), by order then slug."""
+    chosen = [(s, p) for s, p in projects.items() if p.get("tier") == tier]
+    return sorted(chosen, key=lambda item: (item[1].get("order", 0), item[0]))
+
+
+def shown(projects: dict[str, Project]) -> list[tuple[str, Project]]:
+    """Every project, featured first, then table, then footnote."""
+    return [item for tier in ("featured", "table", "footnote") for item in ordered(projects, tier)]
+
+
+def collected_date(ctx: Context) -> str:
+    stamp = ctx.facts.get("collected_at")
+    return stamp[:10] if isinstance(stamp, str) and stamp else "an unknown date"
+
+
+def project_href(slug: str) -> str:
+    return f"/projects/{quote(slug)}.html"
+
+
+def claim_anchor(slug: str, claim_id: str) -> str:
+    return "claim-" + re.sub(r"[^A-Za-z0-9_-]", "-", f"{slug}-{claim_id}")
+
+
+def status_html(status: str) -> str:
+    label, symbol, _ = STATUS_INFO.get(status, (status, "?", ""))
+    return (
+        f'<span class="status status-{esc(status)}">'
+        f'<span aria-hidden="true">{symbol}</span> {esc(label)}</span>'
+    )
+
+
+def project_line(ctx: Context, project: Project) -> list[str]:
+    """Origin, kind and test count shown under a project's name."""
+    facts = repo_facts(ctx, project)
+    tests = facts.get("tests") if isinstance(facts.get("tests"), dict) else {}
+    items = [
+        esc(ORIGIN_LABELS.get(project.get("origin"), "")),
+        esc(KIND_LABELS.get(project.get("kind"), "")),
+    ]
+    if project.get("origin") == "fork" and is_count(tests.get("fork_added_functions")):
+        items.append(f"{num(tests['fork_added_functions'])} tests added")
+    elif is_count(tests.get("functions")):
+        items.append(f"{num(tests['functions'])} test functions")
+    return [item for item in items if item]
+
+
+# ----- page frame ----------------------------------------------------------------------
+
+
+def nav_html() -> str:
+    items = "".join(f'<li><a href="{href}">{label}</a></li>' for label, href in NAV)
+    return f"<ul>{items}</ul>"
+
+
+def footer_html(ctx: Context) -> str:
+    repo = ctx.site["person"]["site_repo"]
+    handle = ctx.site["person"]["handle"]
+    source = link(f"https://github.com/{handle}/{repo}", "Site source")
+    return (
+        f"<p>Facts collected {esc(collected_date(ctx))} from public default branches.</p>\n"
+        f'<p><a href="/method.html">Method</a> <a href="/facts.json">facts.json</a> {source}</p>'
+    )
+
+
+def page(ctx: Context, title: str, description: str, path: str, body: str) -> str:
+    """Wrap a body in the base template. title and description are already escaped."""
+    person = ctx.site["person"]
+    return ctx.template.substitute(
+        title=title,
+        description=description,
+        url=esc(person["site_url"].rstrip("/") + path),
+        og_type="website",
+        name=esc(person["name"]),
+        nav=nav_html(),
+        body=body,
+        footer=footer_html(ctx),
+    )
+
+
+def section(ident: str, heading: str, inner: str) -> str:
+    return (
+        f'<section id="{ident}" aria-labelledby="{ident}-h">\n'
+        f'<h2 id="{ident}-h">{heading}</h2>\n{inner}\n</section>'
+    )
+
+
+# ----- index ---------------------------------------------------------------------------
+
+
+def career_line(site: dict[str, Any]) -> str:
+    entries = [e for e in site.get("career", []) if is_count(e.get("from"))]
+    if not entries:
+        return ""
+    first = min(entries, key=lambda e: e["from"])
+    return (
+        f"Working in technology since {esc(first['from'])}, as {esc(first['role'])} "
+        f'at {esc(first["org"])} <span class="mark">(self-reported)</span>'
+    )
+
+
+def fact_lines(ctx: Context) -> list[str]:
+    aggregates = (
+        ctx.facts.get("aggregates") if isinstance(ctx.facts.get("aggregates"), dict) else {}
+    )
+    lines = [career_line(ctx.site)]
+    if is_count(aggregates.get("shown_repos")):
+        lines.append(
+            f"{num(aggregates['shown_repos'])} repositories shown, each linked to its source."
+        )
+    if is_count(aggregates.get("featured_test_functions")):
+        lines.append(
+            f"{num(aggregates['featured_test_functions'])} test functions in the featured work."
+        )
+    return [line for line in lines if line]
+
+
+def contact_links(ctx: Context) -> list[str]:
+    contact = ctx.site["contact"]
+    linkedin, email = contact["linkedin"], contact["email"]
+    if linkedin.startswith("https://www.linkedin.com/"):
+        first = f'<a class="button" href="{esc(linkedin)}">LinkedIn</a>'
+    else:
+        first = f"LinkedIn: {esc(linkedin)}"
+    second = f'<a href="mailto:{esc(email)}">{esc(email)}</a>' if "@" in email else esc(email)
+    return [first, second]
+
+
+def hero_html(ctx: Context) -> str:
+    person = ctx.site["person"]
+    pitch = ctx.prose(ctx.site["copy"]["pitch"], "content/site.toml")
+    facts = "".join(f"<li>{line}</li>" for line in fact_lines(ctx))
+    diagram = f'<div class="hero-diagram">{ctx.diagram}</div>' if ctx.diagram else ""
+    return (
+        '<section class="hero" aria-labelledby="top">\n'
+        f'<h1 id="top">{esc(person["name"])}</h1>\n'
+        f'<p class="role">{esc(person["role"])}</p>\n<p class="pitch">{pitch}</p>\n'
+        f'<ul class="facts">{facts}</ul>\n'
+        f'<p class="actions">{" ".join(contact_links(ctx))}</p>\n{diagram}\n</section>'
+    )
+
+
+def featured_row(ctx: Context, slug: str, project: Project) -> str:
+    file = content.project_file(slug)
+    meta = "".join(f"<li>{item}</li>" for item in project_line(ctx, project))
+    return (
+        f'<article class="row">\n<h3><a href="{project_href(slug)}">'
+        f"{esc(project['title'])}</a></h3>\n"
+        f'<p class="why">{ctx.prose(project["why"], file)}</p>\n'
+        f'<p>{ctx.prose(project["summary"], file)}</p>\n<ul class="meta">{meta}</ul>\n</article>'
+    )
+
+
+def work_html(ctx: Context) -> str:
+    rows = "\n".join(featured_row(ctx, s, p) for s, p in ordered(ctx.projects, "featured"))
+    return section("work", "Selected work", rows or "<p>No featured projects yet.</p>")
+
+
+def ranked_claims(ctx: Context) -> list[tuple[str, Project, dict[str, Any]]]:
+    found = [
+        (slug, project, claim)
+        for slug, project in shown(ctx.projects)
+        for claim in project.get("claim", [])
+        if claim.get("status") == "enforced" and claim.get("rank")
+    ]
+    order = {slug: index for index, (slug, _) in enumerate(shown(ctx.projects))}
+    found.sort(key=lambda c: (c[2]["rank"], order[c[0]], c[2]["id"]))
+    return found[:TOP_CLAIMS]
+
+
+def top_claims_html(ctx: Context) -> str:
+    items = []
+    for slug, project, claim in ranked_claims(ctx):
+        text = ctx.prose(claim["text"], content.project_file(slug))
+        href = f"/security.html#{claim_anchor(slug, claim['id'])}"
+        items.append(
+            f"<li>{status_html(claim['status'])} {text} "
+            f'<a href="{esc(href)}">Evidence for {esc(project["title"])}</a></li>'
+        )
+    if not items:
+        return ""
+    inner = f'<ul class="claims">{"".join(items)}</ul>'
+    return section("claims", "Security claims that a test backs", inner)
+
+
+def how_html(ctx: Context) -> str:
+    if ctx.site["ai"]["disclosure"] == "off":
+        return ""
+    text = ctx.prose(ctx.site["copy"]["how_i_build"], "content/site.toml")
+    more = ""
+    if ctx.site["ai"]["disclosure"] == "process":
+        more = ' <a href="/method.html#authorship">Authorship totals</a>'
+    return section("how", "How I build", f"<p>{text}{more}</p>")
+
+
+def table_row(ctx: Context, slug: str, project: Project) -> str:
+    name = link(repo_url(ctx, project), esc(project["title"]))
+    summary = ctx.prose(project["summary"], content.project_file(slug))
+    line = ", ".join(project_line(ctx, project))
+    return (
+        f'<tr><th scope="row" data-label="Project">{name}</th>'
+        f'<td data-label="What it does">{summary}</td>'
+        f'<td data-label="Details">{line}</td></tr>'
+    )
+
+
+def group_table(ctx: Context, title: str, rows: list[tuple[str, Project]]) -> str:
+    body = "\n".join(table_row(ctx, s, p) for s, p in rows)
+    return (
+        f'<table class="stack">\n<caption>{esc(title)}</caption>\n<thead><tr><th scope="col">'
+        'Project</th><th scope="col">What it does</th><th scope="col">Details</th></tr></thead>\n'
+        f"<tbody>\n{body}\n</tbody>\n</table>"
+    )
+
+
+def everything_html(ctx: Context) -> str:
+    tables = []
+    for group, title in GROUP_TITLES:
+        rows = [(s, p) for s, p in ordered(ctx.projects, "table") if p.get("group") == group]
+        if rows:
+            tables.append(group_table(ctx, title, rows))
+    notes = "".join(
+        f"<li>{link(repo_url(ctx, p), esc(p['title']))}: "
+        f"{ctx.prose(p['summary'], content.project_file(s))}</li>"
+        for s, p in ordered(ctx.projects, "footnote")
+    )
+    if notes:
+        tables.append(f"<h3>Also published</h3>\n<ul>{notes}</ul>")
+    return section("everything", "Everything else I publish", "\n".join(tables) or "<p>None.</p>")
+
+
+def career_html(site: dict[str, Any]) -> str:
+    items = []
+    for entry in site.get("career", []):
+        end = esc(entry["to"]) if "to" in entry else "present"
+        note = f" {esc(entry['note'])}" if entry.get("note") else ""
+        items.append(
+            f"<li>{esc(entry['role'])}, {esc(entry['org'])}, {esc(entry['from'])} to {end}."
+            f'{note} <span class="mark">(self-reported)</span></li>'
+        )
+    return f'<ul class="career">{"".join(items)}</ul>' if items else ""
+
+
+def about_html(ctx: Context) -> str:
+    paragraphs = "\n".join(
+        f"<p>{ctx.prose(text, 'content/site.toml')}</p>" for text in ctx.site["copy"]["about"]
+    )
+    return section("about", "About", paragraphs + "\n" + career_html(ctx.site))
+
+
+def contact_html(ctx: Context) -> str:
+    items = "".join(f"<li>{item}</li>" for item in contact_links(ctx))
+    return section("contact", "Contact", f"<ul>{items}</ul>")
+
+
+def index_page(ctx: Context) -> str:
+    person = ctx.site["person"]
+    parts = [
+        hero_html(ctx), work_html(ctx), top_claims_html(ctx), how_html(ctx),
+        everything_html(ctx), about_html(ctx), contact_html(ctx),
+    ]  # fmt: skip
+    description = (
+        f"{person['name']}, {person['role']}: Home Assistant integrations, apps and cards, "
+        "with the evidence behind every security claim."
+    )
+    title = f"{person['name']}, {person['role']}"
+    return page(ctx, esc(title), esc(description), "/", "\n".join(p for p in parts if p))
+
+
+def not_found_page(ctx: Context) -> str:
+    body = (
+        '<section aria-labelledby="top">\n<h1 id="top">Page not found</h1>\n'
+        '<p>That page does not exist. Start from the <a href="/">home page</a>, the '
+        '<a href="/security.html">security page</a> or the <a href="/method.html">method</a>.'
+        "</p>\n</section>"
+    )
+    return page(ctx, "Page not found", "This page does not exist.", "/404.html", body)

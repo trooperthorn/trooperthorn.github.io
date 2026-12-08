@@ -1,0 +1,136 @@
+{
+  "aggregates": {
+    "featured_test_functions": 14,
+    "shown_repos": 2
+  },
+  "collected_at": "2026-12-06T18:00:00Z",
+  "owner": "trooperthorn",
+  "public_repos": [
+    "ha_int_demo",
+    "ha_int_demo_fork",
+    "ha_int_scratch"
+  ],
+  "repos": {
+    "ha_int_demo": {
+      "anchors": {
+        "ws-gating.code": {
+          "end": 12,
+          "path": "custom_components/demo/ws.py",
+          "start": 4,
+          "url": "https://github.com/trooperthorn/ha_int_demo/blob/0123456789abcdef0123456789abcdef01234567/custom_components/demo/ws.py#L4-L12"
+        },
+        "ws-gating.test": {
+          "end": 30,
+          "path": "tests/test_ws.py",
+          "start": 20,
+          "url": "https://github.com/trooperthorn/ha_int_demo/blob/0123456789abcdef0123456789abcdef01234567/tests/test_ws.py#L20-L30"
+        }
+      },
+      "commits": {
+        "agent_authored": 0,
+        "agent_coauthored": 4,
+        "bot": 2,
+        "other": 0,
+        "owner": 30,
+        "total": 36,
+        "upstream": 0
+      },
+      "controls": {
+        "actions_sha_pinned": true,
+        "attestation": true,
+        "bandit": false,
+        "codeql": true,
+        "dependabot": true,
+        "grype_gate": false,
+        "sbom": true,
+        "security_md": true
+      },
+      "coverage_gate": 85,
+      "default_branch": "main",
+      "html_url": "https://github.com/trooperthorn/ha_int_demo",
+      "hygiene": [],
+      "images": {
+        "Screenshots/main-ui.png": "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5"
+      },
+      "license_holders": [
+        "Pat Example",
+        "Casey Original"
+      ],
+      "manifest": {
+        "dependencies": [],
+        "domain": "demo",
+        "iot_class": "local_polling",
+        "requirements": [
+          "pyserial==3.5"
+        ]
+      },
+      "paths": {
+        "Screenshots/main-ui.png": true,
+        "custom_components/demo/ws.py": true,
+        "docs/decisions/001-serial.md": true,
+        "docs/security.md": true,
+        "tests/test_ws.py": true
+      },
+      "probes": {
+        "ws_owner": 3
+      },
+      "quality": {
+        "done": 10,
+        "exempt": 2,
+        "todo": 1
+      },
+      "release": {
+        "assets": [
+          {
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "name": "SHA256SUMS"
+          },
+          {
+            "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "name": "demo.zip"
+          }
+        ],
+        "attested": true,
+        "has_sbom": true,
+        "has_sha256sums": true,
+        "published_at": "2026-12-01T00:00:00Z",
+        "tag": "v1.2.0"
+      },
+      "sha": "0123456789abcdef0123456789abcdef01234567",
+      "tests": {
+        "files": 2,
+        "functions": 14,
+        "method": "python-ast"
+      },
+      "workflows": [
+        "ci.yml"
+      ]
+    },
+    "ha_int_demo_fork": {
+      "default_branch": "main",
+      "fork": {
+        "ahead": 3,
+        "behind": 1,
+        "diff_complete": true,
+        "merge_base": "ffffffffffffffffffffffffffffffffffffffff",
+        "parent": "upstream/demo",
+        "parent_branch": "main",
+        "shortstat": {
+          "deletions": 2,
+          "files": 2,
+          "insertions": 20
+        }
+      },
+      "html_url": "https://github.com/trooperthorn/ha_int_demo_fork",
+      "paths": {},
+      "sha": "89abcdef0123456789abcdef0123456789abcdef",
+      "tests": {
+        "files": 1,
+        "fork_added_functions": 2,
+        "functions": 9,
+        "method": "python-ast"
+      }
+    }
+  },
+  "schema": 1
+}
