@@ -363,7 +363,10 @@ Field rules:
   `analyze.paths_exist(root, paths)` returns `{path: bool}` using the same path
   validation as content (`content.path_error`) and never follows a path out of the root.
 - `license_holders`: `analyze.license_holders(root)` returns the unique names, in order,
-  from `Copyright (c) YEAR[-YEAR] NAME` lines of `LICENSE`, else `LICENSE.md`.
+  from `Copyright (c) YEAR[-YEAR] NAME` lines of `LICENSE` (else `LICENSE.md`), then of
+  `NOTICE` (else `NOTICE.md`). A holder that belongs to the licence text itself (the
+  GPL's own "Free Software Foundation" line) is dropped. Credits written as prose in a
+  NOTICE are not parsed; the project's `upstream_ref` or `problem` carries them.
 - `commits`: classified by `tools/authors.toml` name patterns. For forks,
   commits reachable from the merge base are `upstream`. `agent_coauthored`
   counts owner commits whose message has a `Co-authored-by:` trailer matching an

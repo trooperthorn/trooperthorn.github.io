@@ -791,10 +791,22 @@ COPYRIGHT = re.compile(
 )
 
 
+LICENSE_TEXT_HOLDERS = ("free software foundation",)
+
+
 def license_holders(root: Path) -> list[str]:
-    """Return the unique holder names from 'Copyright (c) YEAR[-YEAR] NAME' lines."""
-    for name in ("LICENSE", "LICENSE.md"):
-        text = _read(root / name)
-        if text is not None:
-            return list(dict.fromkeys(COPYRIGHT.findall(text)))
-    return []
+    """Unique holders from 'Copyright (c) YEAR[-YEAR] NAME' lines in LICENSE and NOTICE.
+
+    The first of LICENSE and LICENSE.md that exists is read, then the first of NOTICE and
+    NOTICE.md. Holders that belong to the licence text itself (the GPL's own copyright
+    line) are dropped.
+    """
+    found: list[str] = []
+    for names in (("LICENSE", "LICENSE.md"), ("NOTICE", "NOTICE.md")):
+        for name in names:
+            text = _read(root / name)
+            if text is not None:
+                found += COPYRIGHT.findall(text)
+                break
+    kept = [h for h in found if not h.lower().startswith(LICENSE_TEXT_HOLDERS)]
+    return list(dict.fromkeys(kept))

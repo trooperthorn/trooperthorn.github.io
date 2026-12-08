@@ -573,6 +573,20 @@ class LicenseHoldersTest(TreeCase):
     def test_none(self):
         self.assertEqual(analyze.license_holders(self.root), [])
 
+    def test_gpl_text_holder_is_dropped(self):
+        self.put(
+            "LICENSE",
+            "GNU GENERAL PUBLIC LICENSE\n Copyright (C) 2007 Free Software Foundation, Inc."
+            " <https://fsf.org/>\n",
+        )
+        self.assertEqual(analyze.license_holders(self.root), [])
+
+    def test_notice_holders_follow_license_holders(self):
+        self.put("LICENSE", "Copyright (c) 2026 Sean Example\n")
+        self.put("NOTICE.md", "Ported from a library:\n\n    Copyright (c) 2018 Lib Author\n")
+        expected = ["Sean Example", "Lib Author"]
+        self.assertEqual(analyze.license_holders(self.root), expected)
+
 
 class HeadingSlugTest(TreeCase):
     def test_en_dash_heading(self):
