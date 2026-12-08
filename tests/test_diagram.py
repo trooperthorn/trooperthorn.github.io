@@ -196,8 +196,27 @@ class SvgTest(unittest.TestCase):
 
     def test_many_parallel_edges_stay_inside_their_nodes(self):
         items = {"a": project(transports=[{"kind": "lan_tcp", "to": "Dev"}] * 6)}
-        svg = diagram.render_svg(diagram.model(items, facts(), "featured"), "wide")
-        self.assertEqual(svg.count('class="edge edge-lan_tcp"'), 6)
+        for variant in ("wide", "narrow"):
+            svg = diagram.render_svg(diagram.model(items, facts(), "featured"), variant)
+            self.assertEqual(svg.count('class="edge edge-lan_tcp"'), 6)
+            boxes = [
+                tuple(float(v) for v in m)
+                for m in re.findall(
+                    r'class="dg-box" x="([\d.-]+)" y="([\d.-]+)" '
+                    r'width="([\d.-]+)" height="([\d.-]+)"', svg
+                )
+            ]
+            num = r"([\d.-]+)"
+            ends = re.findall(rf'class="edge-line" d="M{num} {num}L{num} {num}"', svg)
+            self.assertEqual(len(ends), 6)
+            for x1, y1, x2, y2 in ends:
+                for x, y in ((float(x1), float(y1)), (float(x2), float(y2))):
+                    on_a_box = any(
+                        bx - 0.1 <= x <= bx + bw + 0.1 and by - 0.1 <= y <= by + bh + 0.1
+                        for bx, by, bw, bh in boxes
+                    )
+                    where = f"{variant} edge end ({x}, {y})"
+                    self.assertTrue(on_a_box, f"{where} is outside every node")
 
 
 class TextTableTest(unittest.TestCase):

@@ -680,7 +680,8 @@ prints a Markdown report to stdout. The table lists, for every use of a
 files, the token, old value, new value, and the content file and field it
 renders in (`missing` when a token no longer resolves). Rows are sorted by
 token, file, field. Sections follow, only when non-empty: repositories whose
-`sha` changed (7-character short shas), and repositories added to or removed
+`sha` changed (7-character short shas; a repository present in only one facts
+file shows `missing` on the other side), and repositories added to or removed
 from `public_repos` (facts hold only public repositories, so private names
 cannot appear). When no token value changed the table is replaced by the line
 `No rendered numbers changed.`. Output is deterministic and ASCII-dash only.

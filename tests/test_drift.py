@@ -99,6 +99,13 @@ class DriftCase(unittest.TestCase):
         self.assertLess(first.index("ha_int_aaa"), first.index("ha_int_new"))
         self.assertNotIn(EM_DASH, first)
 
+    def test_repo_in_only_one_facts_file_shows_missing_sha(self):
+        self.new["repos"]["ha_int_added"] = {"sha": NEW_SHA}
+        del self.new["repos"]["ha_int_demo"]
+        text = self.run_drift()[1]
+        self.assertIn("- `ha_int_added`: `missing` to `fedcba9`\n", text)
+        self.assertIn("- `ha_int_demo`: `0123456` to `missing`\n", text)
+
     def test_unreadable_facts_exit_one(self):
         code, text = run(self.root / "missing.json", self.write("new.json", self.new), self.root)
         self.assertEqual((code, text), (1, ""))

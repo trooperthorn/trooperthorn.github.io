@@ -112,7 +112,7 @@ def count_js_tests(root: Path, files: list[Path]) -> tuple[int, int, int]:
     """Return (files with tests, test calls, skipped files) for JavaScript and TypeScript."""
     n_files = n_funcs = skipped = 0
     for path in files:
-        if path.suffix == ".py" or not _is_js_test(root, path):
+        if not _is_js_test(root, path):
             continue
         text = _read(path)
         if text is None:
@@ -522,8 +522,8 @@ def paths_exist(root: Path, paths: list[str]) -> dict[str, bool]:
 
 
 _FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
-_ATX = re.compile(r"^ {0,3}#{1,6}(?:[ ]+(.*?))?[ ]*$")
-_ATX_CLOSE = re.compile(r"[ ]+#+$")
+_ATX = re.compile(r"^ {0,3}#{1,6}(?:[ \t]+(.*?))?[ \t]*$")
+_ATX_CLOSE = re.compile(r"[ \t]+#+$")
 _MD_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 
 
@@ -617,12 +617,28 @@ def _code_range(path: str, text: str, anchor: str) -> tuple[int, int] | str:
     return line, line
 
 
-_JS_TEST_SUFFIXES = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx")
+def _line_comment_start(prefix: str) -> bool:
+    """True when prefix holds a // outside any quoted string on that line."""
+    quote = ""
+    i = 0
+    while i < len(prefix):
+        char = prefix[i]
+        if quote:
+            if char == "\\":
+                i += 1
+            elif char == quote:
+                quote = ""
+        elif char in "'\"`":
+            quote = char
+        elif prefix.startswith("//", i):
+            return True
+        i += 1
+    return False
 
 
 def _in_js_comment(text: str, index: int) -> bool:
     prefix = text[text.rfind("\n", 0, index) + 1 : index]
-    return "//" in prefix or prefix.lstrip().startswith(("*", "/*"))
+    return _line_comment_start(prefix) or prefix.lstrip().startswith(("*", "/*"))
 
 
 def _js_test_matches(text: str, name: str) -> list[int]:
@@ -645,10 +661,10 @@ def _js_test_range(path: str, text: str, name: str) -> tuple[int, int] | str:
 
 
 def _test_range(path: str, text: str, name: str) -> tuple[int, int] | str:
-    if path.endswith(_JS_TEST_SUFFIXES):
+    if path.endswith(JS_SUFFIXES):
         return _js_test_range(path, text, name)
     if not path.endswith(".py"):
-        allowed = ", ".join((".py", *_JS_TEST_SUFFIXES))
+        allowed = ", ".join((".py", *JS_SUFFIXES))
         return f"test file {path} must end in one of: {allowed}"
     pattern = re.compile(
         rf"^[ \t]*(?:async\s+)?def\s+{re.escape(name)}\s*\(", re.MULTILINE

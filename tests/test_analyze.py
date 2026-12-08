@@ -462,6 +462,17 @@ class AnchorTest(TreeCase):
         self.assertEqual(found, {})
         self.assertIn("not found", problems[0].message)
 
+    def test_js_url_before_test_on_same_line_is_not_a_comment(self):
+        text = "const u = 'https://example.org/x'; it('x', () => {});\n"
+        found, problems = self.js_test("t.test.js", text, "x")
+        self.assertEqual((problems, found["c.test"]["start"]), ([], 1))
+
+    def test_js_escaped_quote_then_comment_is_a_comment(self):
+        text = "const s = 'a\\'b'; // it('x', () => {});\n"
+        found, problems = self.js_test("t.test.js", text, "x")
+        self.assertEqual(found, {})
+        self.assertIn("not found", problems[0].message)
+
     def test_unsupported_test_suffix_lists_allowed(self):
         _, problems = self.js_test("t_spec.rb", "it 'x' do\nend\n", "x")
         self.assertEqual(problems[0].rule, "ANCHOR")
@@ -585,6 +596,9 @@ class HeadingSlugTest(TreeCase):
 
     def test_closing_hashes_and_underscores(self):
         self.assertEqual(analyze.heading_slugs("## snake_case Name ##\n"), ["snake_case-name"])
+
+    def test_tab_after_hashes_is_a_heading(self):
+        self.assertEqual(analyze.heading_slugs("##\tTabbed Title\t##\n"), ["tabbed-title"])
 
     def test_not_a_heading_without_space(self):
         self.assertEqual(analyze.heading_slugs("#nope\n"), [])

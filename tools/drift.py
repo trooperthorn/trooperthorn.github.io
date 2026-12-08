@@ -82,15 +82,18 @@ def _public(facts: dict[str, Any]) -> set[str]:
 
 
 def sha_changes(old: dict[str, Any], new: dict[str, Any]) -> list[tuple[str, str, str]]:
-    """Return (repo, old sha, new sha) for repos present in both whose sha differs."""
+    """Return (repo, old sha, new sha) for every repo whose sha differs; absent shows missing."""
     before, after = _repos(old), _repos(new)
     found = []
-    for name in sorted(set(before) & set(after)):
-        a = before[name].get("sha") if isinstance(before[name], dict) else None
-        b = after[name].get("sha") if isinstance(after[name], dict) else None
+    for name in sorted(set(before) | set(after)):
+        a, b = _sha(before.get(name)), _sha(after.get(name))
         if a != b:
             found.append((name, _short(a), _short(b)))
     return found
+
+
+def _sha(entry: Any) -> Any:
+    return entry.get("sha") if isinstance(entry, dict) else None
 
 
 def _short(sha: Any) -> str:

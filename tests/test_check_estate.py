@@ -280,10 +280,6 @@ class FreshTest(EstateCase):
         self.assertIn("FRESH", lines[0])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 FORK = "content/projects/demo-fork.toml"
 EXTRA_CLAIM = (
     '\n[[claim]]\nid = "extra"\ncontrol = "audit"\nstatus = "{status}"\n'
@@ -338,3 +334,7 @@ class SelfExcludedTest(EstateCase):
     def test_site_repo_with_other_reason_fails(self):
         self.exclude("trooperthorn.github.io", "scaffold")
         self.assert_only("COMPLETE")
+
+
+if __name__ == "__main__":
+    unittest.main()
