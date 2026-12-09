@@ -16,7 +16,7 @@ from pathlib import Path
 from string import Template
 
 from check import load_facts
-from sitelib import content, icons, render, render_policy, render_project
+from sitelib import assets, content, icons, render, render_policy, render_project
 from sitelib.problems import Problem, format_problem
 from sitelib.promote import apply_promotions
 from sitelib.tokens import make_resolver
@@ -108,6 +108,9 @@ def make_context(root: Path) -> tuple[render.Context | None, list[Problem]]:
     ctx = render.Context(
         data["site"], projects, data["excluded"], facts, make_resolver(facts), template
     )
+    share = root / "static" / assets.SHARE_IMAGE
+    if share.is_file():
+        ctx.share_size = assets.png_size(share.read_bytes())
     return ctx, promote_problems
 
 

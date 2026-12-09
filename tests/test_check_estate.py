@@ -1,10 +1,12 @@
-"""Pre-build gate tests for COMPLETE, LINK, DIAGRAM, IMAGE-HASH, FONT-HASH, CONTRAST, FRESH."""
+"""Pre-build gate tests: COMPLETE, LINK, DIAGRAM, IMAGE-HASH, FONT-HASH, OG-IMAGE, CONTRAST."""
 
 import contextlib
 import hashlib
 import io
+import struct
 import tomllib
 import unittest
+import zlib
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -12,6 +14,24 @@ import check
 from sitelib import assets, content
 
 from tests.test_check_pre import DEMO, PreCase, run
+
+
+def make_png(width: int, height: int) -> bytes:
+    """A valid all-black grayscale PNG of the given size."""
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        crc = zlib.crc32(kind + data)
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", crc)
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)
+    rows = (b"\x00" + bytes(width)) * height
+    return (
+        assets.PNG_SIGNATURE
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(rows))
+        + chunk(b"IEND", b"")
+    )
+
 
 FONT = b"not really a font"
 FONT_SHA = hashlib.sha256(FONT).hexdigest()
@@ -221,6 +241,55 @@ class FontHashTest(EstateCase):
         self.write_fonts("plex.woff2 abc\n")
         lines = self.assert_only("FONT-HASH")
         self.assertTrue(any("not 'sha256  filename'" in line for line in lines))
+
+
+class OgImageTest(EstateCase):
+    def write_image(self, png: bytes, lock: str | None = None) -> None:
+        static = self.root / "static"
+        static.mkdir(exist_ok=True)
+        (static / "og-card.png").write_bytes(png)
+        digest = hashlib.sha256(png).hexdigest()
+        text = f"{digest}  og-card.png\n" if lock is None else lock
+        (static / "IMAGES.LOCK").write_text(text, encoding="utf-8", newline="\n")
+
+    def test_og_image_absent_passes(self):
+        self.assertEqual(run(self.root), (0, []))
+
+    def test_og_image_locked_and_sized_passes(self):
+        self.write_image(make_png(1200, 630))
+        self.assertEqual(run(self.root), (0, []))
+
+    def test_og_image_hash_mismatch_fails(self):
+        self.write_image(make_png(1200, 630), lock=f"{'0' * 64}  og-card.png\n")
+        self.assertIn("does not match", self.assert_only("OG-IMAGE")[0])
+
+    def test_og_image_wrong_dimensions_fails(self):
+        self.write_image(make_png(1, 1))
+        found = self.assert_only("OG-IMAGE")
+        self.assertEqual(len(found), 1)
+        self.assertIn("1x1, needs 1200x630", found[0])
+
+    def test_og_image_lock_entry_without_file_fails(self):
+        (self.root / "static").mkdir(exist_ok=True)
+        lock = self.root / "static" / "IMAGES.LOCK"
+        lock.write_text(f"{'0' * 64}  og-card.png\n", encoding="utf-8", newline="\n")
+        self.assertIn("og-card.png but the file is missing", self.assert_only("OG-IMAGE")[0])
+
+    def test_og_image_png_without_lock_entry_fails(self):
+        self.write_image(make_png(1200, 630), lock="")
+        self.assertIn("not listed in IMAGES.LOCK", self.assert_only("OG-IMAGE")[0])
+
+    def test_og_image_over_five_megabytes_fails(self):
+        png = make_png(1200, 630) + bytes(assets.MAX_IMAGE_BYTES)
+        self.write_image(png)
+        self.assertIn("over 5 MB", self.assert_only("OG-IMAGE")[0])
+
+    def test_og_image_not_a_png_fails(self):
+        self.write_image(b"not a png at all, just text bytes")
+        self.assertIn("not a PNG", self.assert_only("OG-IMAGE")[0])
+
+    def test_og_image_passes_on_the_real_repo(self):
+        self.assertEqual(assets.check_static_image_hash(REPO_ROOT), [])
 
 
 class ContrastTest(EstateCase):

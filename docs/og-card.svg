@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <style>
+      @font-face { font-family: "Plex Sans"; src: url("../static/fonts/IBMPlexSansVar-Roman-Latin1.woff2") format("woff2"); font-weight: 100 700; }
+      @font-face { font-family: "Plex Mono"; src: url("../static/fonts/IBMPlexMono-Regular-Latin1.woff2") format("woff2"); }
+      .sans { font-family: "Plex Sans", Arial, sans-serif; fill: #141414; }
+      .mono { font-family: "Plex Mono", "Courier New", monospace; fill: #5c5c5c; letter-spacing: 0.08em; }
+      .boundary { fill: #c8102e; }
+    </style>
+  </defs>
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <rect x="0" y="0" width="1200" height="10" fill="#141414"/>
+  <g transform="translate(80 78) scale(4.5)">
+    <rect width="16" height="16" fill="#0b3d91"/>
+    <path d="M3 4h10v2H9v6H7V6H3z" fill="#ffffff"/>
+  </g>
+  <text class="mono" x="170" y="113" font-size="22">TROOPERTHORN.GITHUB.IO</text>
+  <text class="sans" x="80" y="268" font-size="92" font-weight="600" letter-spacing="-1.5">Sean T. Martinez</text>
+  <text class="sans" x="82" y="332" font-size="40" font-weight="500">Senior Solutions Architect</text>
+  <line x1="82" y1="376" x2="1120" y2="376" stroke="#767676" stroke-width="2"/>
+  <text class="sans" x="82" y="430" font-size="32" font-weight="400">Identity and access management, PKI and smart card</text>
+  <text class="sans" x="82" y="474" font-size="32" font-weight="400">authentication, Zero Trust and security architecture</text>
+  <line x1="0" y1="552" x2="1200" y2="552" stroke="#c8102e" stroke-width="4" stroke-dasharray="16 10"/>
+  <text class="mono" x="82" y="597" font-size="22">SECURITY CLAIMS PUBLISHED WITH THEIR EVIDENCE</text>
+  <text class="mono boundary" x="1118" y="597" font-size="22" text-anchor="end">TRUST BOUNDARY</text>
+</svg>

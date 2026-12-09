@@ -71,6 +71,7 @@ def run_pre(root: Path, strict: bool = False, now: datetime | None = None) -> li
         problems += estate.check_diagram(projects, facts)
         problems += estate.check_image_hash(projects, facts)
     problems += assets.check_font_hash(root)
+    problems += assets.check_static_image_hash(root)
     problems += assets.check_contrast(root)
     if strict and facts is not None:
         problems += assets.check_fresh(facts, now or datetime.now(UTC))

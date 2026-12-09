@@ -50,6 +50,7 @@ data/
 templates/               string.Template HTML skeletons
 static/
   site.css  print.css  favicon.svg   (favicon-192.png and apple-touch-icon.png are generated at build)
+  og-card.png  IMAGES.LOCK   (the share card and its sha256 lock; source is docs/og-card.svg)
   fonts/                 self-hosted WOFF2, OFL.txt, LOCK (sha256 per file);
                          OFL.txt is skipped by the post-build text rules
 tools/
@@ -551,8 +552,8 @@ also fails when the anchor's path differs from the claim's `code.path` or
 `test.path`. 
 `sitelib/estate.py` holds the rules that compare content with facts (`check_complete`,
 `check_link`, `check_diagram`, `check_image_hash`) and `sitelib/assets.py` holds the
-rules over static files and time (`check_font_hash`, `check_contrast`, `check_fresh`,
-plus `contrast_ratio`, `luminance` and `parse_color`). Details that the table does
+rules over static files and time (`check_font_hash`, `check_static_image_hash`,
+`check_contrast`, `check_fresh`, plus `png_size`, `contrast_ratio`, `luminance` and `parse_color`). Details that the table does
 not carry:
 
 - `COMPLETE` also fails when a shown repository is not in `public_repos`, because a
@@ -580,6 +581,13 @@ not carry:
   the hash differs (case-insensitive).
 - `FONT-HASH` also fails for malformed `LOCK` lines and for `LOCK` entries whose
   file is absent. `LOCK` lines are `<64 hex>`, two spaces, `<file name>`.
+- `OG-IMAGE` (`assets.check_static_image_hash`) reads `static/IMAGES.LOCK`, which has
+  the same line format as `static/fonts/LOCK` (`<64 hex>`, two spaces, `<file name>`,
+  names relative to `static/`). Every `*.png` directly in `static/` must be listed with
+  a matching sha256, have an IHDR of 1200x630 (read with `struct`) and be at most 5 MB.
+  A lock entry whose file is missing, a PNG with no entry and a malformed lock line all
+  fail. No PNG and no lock entries passes. It is separate from `IMAGE-HASH`, which
+  compares project screenshots with `facts.json`.
 - `CONTRAST` reads `static/site.css` with comments removed. Light values come from
   `:root` blocks outside the dark media query; dark values are the light values
   overridden by `:root` inside `@media (prefers-color-scheme: dark)`. Colours must be
@@ -606,6 +614,7 @@ Pre-build rules:
 | `DIAGRAM` | For integrations with a manifest: a `cloud_*` iot_class needs a `cloud_https` transport; a `local_*` iot_class has no `cloud_https` transport unless `aux = true`; `serialx` or `pyserial` in requirements needs a `serial` transport; `bluetooth_adapters` in dependencies needs a `ble` transport. |
 | `IMAGE-HASH` | Each `[[image]]` sha256 equals the hash in `facts.json`. |
 | `FONT-HASH` | Every file in `static/fonts/` other than `OFL.txt` and `LOCK` is listed in `LOCK` with a matching sha256. |
+| `OG-IMAGE` | Every PNG in `static/` is listed in `static/IMAGES.LOCK` with a matching sha256, is 1200x630 and is at most 5 MB; lock entries without a file fail. |
 | `CONTRAST` | Text token pairs in `static/site.css` reach 4.5:1 and graphic tokens 3:1, in light and dark. |
 | `AUTHORSHIP` | Prose does not contain sole-authorship wording: "hand-written", "handwritten", "every line", "single-handedly", "I review every", "entirely by me". |
 | `FRESH` | With `--strict` only: `collected_at` is no older than 21 days. |
@@ -799,7 +808,15 @@ block of `site.css`, and `color-scheme: light` in the single `:root` block of
 ` | ` and the owner's name, added once in `render.page`; the home page uses
 `copy.home_title` when set; `og:title` repeats it), meta
 description (the home page uses `copy.home_description` when set), the indexing tag, Open Graph `og:title`, `og:description`, `og:url`,
-`og:type`, `og:site_name` (the person's name), `og:locale` (`en_US`), stylesheets,
+`og:type`, `og:site_name` (the person's name), `og:locale` (`en_US`), then the share
+card block from `render.social_html` (the `$social` placeholder): when `static/og-card.png`
+exists in the build, `og:image` (absolute, `person.site_url` plus `/static/og-card.png`),
+`og:image:width` and `og:image:height` (read from the PNG IHDR with `struct` in
+`build.make_context` and kept in `Context.share_size`, never typed), `og:image:alt`,
+`twitter:card` `summary_large_image` and `twitter:image:alt`; when the PNG is absent only
+`twitter:card` `summary` is written, so the preview is text only. The alt text is the
+optional `[copy]` key `share_alt`, falling back to `<name>, <role>`; it has no digits.
+Then the stylesheets,
 a same-origin `<link rel="preload" as="font" type="font/woff2" crossorigin>` for
 `/static/fonts/IBMPlexSansVar-Roman-Latin1.woff2` (the body font; `crossorigin` is
 required for font preloads, and `font-src 'self'` covers it), then the icons: the SVG favicon,
@@ -1028,6 +1045,12 @@ Implemented in `sitelib/diagram.py`:
   400 only). Both are IBM's unmodified Latin1 split files, never subset, converted
   or edited, and are listed with their sha256 in `static/fonts/LOCK`.
   `static/fonts/OFL.txt` is IBM's `LICENSE.txt` with line endings normalised to LF.
+- Share card: `static/og-card.png` (1200x630) is rendered from `docs/og-card.svg`
+  (not published; its two font `url()` values point at `../static/fonts/`) and pinned in
+  `static/IMAGES.LOCK`. To re-render after editing the SVG, run
+  `chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot=<png> file:///<docs/og-card.svg>`,
+  copy the PNG over `static/og-card.png`, and replace its line in `static/IMAGES.LOCK`
+  with the new `sha256sum` output. `check.py --pre` fails until the lock matches.
   There is no italic and `html { font-synthesis: none; }` stops the browser from
   faking one, or a bold. `@font-face` rules at the top of `static/site.css` use
   no `local()` sources for Plex itself. Two metric-matched fallback faces, "Plex

@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import tempfile
+import tomllib
 import unittest
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -40,6 +41,8 @@ EXPECTED_FILES = {
     "static/fonts/IBMPlexSansVar-Roman-Latin1.woff2",
     "static/fonts/LOCK",
     "static/fonts/OFL.txt",
+    "static/IMAGES.LOCK",
+    "static/og-card.png",
     "static/print.css",
     "static/site.css",
 }
@@ -196,10 +199,79 @@ class OutputTest(SiteCase):
                 "meta:color-scheme", "meta:viewport",
                 "title:", "meta:description", "link:canonical", "meta:og:title",
                 "meta:og:description", "meta:og:url", "meta:og:type", "meta:og:site_name",
-                "meta:og:locale", "link:stylesheet", "link:stylesheet", "link:preload", "link:icon",
+                "meta:og:locale", "meta:og:image", "meta:og:image:width", "meta:og:image:height",
+                "meta:og:image:alt", "meta:twitter:card", "meta:twitter:image:alt",
+                "link:stylesheet", "link:stylesheet", "link:preload", "link:icon",
                 "link:icon", "link:apple-touch-icon",
             ],
         )  # fmt: skip
+
+    def meta(self, rel: str, key: str, name: str) -> str | None:
+        return self.head_value(self.head_of(rel), "meta", key, name, "content")
+
+    def test_og_image_absolute_and_from_site_url(self):
+        self.edit("content/site.toml", "https://trooperthorn.github.io", "https://cards.example.test")
+        self.build_ok()
+        for path in self.html_files():
+            rel = path.relative_to(self.dist).as_posix()
+            self.assertEqual(
+                self.meta(rel, "property", "og:image"),
+                "https://cards.example.test/static/og-card.png",
+                rel,
+            )
+
+    def test_og_image_dimensions_come_from_ihdr(self):
+        self.build_ok()
+        header = (self.dist / "static" / "og-card.png").read_bytes()[16:24]
+        width, height = (int.from_bytes(header[:4], "big"), int.from_bytes(header[4:], "big"))
+        self.assertEqual(self.meta("index.html", "property", "og:image:width"), str(width))
+        self.assertEqual(self.meta("index.html", "property", "og:image:height"), str(height))
+        self.assertEqual((width, height), assets.SHARE_SIZE)
+
+    def test_og_image_file_exists_in_dist(self):
+        self.build_ok()
+        built = (self.dist / "static" / "og-card.png").read_bytes()
+        self.assertEqual(built, (REPO / "static" / "og-card.png").read_bytes())
+        lock = (self.dist / "static" / "IMAGES.LOCK").read_text(encoding="utf-8")
+        self.assertIn(hashlib.sha256(built).hexdigest(), lock)
+
+    def test_twitter_card_summary_large_image_with_png(self):
+        self.build_ok()
+        self.assertEqual(
+            self.meta("index.html", "name", "twitter:card"), "summary_large_image"
+        )
+        alt = self.meta("index.html", "property", "og:image:alt")
+        self.assertEqual(self.meta("index.html", "name", "twitter:image:alt"), alt)
+
+    def test_text_only_preview_without_png(self):
+        (self.root / "static" / "og-card.png").unlink()
+        (self.root / "static" / "IMAGES.LOCK").unlink()
+        self.build_ok()
+        for path in self.html_files():
+            rel = path.relative_to(self.dist).as_posix()
+            self.assertEqual(self.meta(rel, "name", "twitter:card"), "summary", rel)
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("og:image", text, rel)
+            self.assertNotIn("twitter:image", text, rel)
+        self.assertFalse((self.dist / "static" / "og-card.png").exists())
+
+    def test_share_alt_falls_back_to_name_and_role(self):
+        self.build_ok()
+        self.assertEqual(
+            self.meta("index.html", "property", "og:image:alt"), "Pat Example, Solutions Architect"
+        )
+
+    def test_share_alt_comes_from_copy_key_and_is_escaped(self):
+        self.edit("content/site.toml", "[copy]\n", '[copy]\nshare_alt = "A card & more"\n')
+        self.build_ok()
+        self.assertIn('content="A card &amp; more"', self.read("index.html"))
+
+    def test_share_alt_has_no_digits(self):
+        site = tomllib.loads((REPO / "content" / "site.toml").read_text(encoding="utf-8"))
+        alt = site["copy"]["share_alt"]
+        self.assertTrue(alt)
+        self.assertFalse(re.search(r"\d", alt))
+        self.assertNotIn("\u2014", alt)
 
     def test_icon_links_resolve_and_sizes_match_generated_width(self):
         self.build_ok()

@@ -1,7 +1,8 @@
-"""Pre-build rules over static assets and collection time: FONT-HASH, CONTRAST, FRESH."""
+"""Pre-build rules over static assets and collection time: FONT-HASH, OG-IMAGE, CONTRAST, FRESH."""
 
 import hashlib
 import re
+import struct
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,12 @@ from sitelib.problems import Problem
 FONT_DIR = "static/fonts"
 LOCK_FILE = "LOCK"
 FONT_EXEMPT = frozenset({"OFL.txt", LOCK_FILE})
+STATIC_DIR = "static"
+IMAGE_LOCK_FILE = "static/IMAGES.LOCK"
+SHARE_IMAGE = "og-card.png"
+SHARE_SIZE = (1200, 630)
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 CSS_FILE = "static/site.css"
 MAX_AGE = timedelta(days=21)
 TEXT_RATIO = 4.5
@@ -29,15 +36,15 @@ _HEX = re.compile(r"#(?P<digits>[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\Z")
 Color = tuple[int, int, int]
 
 
-def _read_lock(folder: Path) -> tuple[dict[str, str], list[str]]:
-    """Return ({file name: sha256}, messages) from folder/LOCK."""
-    lock = folder / LOCK_FILE
+def _read_lock(lock: Path) -> tuple[dict[str, str], list[str]]:
+    """Return ({file name: sha256}, messages) from a lock file."""
     if not lock.is_file():
         return {}, []
+    name = lock.name
     try:
         text = lock.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
-        return {}, [f"cannot read {LOCK_FILE}: {exc}"]
+        return {}, [f"cannot read {name}: {exc}"]
     entries: dict[str, str] = {}
     messages = []
     for number, line in enumerate(text.splitlines(), start=1):
@@ -47,7 +54,7 @@ def _read_lock(folder: Path) -> tuple[dict[str, str], list[str]]:
         if match:
             entries[match.group("name")] = match.group("digest").lower()
         else:
-            messages.append(f"{LOCK_FILE} line {number} is not 'sha256  filename'")
+            messages.append(f"{name} line {number} is not 'sha256  filename'")
     return entries, messages
 
 
@@ -56,7 +63,7 @@ def check_font_hash(root: Path) -> list[Problem]:
     folder = root / FONT_DIR
     if not folder.is_dir():
         return []
-    entries, messages = _read_lock(folder)
+    entries, messages = _read_lock(folder / LOCK_FILE)
     files = sorted(p for p in folder.iterdir() if p.is_file() and p.name not in FONT_EXEMPT)
     for path in files:
         expected = entries.get(path.name)
@@ -69,6 +76,47 @@ def check_font_hash(root: Path) -> list[Problem]:
         for name in sorted(set(entries) - {p.name for p in files})
     )
     return [Problem("FONT-HASH", f"{FONT_DIR}/{LOCK_FILE}", message) for message in messages]
+
+
+def png_size(data: bytes) -> tuple[int, int] | None:
+    """(width, height) from a PNG's IHDR chunk, or None when data is not a PNG."""
+    if len(data) < 24 or data[:8] != PNG_SIGNATURE or data[12:16] != b"IHDR":
+        return None
+    width, height = struct.unpack(">II", data[16:24])
+    return width, height
+
+
+def check_static_image_hash(root: Path) -> list[Problem]:
+    """Every PNG in static/ is pinned in static/IMAGES.LOCK and is 1200x630 and at most 5 MB.
+
+    No PNG and no lock entry passes.
+    """
+    folder = root / STATIC_DIR
+    entries, messages = _read_lock(root / IMAGE_LOCK_FILE)
+    files = (
+        sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() == ".png")
+        if folder.is_dir()
+        else []
+    )
+    for path in files:
+        data = path.read_bytes()
+        expected = entries.get(path.name)
+        if expected is None:
+            messages.append(f"{path.name} is not listed in IMAGES.LOCK")
+        elif hashlib.sha256(data).hexdigest() != expected:
+            messages.append(f"{path.name} does not match its sha256 in IMAGES.LOCK")
+        if len(data) > MAX_IMAGE_BYTES:
+            messages.append(f"{path.name} is over {MAX_IMAGE_BYTES // (1024 * 1024)} MB")
+        size = png_size(data)
+        if size != SHARE_SIZE:
+            found = "not a PNG" if size is None else f"{size[0]}x{size[1]}"
+            wanted = f"{SHARE_SIZE[0]}x{SHARE_SIZE[1]}"
+            messages.append(f"{path.name} is {found}, needs {wanted}")
+    messages.extend(
+        f"IMAGES.LOCK lists {name} but the file is missing"
+        for name in sorted(set(entries) - {p.name for p in files})
+    )
+    return [Problem("OG-IMAGE", IMAGE_LOCK_FILE, message) for message in messages]
 
 
 def parse_color(value: str) -> Color | None:

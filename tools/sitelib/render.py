@@ -7,7 +7,7 @@ from string import Template
 from typing import Any
 from urllib.parse import quote
 
-from sitelib import content, diagram, icons, markup
+from sitelib import assets, content, diagram, icons, markup
 from sitelib.problems import Problem
 from sitelib.tokens import Resolver
 
@@ -87,6 +87,7 @@ class Context:
     resolver: Resolver
     template: Template
     problems: list[Problem] = field(default_factory=list)
+    share_size: tuple[int, int] | None = None  # (width, height) of static/og-card.png, if built
 
     def prose(self, text: str, file: str) -> str:
         rendered, found = markup.render_prose(text, self.resolver, file)
@@ -229,6 +230,32 @@ def footer_html(ctx: Context) -> str:
     )
 
 
+SHARE_PATH = f"/static/{assets.SHARE_IMAGE}"
+
+
+def social_html(ctx: Context) -> str:
+    """og:image tags and the Twitter card, or the text-only card when there is no PNG.
+
+    The image URL is built from person.site_url; its size is the one read from the PNG
+    header at build time. The alt text is copy.share_alt, else '<name>, <role>'.
+    """
+    person = ctx.site["person"]
+    if ctx.share_size is None:
+        return '<meta name="twitter:card" content="summary">\n'
+    width, height = ctx.share_size
+    default_alt = f"{person['name']}, {person['role']}"
+    alt = esc(ctx.site["copy"].get("share_alt") or default_alt)
+    image = esc(person["site_url"].rstrip("/") + SHARE_PATH)
+    return (
+        f'<meta property="og:image" content="{image}">\n'
+        f'<meta property="og:image:width" content="{width}">\n'
+        f'<meta property="og:image:height" content="{height}">\n'
+        f'<meta property="og:image:alt" content="{alt}">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
+        f'<meta name="twitter:image:alt" content="{alt}">\n'
+    )
+
+
 def page(
     ctx: Context,
     title: str,
@@ -262,6 +289,7 @@ def page(
         indexing=indexing,
         og_url=og_url,
         og_type="website",
+        social=social_html(ctx),
         icon_sizes=icons.FAVICON_SIZES,
         name=esc(person["name"]),
         nav=nav_html(path),

@@ -133,6 +133,7 @@ SITE_SPEC: Spec = {
                 "method": ("strlist", True),
                 "home_title": ("heading", False),
                 "home_description": ("heading", False),
+                "share_alt": ("heading", False),
             },
         ),
         True,
