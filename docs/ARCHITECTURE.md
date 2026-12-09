@@ -50,7 +50,8 @@ data/
 templates/               string.Template HTML skeletons
 static/
   site.css  print.css  favicon.svg
-  fonts/                 self-hosted WOFF2, OFL.txt, LOCK (sha256 per file)
+  fonts/                 self-hosted WOFF2, OFL.txt, LOCK (sha256 per file);
+                         OFL.txt is skipped by the post-build text rules
 tools/
   collect.py  check.py  build.py  drift.py
   authors.toml           commit-author classification patterns
@@ -620,7 +621,8 @@ parse each page with `html.parser`. Details that the table does not carry:
 Gate source files build their search patterns from escapes (for example
 `"\u2014"`, model names assembled from parts) so that `check.py` and its tests do
 not trip the repository-wide rules on themselves. `tests/fixtures/` and
-`static/fonts/OFL.txt` are exempt from content rules.
+`static/fonts/OFL.txt` are exempt from content rules; the post-build text rules
+(and the ENCODING check) skip exactly `static/fonts/OFL.txt` under the scanned `dist/`.
 
 ### `tools/build.py`
 
@@ -787,9 +789,22 @@ Implemented in `sitelib/diagram.py`:
   hairline rules; one deep link colour; the trust-boundary red as the single
   sharp accent. Status colours each pair with a word and a shape so colour is
   never the only signal. Theme follows `prefers-color-scheme`.
-- Type: IBM Plex Sans and IBM Plex Mono when self-hosted fonts are present,
-  falling back to `system-ui, "Segoe UI", Roboto, sans-serif` and
-  `ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace`.
+- Type: IBM Plex Sans (`@ibm/plex-sans-variable` 1.0.0, one variable roman file,
+  `IBMPlexSansVar-Roman-Latin1.woff2`, weights 100 to 700, widths 85% to 100%) and
+  IBM Plex Mono (`@ibm/plex-mono` 2.5.0, `IBMPlexMono-Regular-Latin1.woff2`, weight
+  400 only). Both are IBM's unmodified Latin1 split files, never subset, converted
+  or edited, and are listed with their sha256 in `static/fonts/LOCK`.
+  `static/fonts/OFL.txt` is IBM's `LICENSE.txt` with line endings normalised to LF.
+  There is no italic and `html { font-synthesis: none; }` stops the browser from
+  faking one, or a bold. `@font-face` rules at the top of `static/site.css` use
+  no `local()` sources for Plex itself. Two metric-matched fallback faces, "Plex
+  Sans Fallback" (local Arial, `size-adjust` 100.83%, ascent 101.66%, descent
+  27.27%) and "Plex Mono Fallback" (local Courier New, `size-adjust` 100%, ascent
+  102.5%, descent 27.5%), both with `line-gap-override: 0%`, keep layout shift
+  small while the files load. `--sans` and `--mono` in `:root` carry the stacks:
+  `"IBM Plex Sans", "Plex Sans Fallback", system-ui, "Segoe UI", Roboto, sans-serif`
+  and `"IBM Plex Mono", "Plex Mono Fallback", ui-monospace, "Cascadia Mono", Menlo,
+  Consolas, monospace`. Body uses `--sans`; `code` and `pre` use `--mono`.
 - Layout: 72rem maximum width, 12-column grid, prose at most 68ch with an
   evidence rail beside it on wide screens; ruled rows, no cards, shadows, icons
   or gradients; H2s are sentence-case statements. Works at 360px wide with no

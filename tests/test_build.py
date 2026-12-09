@@ -29,6 +29,10 @@ EXPECTED_FILES = {
     "projects/demo-panel.html",
     "security.html",
     "static/favicon.svg",
+    "static/fonts/IBMPlexMono-Regular-Latin1.woff2",
+    "static/fonts/IBMPlexSansVar-Roman-Latin1.woff2",
+    "static/fonts/LOCK",
+    "static/fonts/OFL.txt",
     "static/print.css",
     "static/site.css",
 }
@@ -154,6 +158,13 @@ class OutputTest(SiteCase):
         css.write_bytes(css.read_bytes().replace(b"\n", b"\r\n"))
         self.build_ok()
         self.assertNotIn(b"\r", (self.dist / "static" / "site.css").read_bytes())
+
+    def test_fonts_are_copied_byte_identical_and_real_repo_assets_pass(self):
+        self.build_ok()
+        for name in ("IBMPlexSansVar-Roman-Latin1.woff2", "IBMPlexMono-Regular-Latin1.woff2"):
+            built = (self.dist / "static" / "fonts" / name).read_bytes()
+            self.assertEqual(built, (REPO / "static" / "fonts" / name).read_bytes())
+        self.assertEqual(check.run_post(self.root, strict=True), [])
 
     def test_head_follows_the_documented_order(self):
         self.build_ok()

@@ -17,6 +17,7 @@ ATTRIBUTION = "ATTRIBUTION"
 PRIVATE_ADDR = "PRIVATE-ADDR"
 SENTINEL = "SENTINEL"
 ENCODING = "ENCODING"
+_EXEMPT_TEXT = "static/fonts/OFL.txt"
 _TEXT_SUFFIXES = (".html", ".htm", ".css", ".svg", ".txt", ".xml")
 
 SENTINEL_VALUE = "__SET_ME" + "__"
@@ -74,12 +75,17 @@ def read_text(path: Path) -> str | None:
         return None
 
 
+def _is_exempt(base: Path, path: Path) -> bool:
+    """True for exactly static/fonts/OFL.txt relative to the scanned folder."""
+    return path.relative_to(base).as_posix() == _EXEMPT_TEXT
+
+
 def text_files(root: Path, folder: str) -> Iterator[tuple[str, str]]:
     """Yield (path relative to root, text) for every text file under root/folder, sorted."""
     base = root / folder
     if not base.is_dir():
         return
-    for path in sorted(p for p in base.rglob("*") if p.is_file()):
+    for path in sorted(p for p in base.rglob("*") if p.is_file() and not _is_exempt(base, p)):
         text = read_text(path)
         if text is not None:
             yield path.relative_to(root).as_posix(), text
@@ -92,7 +98,7 @@ def unreadable_text(root: Path, folder: str) -> list[Problem]:
         return []
     return [
         Problem(ENCODING, path.relative_to(root).as_posix(), "file is not readable UTF-8 text")
-        for path in sorted(p for p in base.rglob("*") if p.is_file())
+        for path in sorted(p for p in base.rglob("*") if p.is_file() and not _is_exempt(base, p))
         if path.suffix.lower() in _TEXT_SUFFIXES and read_text(path) is None
     ]
 

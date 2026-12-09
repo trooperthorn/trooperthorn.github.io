@@ -105,6 +105,30 @@ class TextRuleTest(PostCase):
         self.add_body("<p>Co-Authored-" + "By: Someone</p>")
         self.assert_only("ATTRIBUTION")
 
+    def test_ofl_text_is_exempt_but_other_text_is_not(self):
+        rel = "dist/static/fonts/OFL.txt"
+        ofl = self.root / rel
+        ofl.parent.mkdir(parents=True, exist_ok=True)
+        ofl.write_text(f"Licence {EM_DASH} text 10.1.2.3\n", encoding="utf-8", newline="\n")
+        self.assertEqual(run(self.root), (0, []))
+        self.assertEqual(postrules.unreadable_text(self.root, "dist"), [])
+        ofl.write_bytes(b"\xff\xfe bad")
+        self.assertEqual(postrules.unreadable_text(self.root, "dist"), [])
+        ofl.unlink()
+        other = self.root / "dist" / "static" / "fonts" / "OTHER.txt"
+        other.write_text(f"Licence {EM_DASH} text 10.1.2.3\n", encoding="utf-8", newline="\n")
+        code, lines = run(self.root)
+        self.assertEqual(code, 1)
+        self.assertTrue(any(line.startswith("EMDASH ") for line in lines), lines)
+        self.assertTrue(any(line.startswith("PRIVATE-ADDR ") for line in lines), lines)
+
+    def test_private_address_in_html_is_still_found_beside_exempt_file(self):
+        ofl = self.root / "dist" / "static" / "fonts" / "OFL.txt"
+        ofl.parent.mkdir(parents=True, exist_ok=True)
+        ofl.write_text("10.1.2.3\n", encoding="utf-8", newline="\n")
+        self.add_body("<p>Host 10.1.2.3 here</p>")
+        self.assert_only("PRIVATE-ADDR")
+
     def test_private_ten_address(self):
         self.add_body("<p>Host 10.1.2.3 here</p>")
         self.assert_only("PRIVATE-ADDR")

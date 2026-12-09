@@ -173,6 +173,26 @@ class ImageHashTest(EstateCase):
         self.assertIn("no hash", self.assert_only("IMAGE-HASH")[0])
 
 
+class ShippedFontsTest(unittest.TestCase):
+    REPO = Path(__file__).resolve().parent.parent
+    EXPECTED = {
+        "IBMPlexMono-Regular-Latin1.woff2": (
+            "e8993d946649b9d01abb1ed06d574b19d8ea3e66b5c3948602db335c44c18e56"
+        ),
+        "IBMPlexSansVar-Roman-Latin1.woff2": (
+            "c9b893129ff599a5ac0e396344631ba5814bec464b5616b985bdc294c82b44e9"
+        ),
+    }
+
+    def test_font_hash_passes_on_the_real_repo(self):
+        self.assertEqual(assets.check_font_hash(self.REPO), [])
+
+    def test_lock_lists_exactly_the_two_woff2_files(self):
+        text = (self.REPO / "static" / "fonts" / "LOCK").read_text(encoding="utf-8")
+        lines = [f"{digest}  {name}" for name, digest in sorted(self.EXPECTED.items())]
+        self.assertEqual(text, "\n".join(lines) + "\n")
+
+
 class FontHashTest(EstateCase):
     def test_no_fonts_directory_passes(self):
         self.assertEqual(run(self.root), (0, []))

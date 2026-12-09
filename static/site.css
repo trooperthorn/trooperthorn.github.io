@@ -1,6 +1,40 @@
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/IBMPlexSansVar-Roman-Latin1.woff2") format("woff2");
+  font-weight: 100 700;
+  font-stretch: 85% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-Regular-Latin1.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plex Sans Fallback";
+  src: local("Arial");
+  size-adjust: 100.83%;
+  ascent-override: 101.66%;
+  descent-override: 27.27%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Plex Mono Fallback";
+  src: local("Courier New");
+  size-adjust: 100%;
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+
 /* Minimal site styles. Final styling comes in the visual phase; the custom
    properties below are the contract the CONTRAST rule reads. */
 :root {
+  --sans: "IBM Plex Sans", "Plex Sans Fallback", system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", "Plex Mono Fallback", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
   --bg: #ffffff;
   --ink: #111111;
   --muted: #595959;
@@ -32,17 +66,18 @@
   }
 }
 
+html { font-synthesis: none; }
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 1rem/1.55 system-ui, "Segoe UI", Roboto, sans-serif;
+  font: 1rem/1.55 var(--sans);
   overflow-wrap: anywhere;
 }
 
-code, pre { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; }
+code, pre { font-family: var(--mono); }
 pre { overflow-x: auto; padding: 0.75rem; border: 1px solid var(--rule-strong); }
 a { color: var(--link); }
 a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
