@@ -142,6 +142,7 @@ SITE_SPEC: Spec = {
                 "home_title": ("heading", False),
                 "home_description": ("heading", False),
                 "share_alt": ("heading", False),
+                "claims_intro": ("str", False),
             },
         ),
         True,

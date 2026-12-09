@@ -584,9 +584,61 @@ class ContentTest(SiteCase):
     def test_index_shows_numbers_from_facts_and_ranked_claim(self):
         self.build_ok()
         index = self.read("index.html")
-        self.assertIn('<span class="num">2</span> repositories shown', index)
+        self.assertIn(
+            '<span class="num">1</span> of <span class="num">2</span> shown repositories pin',
+            index,
+        )
         self.assertIn("/security.html#claim-demo-panel-ws-gating", index)
         self.assertIn("(self-reported)", index)
+
+    def set_aggregates(self, **values) -> None:
+        facts = self.load_facts()
+        for key, value in values.items():
+            if value is None:
+                facts["aggregates"].pop(key, None)
+            else:
+                facts["aggregates"][key] = value
+        self.save_facts(facts)
+
+    def test_supply_chain_fact_uses_aggregates(self):
+        self.set_aggregates(actions_sha_pinned=7, shown_repos=9, attestation=3)
+        self.build_ok()
+        index = self.read("index.html")
+        self.assertIn(
+            '<span class="num">7</span> of <span class="num">9</span> shown repositories pin '
+            "every GitHub Action they use to a commit SHA, and "
+            '<span class="num">3</span> have a workflow step',
+            index,
+        )
+
+    def test_supply_chain_fact_omitted_when_aggregate_missing(self):
+        for key in ("actions_sha_pinned", "attestation"):
+            with self.subTest(key=key):
+                self.set_aggregates(**{key: None})
+                self.build_ok()
+                self.assertNotIn("shown repositories pin", self.read("index.html"))
+                self.assertIn("test functions in the featured work", self.read("index.html"))
+                self.save_facts(json.loads((FIXTURE / "data" / "facts.json").read_text("utf-8")))
+
+    def test_supply_chain_fact_never_says_signed(self):
+        self.build_ok()
+        line = re.search(r"<li>[^<]*<span[^>]*>1</span> of .*?</li>", self.read("index.html"), re.S)
+        self.assertIsNotNone(line)
+        self.assertNotIn("signed", line.group(0).lower())
+
+    def test_claims_intro_precedes_first_claim(self):
+        intro = "I label claims as an assessor would."
+        self.edit("content/site.toml", "[copy]\n", f'[copy]\nclaims_intro = "{intro}"\n')
+        self.build_ok()
+        index = self.read("index.html")
+        section = index.split('id="claims"', 1)[1]
+        self.assertIn(f"<p>{intro}</p>", section)
+        self.assertLess(section.index(intro), section.index('<ul class="claims">'))
+
+    def test_claims_intro_absent_without_key(self):
+        self.build_ok()
+        section = self.read("index.html").split('id="claims"', 1)[1]
+        self.assertTrue(section.split("</h2>", 1)[1].lstrip().startswith('<ul class="claims">'))
 
     def career_sentence(self) -> str:
         index = self.read("index.html")

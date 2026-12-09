@@ -109,6 +109,7 @@ disclosure = "process"         # process | summary | off
 [copy]
 home_title = "..."             # optional; home <title>, og:title (default: name, role)
 home_description = "..."       # optional; home meta description (default: built-in line)
+claims_intro = "..."           # optional; lead paragraph of the home claims section (none when absent)
 pitch = "..."                  # first-screen paragraph
 how_i_build = "..."            # AI and process paragraph
 about = ["paragraph", "..."]
@@ -869,7 +870,7 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
 
 - **index.html**: header bar (name; Work, Security, Method, About, Contact);
   first screen with H1 name, role line, pitch, three fact lines (one career sentence
-  marked self-reported, two numbers from tokens), a LinkedIn button and an Email
+  marked self-reported, the supply-chain line and the test-function line), a LinkedIn button and an Email
   link, and the hero diagram; Selected work (featured rows); five ranked
   enforced claims linking to `security.html`; How I build; Everything else
   table; About; Contact; footer ("Facts collected <date> from public default
@@ -883,6 +884,14 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   "technology"). The mark after it links to `/#self-reported`, the explainer paragraph
   (`p.note#self-reported`) that `career_html` writes under the career list in About;
   print.css drops the appended href on that mark.
+  The supply-chain fact line reads "{pinned} of {shown} shown repositories pin every
+  GitHub Action they use to a commit SHA, and {attest} have a workflow step that attests
+  or verifies build provenance." The numbers are the `actions_sha_pinned`, `shown_repos`
+  and `attestation` aggregates, each a count of shown repositories with facts whose
+  control is true (repositories without workflows are not counted as pinned; the
+  `attestation` pattern also matches `gh attestation` verify steps, hence "attests or
+  verifies"). The line is omitted unless all three aggregates are integers.
+  `copy.claims_intro`, when set, is the lead paragraph of the home claims section.
 - **projects/<slug>.html**: header (title, origin, status, repo link, release,
   pinned short SHA, collection date, fork ahead/behind and diffstat or the
   `upstream_ref`), The problem, What I built, Security claims, Known limits,

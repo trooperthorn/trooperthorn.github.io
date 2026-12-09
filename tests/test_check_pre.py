@@ -104,6 +104,12 @@ class RuleFixtureTest(PreCase):
         self.assertIn("42", lines[0])
         self.assertIn("copy.home_description", lines[0])
 
+    def test_claims_intro_bare_number_rejected(self):
+        self.edit("content/site.toml", "[copy]\n", '[copy]\nclaims_intro = "Ran 42 checks."\n')
+        lines = self.assert_only("BARE-NUMBER")
+        self.assertIn("42", lines[0])
+        self.assertIn("copy.claims_intro", lines[0])
+
     def test_home_title_em_dash_rejected(self):
         self.edit("content/site.toml", "[copy]\n", '[copy]\nhome_title = "Pat \u2014 Engineer"\n')
         lines = self.assert_only("SCHEMA")

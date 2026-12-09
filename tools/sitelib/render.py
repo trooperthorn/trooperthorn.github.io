@@ -369,9 +369,13 @@ def fact_lines(ctx: Context) -> list[str]:
         ctx.facts.get("aggregates") if isinstance(ctx.facts.get("aggregates"), dict) else {}
     )
     lines = [career_line(ctx.site, ctx.facts)]
-    if is_count(aggregates.get("shown_repos")):
+    supply = ("actions_sha_pinned", "shown_repos", "attestation")
+    if all(is_count(aggregates.get(key)) for key in supply):
         lines.append(
-            f"{num(aggregates['shown_repos'])} repositories shown, each linked to its source."
+            f"{num(aggregates['actions_sha_pinned'])} of {num(aggregates['shown_repos'])} shown "
+            "repositories pin every GitHub Action they use to a commit SHA, and "
+            f"{num(aggregates['attestation'])} have a workflow step that attests or verifies "
+            "build provenance."
         )
     if is_count(aggregates.get("featured_test_functions")):
         lines.append(
@@ -483,7 +487,9 @@ def top_claims_html(ctx: Context) -> str:
         )
     if not items:
         return ""
-    inner = f'<ul class="claims">{"".join(items)}</ul>'
+    intro = ctx.site["copy"].get("claims_intro")
+    lead = f"<p>{ctx.prose(intro, 'content/site.toml')}</p>" if intro else ""
+    inner = f'{lead}<ul class="claims">{"".join(items)}</ul>'
     return section(
         "claims", ctx.site_heading("claims", "Security claims that a test backs"), inner
     )

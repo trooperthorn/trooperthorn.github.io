@@ -1,5 +1,7 @@
 {
   "aggregates": {
+    "actions_sha_pinned": 1,
+    "attestation": 1,
     "featured_test_functions": 14,
     "shown_repos": 2
   },
