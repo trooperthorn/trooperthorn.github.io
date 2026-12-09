@@ -831,9 +831,11 @@ stylesheets, favicon.
   `render_policy.verify_html` from `person` in site.toml: `curl -fsSO` the
   `SHA256SUMS` file, `gh attestation verify SHA256SUMS --repo <handle>/<site_repo>`
   pinned with `--signer-workflow <repo>/.github/workflows/deploy.yml`,
-  `--source-ref refs/heads/main` and `--deny-self-hosted-runners`, then a loop
+  `--source-ref refs/heads/main` and `--deny-self-hosted-runners`, then a
+  check that refuses any listed path that is absolute or contains `..`, then a loop
   that fetches every file `SHA256SUMS` lists (`awk` and `curl --create-dirs`),
-  and only then `sha256sum -c SHA256SUMS`. Two sentences say to run it in an empty
+  and only then `sha256sum -c SHA256SUMS`. Every step is chained with `&&`, so a failed
+  attestation stops the recipe before anything is fetched or written. Two sentences say to run it in an empty
   folder with a signed-in `gh` CLI and that a pass proves the bytes came from
   deploy.yml on main on GitHub-hosted runners, not that the prose is true.
   States GitHub Pages limits: no response headers, so no

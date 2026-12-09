@@ -2,6 +2,7 @@
 
 import contextlib
 import hashlib
+import html
 import io
 import json
 import re
@@ -405,6 +406,42 @@ class ContentTest(SiteCase):
         self.assertLess(
             page.index("gh attestation verify"), page.index("while read -r f")
         )
+
+    def verify_recipe(self):
+        self.build_ok()
+        page = self.read("method.html")
+        block = page.split("<pre><code>", 1)[1].split("</code></pre>", 1)[0]
+        return html.unescape(block)
+
+    def test_verify_recipe_fails_closed(self):
+        recipe = self.verify_recipe()
+        steps = recipe.replace(" \\\n", " ").split("\n")
+        for line in steps[:-1]:
+            if line.startswith(("awk ", "  curl", "done")) and "grep" not in line:
+                continue
+            self.assertTrue(line.endswith("&&"), line)
+        self.assertIn("|| exit 1", recipe)
+        fetch = recipe.index("curl -fsS --create-dirs")
+        self.assertLess(recipe.index("--deny-self-hosted-runners &&"), fetch)
+        self.assertLess(recipe.index("grep -Eq"), fetch)
+        self.assertLess(recipe.index("done &&"), recipe.index("sha256sum -c"))
+        self.assertTrue(recipe.rstrip().endswith("sha256sum -c SHA256SUMS"))
+
+    def test_verify_recipe_refuses_unsafe_listed_paths(self):
+        recipe = self.verify_recipe()
+        pattern = re.search(r"grep -Eq '([^']+)'", recipe).group(1)
+        for bad in ("/etc/passwd", "../x", "a/../x", "a/..", "..", "C:x", "a\\b"):
+            self.assertRegex(bad, pattern)
+        for good in ("index.html", "static/site.css", ".nojekyll", "a/b..c", "projects/x.html"):
+            self.assertNotRegex(good, pattern)
+
+    def test_verify_recipe_explains_scope(self):
+        self.build_ok()
+        page = self.read("method.html")
+        self.assertIn("in an empty folder with a signed-in <code>gh</code> CLI", page)
+        self.assertIn("<code>deploy.yml</code> on the <code>main</code> branch", page)
+        self.assertIn("GitHub-hosted runners", page)
+        self.assertIn("does not prove that the prose is true", page)
 
     def test_verify_recipe_pins_source_ref(self):
         self.build_ok()
