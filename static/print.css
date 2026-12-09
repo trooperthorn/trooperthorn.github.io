@@ -1,4 +1,4 @@
-/* Print: the home page is a two-page resume; project and security pages are an evidence
+/* Print: the home page prints as a resume; project and security pages are an evidence
    binder. This sheet loads with media=print, so the :root block below only affects paper.
    It repeats the light tokens of site.css (a test keeps them equal) so a reader in dark
    mode still prints black on white. Every status colour is black: the mark shapes and
@@ -56,7 +56,7 @@ main section a[href^="/"]::after, main article a[href^="/"]::after {
 main a[href^="mailto:"]::after { content: none; }
 .project-head .crumb a::after { content: none; }
 
-/* Home page: a two-page resume. After the reorder the order is hero, about, work, claims,
+/* Home page: a resume. After the reorder the order is hero, about, work, claims,
    how, contact; the rule below hides everything after work. */
 /* The hero exists only on the home page; project pages keep their own #claims. */
 .print-hide { display: none; }

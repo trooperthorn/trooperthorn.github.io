@@ -595,8 +595,8 @@ def career_html(site: dict[str, Any]) -> str:
     if not items:
         return ""
     explainer = (
-        '<p class="note" id="self-reported">Career entries are self-reported: they come from me, '
-        "not from the repositories, so nothing on this site checks them.</p>"
+        '<p class="note" id="self-reported">Career entries and talks are self-reported: '
+        "they come from me, not from the repositories, so nothing on this site checks them.</p>"
     )
     return f'<ol class="record">{"".join(items)}</ol>\n{explainer}'
 
@@ -635,6 +635,20 @@ def index_page(ctx: Context) -> str:
     )  # fmt: skip
 
 
+def featured_list_html(ctx: Context, heading_id: str, heading: str) -> str:
+    """A linked list of the featured projects in a section, or '' when there are none."""
+    items = "\n".join(
+        f'<li><a href="{project_href(slug)}">{esc(project["title"])}</a></li>'
+        for slug, project in ordered(ctx.projects, "featured")
+    )
+    if not items:
+        return ""
+    return (
+        f'<section aria-labelledby="{heading_id}">\n<h2 id="{heading_id}">{esc(heading)}</h2>\n'
+        f"<ul>\n{items}\n</ul>\n</section>\n"
+    )
+
+
 def projects_index_page(ctx: Context) -> str:
     """The full project table, served as /projects/ (dist/projects/index.html)."""
     person = ctx.site["person"]
@@ -646,7 +660,12 @@ def projects_index_page(ctx: Context) -> str:
         else f"Every project shown on {person['name']}'s site."
     )
     intro = '<section aria-labelledby="top">\n<h1 id="top">All shown projects</h1>\n</section>'
-    body = f"{intro}\n{everything_html(ctx)}"
+    featured = featured_list_html(
+        ctx,
+        "featured-h",
+        "The featured projects are drawn on the home page and have their own pages",
+    )
+    body = f"{intro}\n{featured}{everything_html(ctx)}"
     return page(ctx, "All shown projects", esc(description), "/projects/", body)
 
 
@@ -657,15 +676,9 @@ def not_found_page(ctx: Context) -> str:
         '<a href="/security.html">security page</a> or the <a href="/method.html">method</a>.'
         "</p>\n</section>"
     )
-    items = "\n".join(
-        f'<li><a href="{project_href(slug)}">{esc(project["title"])}</a></li>'
-        for slug, project in ordered(ctx.projects, "featured")
-    )
-    if items:
-        body += (
-            '\n<section aria-labelledby="featured-h">\n<h2 id="featured-h">Featured projects</h2>\n'
-            f"<ul>\n{items}\n</ul>\n</section>"
-        )
+    featured = featured_list_html(ctx, "featured-h", "Featured projects")
+    if featured:
+        body += "\n" + featured.rstrip("\n")
     return page(
         ctx, "Page not found", "This page does not exist.", "/404.html", body, indexable=False
     )

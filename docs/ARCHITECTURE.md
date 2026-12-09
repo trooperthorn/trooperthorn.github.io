@@ -779,8 +779,11 @@ the summary does not carry:
 - `static/site.css` defines the custom properties the `CONTRAST` rule reads and styles the
   page shell; later visual slices style the remaining components.
 - Identity markup: `contact_links` renders the optional `[contact].github` (through
-  `safe_url`) as a third item; the LinkedIn and GitHub anchors carry `rel="me"` and
-  `itemprop="sameAs"`. There is no `<link rel="me">` in the head (the head order has no slot
+  `safe_url`) as a third item; the LinkedIn and GitHub anchors carry `rel="me"`, and the
+  hero copies (inside the Person scope) also carry `itemprop="sameAs"`; the contact section
+  calls `contact_links(ctx, same_as=False)` so sameAs never attaches to the ProfilePage.
+  SCHEMA accepts `contact.github` only as `https://github.com/<handle>/` (one path segment,
+  trailing slash). There is no `<link rel="me">` in the head (the head order has no slot
   for it). `base.html` is `<main id="main"$main_attrs>`; `index_page` passes
   `itemscope itemtype="https://schema.org/ProfilePage"` and no other page passes anything.
   In `hero_html` the section is the Person (`itemprop="mainEntity"`), with `itemprop` name on
@@ -881,13 +884,13 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   underlined only on hover, focus or when current, and a footer with a top border and
   muted underlined links.
 
-- **index.html**: header bar (name; Experience, Work, Security, Method, Contact);
-  first screen with H1 name, role line, pitch, three fact lines (one career sentence
+- **index.html**: header bar (name; Experience, Work, Projects, Security, Method, Contact);
+  first screen with H1 name, role line, focus line, pitch, three fact lines (one career sentence
   marked self-reported, the supply-chain line and the test-function line), a LinkedIn button and an Email
   link, and the hero diagram; About (the Experience section: the D10 statement heading,
   an expertise list, paragraphs and the career record); Selected work (featured rows); five ranked
   enforced claims linking to `security.html`; How I build (the AI disclosure, word for
-  word); Everything else table; Contact (with the print note); footer ("Facts collected <date> from public default
+  word); Contact (with the print note); footer ("Facts collected <date> from public default
   branches", Method, facts.json, site source).
   The career sentence is computed by `render.career_line`: the career entry with the
   earliest `from`, and the year of `facts.json` `collected_at` minus that year floored to
@@ -1107,12 +1110,6 @@ Implemented in `sitelib/diagram.py`:
   400 only). Both are IBM's unmodified Latin1 split files, never subset, converted
   or edited, and are listed with their sha256 in `static/fonts/LOCK`.
   `static/fonts/OFL.txt` is IBM's `LICENSE.txt` with line endings normalised to LF.
-- Share card: `static/og-card.png` (1200x630) is rendered from `docs/og-card.svg`
-  (not published; its two font `url()` values point at `../static/fonts/`) and pinned in
-  `static/IMAGES.LOCK`. To re-render after editing the SVG, run
-  `chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot=<png> file:///<docs/og-card.svg>`,
-  copy the PNG over `static/og-card.png`, and replace its line in `static/IMAGES.LOCK`
-  with the new `sha256sum` output. `check.py --pre` fails until the lock matches.
   There is no italic and `html { font-synthesis: none; }` stops the browser from
   faking one, or a bold. `@font-face` rules at the top of `static/site.css` use
   no `local()` sources for Plex itself. Two metric-matched fallback faces, "Plex
@@ -1148,7 +1145,16 @@ Implemented in `sitelib/diagram.py`:
     claims `break-inside: avoid`, and each Code and Test permalink in full at 7pt mono.
     The panel prints as it is, and its two `<details>` (the text table and "Inside the
     host") print open (`::details-content` made visible), so the binder carries every
-    connection with its ports. The index hides the hero diagram to stay a two-page resume.
+    connection with its ports. The index hides the hero diagram to keep the resume short.
+
+- Share card: `static/og-card.png` (1200x630) is rendered from `docs/og-card.svg`
+  (not published; its two font `url()` values point at `../static/fonts/`) and pinned in
+  `static/IMAGES.LOCK`, whose names are relative to `static/`. To re-render after editing
+  the SVG, run
+  `chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot=<png> file:///<docs/og-card.svg>`,
+  copy the PNG over `static/og-card.png`, and regenerate the lock from inside `static/`
+  (`cd static && sha256sum og-card.png > IMAGES.LOCK`). `check.py --pre` fails until the
+  lock matches.
 
 ## Workflows
 

@@ -1,4 +1,5 @@
-"""Pre-build gate tests: COMPLETE, LINK, DIAGRAM, IMAGE-HASH, FONT-HASH, OG-IMAGE, CONTRAST."""
+"""Pre-build gate tests: COMPLETE, LINK, DIAGRAM, IMAGE-HASH, FONT-HASH, OG-IMAGE, CONTRAST,
+FRESH."""
 
 import contextlib
 import hashlib

@@ -170,7 +170,11 @@ th { font-weight: 600; }
 .hero-text > h1 { margin-bottom: 0.25rem; }
 .hero .role { font-size: 1.0625rem; font-weight: 500; color: var(--ink); }
 .focus { font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); display: flex; flex-wrap: wrap; }
-.focus span + span::before { content: '\00B7'; margin-inline: 0.5rem; }
+.focus span:not(:last-child)::after { content: '\00B7'; margin-inline: 0.5rem; }
+@media (max-width: 40rem) {
+  .focus { flex-direction: column; }
+  .focus span:not(:last-child)::after { content: none; }
+}
 .hero .pitch { font-size: 1rem; line-height: 1.5; max-width: 60ch; }
 .facts { list-style: none; margin: 0 0 0.75rem; padding: 0; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
 .facts > li { padding: 0.5rem 0; border-top: 1px solid var(--rule); }
@@ -247,6 +251,7 @@ table.stack td:last-child { font-size: 0.8125rem; line-height: 1.4; color: var(-
 @media (max-width: 40rem) {
   table.stack, table.stack tbody, table.stack tr, table.stack th, table.stack td { display: block; width: 100%; }
   table.stack thead { position: absolute; left: -999rem; }
+  table.stack caption { display: block; width: 100%; text-align: left; }
   table.stack tr { padding: 0.5rem 0; border-bottom: 1px solid var(--rule); }
   table.stack th[scope="row"] { border: 0; padding: 0.15rem 0; }
   table.stack td { border: 0; padding: 0.15rem 0; }

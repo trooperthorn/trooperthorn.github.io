@@ -254,6 +254,37 @@ class HeadingsSchemaTest(ContentCase):
         self.assertEqual(problems, [])
         self.assertEqual(data["site"]["contact"]["github"], "https://github.com/trooperthorn/")
 
+    def test_contact_github_must_be_a_github_profile(self):
+        for bad in (
+            "https://www.linkedin.com/in/x/",
+            "https://github.com/trooperthorn/some-repo/",
+            "https://github.com/trooperthorn",
+            "http://github.com/trooperthorn/",
+        ):
+            with self.subTest(bad=bad):
+                self.setUp()
+                self.edit(
+                    "content/site.toml",
+                    'in/example"' + chr(10),
+                    'in/example"' + chr(10) + f'github = "{bad}"' + chr(10),
+                )
+                _, problems = load_content(self.root)
+                self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
+                self.assertIn("contact.github", problems[0].message)
+
+    def test_plain_fields_reject_tokens_and_markup(self):
+        for body in (
+            'domains = ["{n:agg.shown_repos} repositories"]\n',
+            'talks = ["`code`"]\n',
+            'sectors = ["*Healthcare*"]\n',
+        ):
+            with self.subTest(body=body):
+                self.setUp()
+                self.add_expertise(body)
+                _, problems = load_content(self.root)
+                self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
+                self.assertIn("plain text", problems[0].message)
+
     def add_verification(self, body: str) -> None:
         path = self.root / "content" / "site.toml"
         text = path.read_text(encoding="utf-8")
@@ -400,7 +431,8 @@ class RealContentHeadingsTest(unittest.TestCase):
                     self.assertNotIn("?", text)
                     self.assertNotIn("](", text)
                     self.assertNotIn("http", text)
-                    self.assertLessEqual(len(text), 110, text)
+                    # The home page statements run long by design; project headings do not.
+                    self.assertLessEqual(len(text), 110 if name == "site" else 80, text)
 
     def test_rendered_h2_text_has_no_digits_em_dash_or_question_mark(self):
         with tempfile.TemporaryDirectory() as tmp:

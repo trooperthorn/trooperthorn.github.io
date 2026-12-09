@@ -289,7 +289,17 @@ class SiteCssTest(unittest.TestCase):
 
     def test_focus_separator_is_middle_dot(self):
         css = assets._COMMENT.sub("", CSS)
-        self.assertRegex(css, r"\.focus span \+ span::before\s*\{[^}]*content:\s*'\\00B7'")
+        self.assertRegex(
+            css, r"\.focus span:not\(:last-child\)::after\s*\{[^}]*content:\s*'\\00B7'"
+        )
+        self.assertNotIn("span + span::before", css)
+
+    def test_focus_terms_stack_on_phones(self):
+        css = assets._COMMENT.sub("", CSS)
+        narrow = re.search(r"@media \(max-width: 40rem\) \{\s*\.focus \{[^}]*\}[^@]*", css)
+        self.assertIsNotNone(narrow)
+        self.assertRegex(narrow.group(0), r"\.focus \{[^}]*flex-direction:\s*column")
+        self.assertRegex(narrow.group(0), r"::after\s*\{[^}]*content:\s*none")
 
     def test_retired_svg_diagram_selectors_are_gone(self):
         css = assets._COMMENT.sub("", CSS)
@@ -421,9 +431,6 @@ class SiteCssTest(unittest.TestCase):
                         self.assertGreaterEqual(ratio, minimum, f"{theme} --{name} on --{ground}")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class RecordCssTest(unittest.TestCase):
     def test_record_list_has_no_bullets(self):
@@ -433,3 +440,17 @@ class RecordCssTest(unittest.TestCase):
     def test_print_record_entries_do_not_break(self):
         css = assets._COMMENT.sub("", PRINT)
         self.assertRegex(css, r"ol\.record\s*>\s*li\s*\{[^}]*break-inside:\s*avoid")
+
+
+class StackCaptionCssTest(unittest.TestCase):
+    def test_stacked_table_caption_is_a_full_width_block(self):
+        css = assets._COMMENT.sub("", CSS)
+        narrow = css[css.index("@media (max-width: 40rem) {\n  table.stack"):]
+        narrow = narrow[: narrow.index("\n}")]
+        self.assertRegex(
+            narrow, r"table\.stack caption\s*\{[^}]*display:\s*block[^}]*width:\s*100%"
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

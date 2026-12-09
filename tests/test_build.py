@@ -598,6 +598,20 @@ class ContentTest(SiteCase):
         self.assertIn('<h1 id="top">All shown projects</h1>', page)
         self.assertRegex(page, r'<meta name="description" content="[^"]+">')
 
+    def test_projects_index_lists_featured_projects_first(self):
+        self.build_ok()
+        page = self.read("projects/index.html")
+        featured = []
+        for path in sorted((self.root / "content" / "projects").glob("*.toml")):
+            data = tomllib.loads(path.read_text(encoding="utf-8"))
+            if data.get("tier") == "featured":
+                featured.append(f'<a href="/projects/{path.stem}.html">')
+        self.assertTrue(featured)
+        section = page.index('<section aria-labelledby="featured-h">')
+        self.assertLess(section, page.index('id="everything"'))
+        for link in featured:
+            self.assertIn(link, page[section:page.index('id="everything"')])
+
     def test_projects_index_lists_every_table_project(self):
         self.build_ok()
         expected = []
@@ -763,8 +777,8 @@ class ContentTest(SiteCase):
         index = self.read("index.html")
         self.assertEqual(index.count('id="self-reported"'), 1)
         self.assertIn(
-            '<p class="note" id="self-reported">Career entries are self-reported: they come '
-            "from me, not from the repositories, so nothing on this site checks them.</p>",
+            '<p class="note" id="self-reported">Career entries and talks are self-reported: they '
+            "come from me, not from the repositories, so nothing on this site checks them.</p>",
             index,
         )
 

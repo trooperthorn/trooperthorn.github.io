@@ -34,9 +34,12 @@ LINK_RE = re.compile(r"\[[^\]]*\]\([^)]*\)")
 REPO_RE = re.compile(r"[A-Za-z0-9._-]+")
 DRIVE_RE = re.compile(r"^[A-Za-z]:")
 TOKEN_RE = re.compile(r"[A-Za-z0-9_-]+")
+# Inline markup that ctx.prose would expand; plain fields are rendered with esc() only.
+PLAIN_MARKUP_RE = re.compile(r"\{n:|`|\*")
+GITHUB_PROFILE_RE = re.compile(r"https://github\.com/[A-Za-z0-9-]+/")
 
 # A kind is a name ("str", "int", "bool", "strlist", "path", "pathlist", "rank", "heading",
-# "headinglist", "token"),
+# "headinglist", "plain", "plainlist", "token"),
 # ("enum", set), ("table", spec) or ("tables", spec). A spec maps key to (kind, required).
 Spec = dict[str, tuple[Any, bool]]
 
@@ -118,8 +121,8 @@ SITE_SPEC: Spec = {
                 "role": ("str", True),
                 "site_url": ("str", True),
                 "site_repo": ("reponame", True),
-                "field": ("heading", False),
-                "focus": ("headinglist", False),
+                "field": ("plain", False),
+                "focus": ("plainlist", False),
             },
         ),
         True,
@@ -140,9 +143,9 @@ SITE_SPEC: Spec = {
                 "how_i_build": ("str", True),
                 "about": ("strlist", True),
                 "method": ("strlist", True),
-                "home_title": ("heading", False),
-                "home_description": ("heading", False),
-                "share_alt": ("heading", False),
+                "home_title": ("plain", False),
+                "home_description": ("plain", False),
+                "share_alt": ("plain", False),
                 "claims_intro": ("str", False),
             },
         ),
@@ -157,10 +160,10 @@ SITE_SPEC: Spec = {
         (
             "table",
             {
-                "domains": ("strlist", False),
-                "frameworks": ("strlist", False),
-                "sectors": ("strlist", False),
-                "talks": ("strlist", False),
+                "domains": ("plainlist", False),
+                "frameworks": ("plainlist", False),
+                "sectors": ("plainlist", False),
+                "talks": ("plainlist", False),
             },
         ),
         False,
@@ -223,6 +226,14 @@ def _check_value(value: Any, kind: Any, where: str) -> list[str]:
         if "\u2014" in value:
             return [f"{where} must not contain an em dash"]
         return [f"{where} must not contain a link"] if LINK_RE.search(value) else []
+    if kind == "plain":
+        errors = _check_value(value, "heading", where)
+        if not errors and PLAIN_MARKUP_RE.search(value):
+            errors.append(
+                f"{where} is shown as plain text, so it must not contain a {{n:...}} token, "
+                "backticks or asterisks"
+            )
+        return errors
     if kind == "token":
         ok = isinstance(value, str) and TOKEN_RE.fullmatch(value)
         return [] if ok else [f"{where} must be a token of letters, digits, dashes, underscores"]
@@ -248,7 +259,9 @@ def _check_value(value: Any, kind: Any, where: str) -> list[str]:
 
 
 def _check_list(value: Any, kind: str, where: str) -> list[str]:
-    item_kind = {"strlist": "str", "pathlist": "path", "headinglist": "heading"}[kind]
+    item_kind = {
+        "strlist": "str", "pathlist": "path", "headinglist": "heading", "plainlist": "plain"
+    }[kind]
     if not isinstance(value, list):
         return [f"{where} must be a list"]
     errors: list[str] = []
@@ -320,9 +333,7 @@ def _site_errors(site: dict[str, Any]) -> list[str]:
     contact = site.get("contact")
     github = contact.get("github") if isinstance(contact, dict) else None
     if isinstance(github, str) and not (
-        github.startswith("https://")
-        and markup.link_allowed(github)
-        and not any(ch.isspace() or ord(ch) < 32 for ch in github)
+        GITHUB_PROFILE_RE.fullmatch(github) and markup.link_allowed(github)
     ):
         errors.append(
             "contact.github must be an allowed https GitHub profile URL "
