@@ -114,6 +114,7 @@ SITE_SPEC: Spec = {
                 "role": ("str", True),
                 "site_url": ("str", True),
                 "site_repo": ("reponame", True),
+                "field": ("heading", False),
             },
         ),
         True,
@@ -381,6 +382,9 @@ def _strings(file: str, field: str, value: Any) -> Iterator[tuple[str, str, str]
 def _site_prose(site: Any) -> Iterator[tuple[str, str, str]]:
     if not isinstance(site, dict):
         return
+    person = site.get("person")
+    if isinstance(person, dict):
+        yield from _strings("content/site.toml", "person.field", person.get("field"))
     for table in ("copy", "headings"):
         values = site.get(table)
         if isinstance(values, dict):

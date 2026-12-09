@@ -280,22 +280,49 @@ def section(ident: str, heading: str, inner: str) -> str:
 # ----- index ---------------------------------------------------------------------------
 
 
-def career_line(site: dict[str, Any]) -> str:
+DECADE_WORDS = {
+    10: "ten",
+    20: "twenty",
+    30: "thirty",
+    40: "forty",
+    50: "fifty",
+    60: "sixty",
+    70: "seventy",
+    80: "eighty",
+    90: "ninety",
+}
+MARK_LINK = '<span class="mark"><a href="/#self-reported">(self-reported)</a></span>'
+
+
+def _collected_year(facts: dict[str, Any]) -> int | None:
+    stamp = facts.get("collected_at")
+    match = re.match(r"(\d{4})-", stamp) if isinstance(stamp, str) else None
+    return int(match.group(1)) if match else None
+
+
+def career_line(site: dict[str, Any], facts: dict[str, Any]) -> str:
     entries = [e for e in site.get("career", []) if is_count(e.get("from"))]
     if not entries:
         return ""
     first = min(entries, key=lambda e: e["from"])
-    return (
-        f"Working in technology since {esc(first['from'])}, as {esc(first['role'])} "
-        f'at {esc(first["org"])} <span class="mark">(self-reported)</span>'
-    )
+    person = site.get("person")
+    field_name = esc((person.get("field") if isinstance(person, dict) else None) or "technology")
+    start = esc(first["from"])
+    place = f"{esc(first['org'])} {esc(first['role'])}"
+    year = _collected_year(facts)
+    words = DECADE_WORDS.get((year - first["from"]) // 10 * 10) if year is not None else None
+    if words:
+        sentence = f"More than {words} years in {field_name}, beginning in {place} in {start}."
+    else:
+        sentence = f"Working in {field_name} since {start}, beginning in {place}."
+    return f"{sentence} {MARK_LINK}"
 
 
 def fact_lines(ctx: Context) -> list[str]:
     aggregates = (
         ctx.facts.get("aggregates") if isinstance(ctx.facts.get("aggregates"), dict) else {}
     )
-    lines = [career_line(ctx.site)]
+    lines = [career_line(ctx.site, ctx.facts)]
     if is_count(aggregates.get("shown_repos")):
         lines.append(
             f"{num(aggregates['shown_repos'])} repositories shown, each linked to its source."
@@ -458,7 +485,13 @@ def career_html(site: dict[str, Any]) -> str:
             f"<li>{esc(entry['role'])}, {esc(entry['org'])}, {esc(entry['from'])} to {end}."
             f'{note} <span class="mark">(self-reported)</span></li>'
         )
-    return f'<ul class="career">{"".join(items)}</ul>' if items else ""
+    if not items:
+        return ""
+    explainer = (
+        '<p class="note" id="self-reported">Career entries are self-reported: they come from me, '
+        "not from the repositories, so nothing on this site checks them.</p>"
+    )
+    return f'<ul class="career">{"".join(items)}</ul>\n{explainer}'
 
 
 def about_html(ctx: Context) -> str:

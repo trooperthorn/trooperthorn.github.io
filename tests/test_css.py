@@ -61,6 +61,12 @@ class PrintCssTest(unittest.TestCase):
         self.assertEqual(len(roots), 1)
         self.assertRegex(roots[0], r"(?m)^\s*color-scheme:\s*light\s*;")
 
+    def test_print_does_not_append_href_to_self_reported_mark(self):
+        css = assets._COMMENT.sub("", PRINT)
+        self.assertRegex(
+            css, r"\.facts \.mark a::after\s*\{\s*content:\s*none\s*;?\s*\}"
+        )
+
     def test_home_hide_rule_is_scoped_to_the_home_page(self):
         css = assets._COMMENT.sub("", PRINT)
         for match in re.finditer(r"([^{}]*)\{([^}]*display:\s*none[^}]*)\}", css):

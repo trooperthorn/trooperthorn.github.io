@@ -4,6 +4,7 @@ handle = "trooperthorn"
 role = "Senior Solutions Architect"
 site_url = "https://trooperthorn.github.io"
 site_repo = "trooperthorn.github.io"
+field = "identity and PKI"
 
 [contact]
 linkedin = "https://www.linkedin.com/in/seanmartinez/"
@@ -42,7 +43,7 @@ contact = "You can reach me by email or on LinkedIn"
 role = "Senior Solutions Architect"
 org = "Enterprise security and identity solutions"
 from = 2008
-note = "Identity architecture, PKI, smart card and certificate authentication, and defensive architecture for government, defense, financial services, healthcare and enterprise customers. More than twenty years in identity and PKI overall."
+note = "Identity architecture, PKI, smart card and certificate authentication, and defensive architecture for government, defense, financial services, healthcare and enterprise customers."
 
 [[career]]
 role = "IT operations"

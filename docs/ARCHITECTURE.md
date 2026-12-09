@@ -94,6 +94,7 @@ handle = "trooperthorn"
 role = "Senior Solutions Architect"
 site_url = "https://trooperthorn.github.io"
 site_repo = "trooperthorn.github.io"
+field = "identity and PKI"     # optional; the career line field (default: technology)
 
 [contact]
 linkedin = "__SET_ME__"        # deploy sentinel until Sean supplies it
@@ -816,12 +817,21 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   muted underlined links.
 
 - **index.html**: header bar (name; Work, Security, Method, About, Contact);
-  first screen with H1 name, role line, pitch, three fact lines (one career line
+  first screen with H1 name, role line, pitch, three fact lines (one career sentence
   marked self-reported, two numbers from tokens), a LinkedIn button and an Email
   link, and the hero diagram; Selected work (featured rows); five ranked
   enforced claims linking to `security.html`; How I build; Everything else
   table; About; Contact; footer ("Facts collected <date> from public default
   branches", Method, facts.json, site source).
+  The career sentence is computed by `render.career_line`: the career entry with the
+  earliest `from`, and the year of `facts.json` `collected_at` minus that year floored to
+  a multiple of ten and spelled from a words table (ten to ninety), gives "More than
+  {words} years in {field}, beginning in {org} {role} in {from}." Under ten years, or
+  without `collected_at`, it reads "Working in {field} since {from}, beginning in {org}
+  {role}." `{field}` is the optional `person.field` (scanned like other prose; default
+  "technology"). The mark after it links to `/#self-reported`, the explainer paragraph
+  (`p.note#self-reported`) that `career_html` writes under the career list in About;
+  print.css drops the appended href on that mark.
 - **projects/<slug>.html**: header (title, origin, status, repo link, release,
   pinned short SHA, collection date, fork ahead/behind and diffstat or the
   `upstream_ref`), The problem, What I built, Security claims, Known limits,

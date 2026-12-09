@@ -459,6 +459,73 @@ class ContentTest(SiteCase):
         self.assertIn("/security.html#claim-demo-panel-ws-gating", index)
         self.assertIn("(self-reported)", index)
 
+    def career_sentence(self) -> str:
+        index = self.read("index.html")
+        match = re.search(r"<li>([^<]*?\.) <span class=\"mark\">", index)
+        self.assertIsNotNone(match)
+        return html.unescape(match.group(1))
+
+    def test_career_line_is_a_sentence(self):
+        self.build_ok()
+        line = self.career_sentence()
+        self.assertTrue(line.endswith("."))
+        self.assertNotIn(" as ", line)
+
+    def test_career_line_decade_is_computed(self):
+        self.build_ok()
+        self.assertTrue(self.career_sentence().startswith("More than twenty years in "))
+        self.edit_collected("2012-12-06T18:00:00Z")
+        self.build_ok()
+        line = self.career_sentence()
+        self.assertTrue(line.startswith("Working in "), line)
+        self.assertNotIn("More than", line)
+        self.edit_collected("2043-12-06T18:00:00Z")
+        self.build_ok()
+        self.assertTrue(self.career_sentence().startswith("More than forty years in "))
+
+    def edit_collected(self, stamp: str) -> None:
+        path = self.root / "data" / "facts.json"
+        facts = json.loads(path.read_text(encoding="utf-8"))
+        facts["collected_at"] = stamp
+        path.write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+    def test_career_line_year_comes_from_content(self):
+        self.edit("content/site.toml", "from = 2003", "from = 1999")
+        self.build_ok()
+        line = self.career_sentence()
+        self.assertTrue(line.startswith("More than twenty years in "), line)
+        self.assertIn("in 1999.", line)
+        self.assertNotIn("2003", line)
+
+    def test_career_field_falls_back_to_technology(self):
+        self.build_ok()
+        self.assertIn("years in technology, beginning in Example Corp Engineer in 2003.",
+                      self.career_sentence())
+
+    def test_career_field_comes_from_person(self):
+        self.edit("content/site.toml", 'site_repo = "', 'field = "identity & PKI"\nsite_repo = "')
+        self.build_ok()
+        self.assertIn("years in identity & PKI, beginning in", self.career_sentence())
+        self.assertIn("identity &amp; PKI", self.read("index.html"))
+
+    def test_self_reported_mark_links_to_explainer(self):
+        self.build_ok()
+        index = self.read("index.html")
+        self.assertRegex(
+            index,
+            r'<span class="mark"><a href="/#self-reported">\(self-reported\)</a></span></li>',
+        )
+
+    def test_self_reported_explainer_present_once(self):
+        self.build_ok()
+        index = self.read("index.html")
+        self.assertEqual(index.count('id="self-reported"'), 1)
+        self.assertIn(
+            '<p class="note" id="self-reported">Career entries are self-reported: they come '
+            "from me, not from the repositories, so nothing on this site checks them.</p>",
+            index,
+        )
+
     def test_security_page_has_register_matrix_and_threat_models(self):
         self.edit("content/projects/demo-panel.toml", "Security notes", "Threat model")
         self.build_ok()

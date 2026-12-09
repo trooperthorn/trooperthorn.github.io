@@ -102,6 +102,12 @@ class RuleFixtureTest(PreCase):
         lines = self.assert_only("SCHEMA")
         self.assertIn("em dash", lines[0])
 
+    def test_person_field_scanned_for_em_dash(self):
+        bad = 'field = "identity \u2014 PKI"\nsite_repo = "'
+        self.edit("content/site.toml", 'site_repo = "', bad)
+        lines = self.assert_only("SCHEMA")
+        self.assertIn("em dash", lines[0])
+
     def test_malformed_token(self):
         self.edit(DEMO, "{n:ha_int_demo.tests.functions}", "{n:ha_int_demo.tests.functions }")
         lines = self.assert_only("TOKEN")
