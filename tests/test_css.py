@@ -60,6 +60,16 @@ class SiteCssTest(unittest.TestCase):
         for match in re.finditer(r"([^{}]*\.status[^{}]*)\{([^}]*)\}", css):
             self.assertNotIn("background", match.group(2), match.group(1))
 
+    def test_hero_two_track_grid_only_inside_80rem_media_query(self):
+        css = assets._COMMENT.sub("", CSS)
+        wide = [b for p, b in media_blocks(css) if re.fullmatch(r"\(min-width:\s*80rem\)", p)]
+        self.assertEqual(len(wide), 1)
+        self.assertRegex(wide[0], r"\.hero\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*5fr\)")
+        outside = css
+        for _prelude, body in media_blocks(css):
+            outside = outside.replace(body, "")
+        self.assertNotRegex(outside, r"\.hero\s*\{[^}]*grid-template-columns")
+
     def test_tokens_have_exact_values(self):
         for name, value in LIGHT.items():
             self.assertEqual(self.light.get(name), value, f"light --{name}")

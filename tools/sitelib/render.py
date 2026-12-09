@@ -303,22 +303,25 @@ def hero_html(ctx: Context) -> str:
     facts = "".join(f"<li>{line}</li>" for line in fact_lines(ctx))
     figure = f'<div class="hero-diagram">{diagram_html(ctx, "featured")}</div>'
     return (
-        '<section class="hero" aria-labelledby="top">\n'
+        '<section class="hero" aria-labelledby="top">\n<div class="hero-text">\n'
         f'<h1 id="top">{esc(person["name"])}</h1>\n'
         f'<p class="role">{esc(person["role"])}</p>\n<p class="pitch">{pitch}</p>\n'
         f'<ul class="facts">{facts}</ul>\n'
-        f'<p class="actions">{" ".join(contact_links(ctx))}</p>\n{figure}\n</section>'
+        f'<p class="actions">{" ".join(contact_links(ctx))}</p>\n</div>\n{figure}\n</section>'
     )
 
 
 def featured_row(ctx: Context, slug: str, project: Project) -> str:
     file = content.project_file(slug)
     meta = "".join(f"<li>{item}</li>" for item in project_line(ctx, project))
+    reach = diagram.reach_summary(project)
+    reaches = f'\n<p class="reaches">Reaches: {esc(reach)}</p>' if reach else ""
     return (
         f'<article class="row">\n<h3><a href="{project_href(slug)}">'
         f"{esc(project['title'])}</a></h3>\n"
         f'<p class="why">{ctx.prose(project["why"], file)}</p>\n'
-        f'<p>{ctx.prose(project["summary"], file)}</p>\n<ul class="meta">{meta}</ul>\n</article>'
+        f'<p class="summary">{ctx.prose(project["summary"], file)}</p>{reaches}\n'
+        f'<ul class="meta">{meta}</ul>\n</article>'
     )
 
 

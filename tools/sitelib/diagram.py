@@ -129,6 +129,31 @@ def source_node(project: Project) -> tuple[str, str, str]:
     return "core", "host", "Home Assistant Core"
 
 
+REACH_ZONES = {"devices": "devices", "lan": "LAN", "cloud": "vendor cloud"}
+REACH_WORDS = {
+    "serial": "serial", "ble": "Bluetooth LE", "lan_tcp": "TCP", "lan_udp": "UDP",
+    "cloud_https": "HTTPS",
+}  # fmt: skip
+
+
+def reach_summary(project: Project) -> str:
+    """Where a project's declared transports reach, by zone in diagram order.
+
+    Internal transports and unknown kinds are left out; empty means nothing to show.
+    """
+    kinds = {str(t.get("kind")) for t in project.get("transports", [])}
+    parts = []
+    for zone, _ in ZONES:
+        words = [
+            REACH_WORDS[kind]
+            for kind in REACH_WORDS
+            if kind in kinds and KIND_ZONE[kind] == zone
+        ]
+        if words:
+            parts.append(f"{REACH_ZONES[zone]} ({', '.join(words)})")
+    return ", ".join(parts)
+
+
 def add_transports(builder: Builder, items: list[tuple[str, Project]]) -> None:
     for slug, project in items:
         src = builder.node(*source_node(project))

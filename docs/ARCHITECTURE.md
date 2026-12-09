@@ -714,6 +714,18 @@ the summary does not carry:
   uses `all` shown projects. `Context` has no diagram field.
 - `static/site.css` defines the custom properties the `CONTRAST` rule reads and styles the
   page shell; later visual slices style the remaining components.
+- Home layout: `hero_html` wraps the heading, role, pitch, facts and actions in
+  `div.hero-text` beside `div.hero-diagram`; from 80rem `.hero` is a two-track grid
+  (5fr text, 7fr diagram), below that the diagram sits under the actions. The facts list
+  is a ruled key-figure list. Each featured row (`article.row`) carries `p.why`,
+  `p.summary`, an optional `p.reaches` line and `ul.meta`; from 64rem the row is a grid
+  with `ul.meta` as a 16rem rail of hairline-separated items, below it the items are inline
+  with a U+00B7 drawn by `li + li::before`. `diagram.reach_summary(project)` builds the
+  text "Reaches: devices (serial), LAN (TCP), vendor cloud (HTTPS)" from the declared
+  transports, grouped by zone in diagram order (devices, LAN, vendor cloud; the host
+  zone is omitted, so internal-only transports give no line), with kind words serial,
+  Bluetooth LE, TCP, UDP and HTTPS. Group tables keep the stack behaviour, with a 15rem
+  project column from 40rem up and a condensed Details column.
 
 ### `tools/drift.py`
 

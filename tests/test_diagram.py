@@ -285,5 +285,25 @@ class PageTest(unittest.TestCase):
         self.assertIn(".dg-boundary", css)
 
 
+class ReachSummaryTest(unittest.TestCase):
+    def reach(self, *kinds: str) -> str:
+        return diagram.reach_summary(project(transports=[{"kind": k, "to": "x"} for k in kinds]))
+
+    def test_zones_follow_diagram_order_not_declaration_order(self):
+        self.assertEqual(
+            self.reach("cloud_https", "lan_tcp", "serial"),
+            "devices (serial), LAN (TCP), vendor cloud (HTTPS)",
+        )
+
+    def test_kinds_in_one_zone_are_grouped_and_deduplicated(self):
+        self.assertEqual(self.reach("ble", "serial", "serial"), "devices (serial, Bluetooth LE)")
+        self.assertEqual(self.reach("lan_udp", "lan_tcp"), "LAN (TCP, UDP)")
+
+    def test_internal_only_and_no_transports_are_empty(self):
+        self.assertEqual(self.reach("internal"), "")
+        self.assertEqual(self.reach(), "")
+        self.assertEqual(diagram.reach_summary(project()), "")
+
+
 if __name__ == "__main__":
     unittest.main()

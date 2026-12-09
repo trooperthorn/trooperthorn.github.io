@@ -320,6 +320,34 @@ class ContentTest(SiteCase):
             self.assertTrue(value.startswith(("/", "#", "https://")), value)
 
 
+class HomeLayoutTest(SiteCase):
+    def featured_row(self) -> str:
+        index = self.read("index.html")
+        return index.split('<article class="row">')[1].split("</article>")[0]
+
+    def test_linkedin_link_is_a_button_and_hero_text_is_wrapped(self):
+        self.build_ok()
+        index = self.read("index.html")
+        self.assertRegex(index, r'<a class="button" href="https://www\.linkedin\.com/')
+        self.assertIn('<div class="hero-text">', index)
+        self.assertLess(index.index("hero-text"), index.index('class="hero-diagram"'))
+
+    def test_featured_row_lists_reaches_in_zone_order_with_kind_words(self):
+        self.build_ok()
+        row = self.featured_row()
+        self.assertIn('<p class="reaches">Reaches: devices (serial), vendor cloud (HTTPS)</p>', row)
+        self.assertLess(row.index("reaches"), row.index('<ul class="meta">'))
+
+    def test_featured_row_without_transports_has_no_reaches_line(self):
+        path = self.root / "content" / "projects" / "demo-panel.toml"
+        text = path.read_text(encoding="utf-8")
+        start = text.index("[[transports]]")
+        end = text.index("[[docs]]")
+        path.write_text(text[:start] + text[end:], encoding="utf-8", newline="\n")
+        self.build_ok()
+        self.assertNotIn("Reaches", self.read("index.html"))
+
+
 class HeadingsTest(SiteCase):
     def test_content_headings_replace_labels_and_keep_ids(self):
         self.build_ok()

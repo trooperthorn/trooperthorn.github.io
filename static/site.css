@@ -164,9 +164,46 @@ th { font-weight: 600; }
   .status-advisory::before { border-color: transparent transparent CanvasText; }
 }
 
+.hero h1 { margin: 0 0 0.25rem; }
+.hero-text > * { margin-block: 0 0.75rem; }
+.hero-text > h1 { margin-bottom: 0.25rem; }
+.hero .role { font-size: 1.0625rem; font-weight: 500; color: var(--ink); }
+.hero .pitch { font-size: 1rem; line-height: 1.5; max-width: 60ch; }
+.facts { list-style: none; margin: 0 0 0.75rem; padding: 0; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
+.facts > li { padding: 0.5rem 0; border-top: 1px solid var(--rule); }
+.facts > li:first-child { border-top: 0; }
+.facts .num { font-weight: 600; }
+.facts .mark { color: var(--muted); font-size: 0.875em; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
+a.button { display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem; border: 1px solid var(--ink); background: none; color: var(--ink); text-decoration: none; }
+a.button:hover, a.button:focus-visible { background: var(--ink); color: var(--bg); }
+.hero-diagram { margin-top: 0.75rem; min-width: 0; }
+@media (min-width: 40rem) {
+  .hero .role { font-size: 1.25rem; }
+  .hero .pitch { font-size: 1.125rem; line-height: 1.55; }
+}
+@media (min-width: 80rem) {
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 2rem; align-items: start; }
+  .hero-diagram { margin-top: 0; }
+}
+
 .row { padding: 0.75rem 0; border-top: 1px solid var(--rule); }
+.row:first-of-type { border-top: 1px solid var(--rule-strong); }
+.row:last-of-type { border-bottom: 1px solid var(--rule-strong); }
 .row h3 { margin: 0 0 0.25rem; }
-.meta { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1rem; padding: 0; }
+.row .why { margin: 0 0 0.25rem; color: var(--ink); }
+.row .summary { margin: 0 0 0.25rem; font-size: 0.9375rem; color: var(--muted); }
+.row .reaches { margin: 0 0 0.25rem; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); }
+.meta { list-style: none; display: flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 0; }
+.meta li + li::before { content: '\00B7'; margin-inline: 0.5rem; }
+@media (min-width: 64rem) {
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; column-gap: 1.5rem; align-items: start; }
+  .row > :not(.meta) { grid-column: 1; }
+  .row .meta { grid-column: 2; grid-row: 1 / span 4; display: block; }
+  .row .meta li { padding: 0.25rem 0; border-top: 1px solid var(--rule); }
+  .row .meta li:first-child { border-top: 0; }
+  .row .meta li + li::before { content: none; }
+}
 .claims { list-style: none; padding: 0; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
 .claims > li { padding: 0.75rem 0; border-top: 1px solid var(--rule); }
 .claims > li:first-child { border-top: 1px solid var(--rule-strong); }
@@ -191,12 +228,12 @@ li.claim:target { outline: 2px solid var(--link); outline-offset: 0.5rem; backgr
   .claims .evidence { grid-column: 2; grid-row: 2 / span 3; }
   .claims .claim > :not(.evidence-scope) + .evidence { grid-row: 1 / span 3; margin-top: 0; }
 }
-.facts { padding-left: 1.25rem; }
 
 table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; line-height: 1.45; font-stretch: 87.5%; }
 th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.6rem; }
 thead th { border-bottom: 1px solid var(--rule-strong); }
 tbody th, tbody td { border-bottom: 1px solid var(--rule); }
+table.stack td:last-child { font-size: 0.8125rem; line-height: 1.4; color: var(--muted); }
 .matrix td { text-align: center; }
 
 @media (max-width: 40rem) {
@@ -206,6 +243,10 @@ tbody th, tbody td { border-bottom: 1px solid var(--rule); }
   table.stack th[scope="row"] { border: 0; padding: 0.15rem 0; }
   table.stack td { border: 0; padding: 0.15rem 0; }
   table.stack td::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 600; }
+}
+
+@media (min-width: 40.0625rem) {
+  table.stack th[scope="row"] { width: 15rem; }
 }
 
 /* Trust-boundary diagram: classes only, one variant per breakpoint. */
