@@ -151,7 +151,7 @@ The file stem is the slug (lower-case letters, digits, dashes).
 `[headings]` (project) takes optional string keys `problem`, `built`, `claims`,
 `limits`, `decisions` and `evidence`; `[headings]` in `site.toml` takes `work`,
 `claims`, `how`, `everything`, `about` and `contact`. Unknown keys and non-string
-values are `SCHEMA` problems, and so is a link in a heading. A heading is prose: it
+values are `SCHEMA` problems, and so are a link and an em dash in a heading. A heading is prose: it
 may hold `{n:...}` tokens and `code`, is rendered through the prose markup, and is
 checked by the bare-number and em dash rules like any prose field. A section uses
 its content heading when present, otherwise its current label. Section ids and

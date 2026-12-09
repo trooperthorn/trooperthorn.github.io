@@ -13,7 +13,7 @@ email = "pat@example.com"
 disclosure = "process"
 
 [headings]
-work = "Two projects show the method end to end"
+work = "The featured project shows the method end to end"
 about = "Identity work shapes how I write software"
 
 [copy]

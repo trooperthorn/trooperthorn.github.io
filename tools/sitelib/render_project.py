@@ -26,7 +26,7 @@ from sitelib.render import (
 EVIDENCE_HEADING = "Every count comes from the repository at the pinned commit"
 IMAGES_HEADING = "Screenshots are reviewed before they are published"
 CREDIT_HEADING = "Other copyright holders are credited here"
-CODE_HEADING = "The code and tests are public at the pinned commit"
+CODE_HEADING = "The repository and its linked documents are public"
 
 
 def as_dict(value: object) -> dict[str, Any]:

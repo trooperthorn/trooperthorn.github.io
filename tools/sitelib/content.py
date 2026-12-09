@@ -184,6 +184,8 @@ def _check_value(value: Any, kind: Any, where: str) -> list[str]:
     if kind == "heading":
         if not isinstance(value, str) or not value:
             return [f"{where} must be a non-empty string"]
+        if "\u2014" in value:
+            return [f"{where} must not contain an em dash"]
         return [f"{where} must not contain a link"] if LINK_RE.search(value) else []
     if kind == "int":
         return [] if _is_int(value) else [f"{where} must be an integer"]

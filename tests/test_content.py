@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from sitelib import prerules
 from sitelib.content import load_content, path_error, prose_fields
 from sitelib.problems import Problem, format_problem
 
@@ -178,6 +179,16 @@ class HeadingsSchemaTest(ContentCase):
         link = "[Docs](https://github.com/trooperthorn/ha_int_demo)"
         self.edit(self.P, "[headings]\n", f'[headings]\nevidence = "See {link}"\n')
         self.assert_one_schema("demo-panel.toml")
+
+    def test_em_dash_in_heading(self):
+        self.edit(self.P, "[headings]\n", '[headings]\nevidence = "One \u2014 two"\n')
+        self.assert_one_schema("demo-panel.toml")
+
+    def test_bare_number_in_heading(self):
+        self.edit(self.P, "[headings]\n", '[headings]\nevidence = "All 1234 pass"\n')
+        data, _ = load_content(self.root)
+        problems = prerules.check_bare_numbers(data["site"], data["projects"])
+        self.assertEqual([p.rule for p in problems], ["BARE-NUMBER"])
 
     def test_headings_are_prose_fields(self):
         data, _ = load_content(self.root)

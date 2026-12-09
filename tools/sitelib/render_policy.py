@@ -34,7 +34,7 @@ AUTHORSHIP_ROWS = (
 )
 
 
-CONTROLS_HEADING = "The matrix shows which controls each repository has"
+CONTROLS_HEADING = "The matrix lists the controls detected in each shown repository"
 
 
 def definitions_html() -> str:
@@ -43,7 +43,7 @@ def definitions_html() -> str:
         f"{esc(label)}</dt><dd>{esc(text)}</dd>"
         for key, (label, symbol, text) in STATUS_INFO.items()
     )
-    heading = "Each status says exactly how far a claim is proven"
+    heading = "Each status defines what a claim does and does not guarantee"
     return section("statuses", heading, f"<dl>{items}</dl>")
 
 
@@ -172,7 +172,7 @@ def selection_html(ctx: Context) -> str:
         if rows
         else ""
     )
-    heading = "Every public repository is either shown or excluded with a reason"
+    heading = "Every public, non-archived repository is shown or excluded with a reason"
     return section("selection", heading, text + "\n" + table)
 
 

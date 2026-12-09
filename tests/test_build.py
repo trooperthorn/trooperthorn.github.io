@@ -318,12 +318,14 @@ class HeadingsTest(SiteCase):
         self.build_ok()
         page = self.read("projects/demo-panel.html")
         self.assertIn('<h2 id="problem-h">A serial-only panel needs a safe reader</h2>', page)
-        self.assertIn('<h2 id="claims-h">Each claim names its code and its test</h2>', page)
+        claims = "Each claim names its code, and its test where one exists"
+        self.assertIn(f'<h2 id="claims-h">{claims}</h2>', page)
         self.assertIn('<section id="limits" aria-labelledby="limits-h">', page)
         self.assertIn("read through <code>ws</code></h2>", page)
         self.assertNotIn("The problem", page)
         index = self.read("index.html")
-        self.assertIn('<h2 id="work-h">Two projects show the method end to end</h2>', index)
+        work = "The featured project shows the method end to end"
+        self.assertIn(f'<h2 id="work-h">{work}</h2>', index)
         self.assertIn('<h2 id="about-h">Identity work shapes how I write software</h2>', index)
         self.assertIn('<section id="work"', index)
 
@@ -336,19 +338,24 @@ class HeadingsTest(SiteCase):
         self.assertIn('<h2 id="contact-h">Contact</h2>', index)
         self.assertIn('<h2 id="how-h">How I build</h2>', index)
 
+    def test_project_without_headings_table_renders_labels(self):
+        panel = "content/projects/demo-panel.toml"
+        text = (self.root / panel).read_text(encoding="utf-8")
+        start = text.index("[headings]")
+        end = text.index("[[transports]]")
+        self.edit(panel, text[start:end], "")
+        self.build_ok()
+        page = self.read("projects/demo-panel.html")
+        self.assertIn('<h2 id="problem-h">The problem</h2>', page)
+        self.assertNotIn("A serial-only", page)
+
     def test_fixed_headings_are_statements(self):
         self.build_ok()
         page = self.read("projects/demo-panel.html")
         self.assertIn('id="evidence-h">Every count comes from', page)
-        self.assertIn('id="code-h">The code and tests are public at the pinned commit', page)
+        self.assertIn('id="code-h">The repository and its linked documents are public', page)
         security = self.read("security.html")
-        self.assertIn('id="statuses-h">Each status says exactly how far', security)
-
-    def test_em_dash_in_heading_fails_post_check(self):
-        self.edit("content/site.toml", "Identity work", "Identity \u2014 work")
-        self.build_ok()
-        problems = check.run_post(self.root, strict=True)
-        self.assertTrue(any(p.rule == "EMDASH" for p in problems), problems)
+        self.assertIn('id="statuses-h">Each status defines what a claim does', security)
 
 
 class NavCurrentTest(SiteCase):

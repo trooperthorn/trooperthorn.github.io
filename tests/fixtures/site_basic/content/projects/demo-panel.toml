@@ -12,7 +12,7 @@ known_limits = ["Only one panel per instance."]
 
 [headings]
 problem = "A serial-only panel needs a safe reader"
-claims = "Each claim names its code and its test"
+claims = "Each claim names its code, and its test where one exists"
 limits = "One panel per instance, read through `ws`"
 
 [[transports]]
