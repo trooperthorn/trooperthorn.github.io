@@ -28,6 +28,14 @@ method = [
   "Selection: every public repository I own is either shown here or listed in the site's exclusion file with a reason, and the build fails if one is missing.",
 ]
 
+[headings]
+work = "Each featured project says what it protects and how it is checked"
+claims = "A test backs each security claim shown here"
+how = "Agents draft much of the code inside a process I designed"
+everything = "Every other public project is listed here by kind, with what it does"
+about = "My identity and PKI background shapes how I write Home Assistant code"
+contact = "You can reach me by email or on LinkedIn"
+
 [[career]]
 role = "Senior Solutions Architect"
 org = "Enterprise security and identity solutions"

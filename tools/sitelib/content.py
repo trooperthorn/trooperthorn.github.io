@@ -2,7 +2,7 @@
 
 import re
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -70,13 +70,12 @@ _IMAGE: Spec = {
     "sha256": ("str", True),
     "reviewed": ("bool", True),
 }
-_PROJECT_HEADINGS: Spec = {
-    key: ("heading", False)
-    for key in ("problem", "built", "claims", "limits", "decisions", "evidence")
-}
-_SITE_HEADINGS: Spec = {
-    key: ("heading", False) for key in ("work", "claims", "how", "everything", "about", "contact")
-}
+# Statement headings. A featured project must have FEATURED_HEADINGS, plus
+# decisions when it lists decisions; site.toml must have all of SITE_HEADING_KEYS.
+FEATURED_HEADINGS = ("problem", "built", "claims", "limits", "evidence")
+SITE_HEADING_KEYS = ("work", "claims", "how", "everything", "about", "contact")
+_PROJECT_HEADINGS: Spec = {key: ("heading", False) for key in (*FEATURED_HEADINGS, "decisions")}
+_SITE_HEADINGS: Spec = {key: ("heading", False) for key in SITE_HEADING_KEYS}
 PROJECT_SPEC: Spec = {
     "repo": ("reponame", True),
     "title": ("str", True),
@@ -248,6 +247,13 @@ def check_table(value: Any, spec: Spec, where: str) -> list[str]:
     return errors
 
 
+def _missing_headings(headings: Any, keys: Iterable[str], label: str) -> list[str]:
+    """One message per required statement heading that is absent (a bad value is reported by
+    the table check, so only absence is reported here)."""
+    have = headings if isinstance(headings, dict) else {}
+    return [f"{label} requires headings.{key}" for key in keys if key not in have]
+
+
 def _tier_errors(project: dict[str, Any]) -> list[str]:
     """Tier-dependent rules. A key present under a misspelled name is not also reported missing."""
     present = set(project) | {str(key).replace("-", "_") for key in project}
@@ -260,7 +266,16 @@ def _tier_errors(project: dict[str, Any]) -> list[str]:
         errors.extend(
             f"tier 'featured' requires {key}" for key in FEATURED_REQUIRED if key not in present
         )
+    if project.get("tier") == "featured":
+        keys = list(FEATURED_HEADINGS)
+        if project.get("decisions"):
+            keys.insert(keys.index("evidence"), "decisions")
+        errors.extend(_missing_headings(project.get("headings"), keys, "tier 'featured'"))
     return errors
+
+
+def _site_errors(site: dict[str, Any]) -> list[str]:
+    return _missing_headings(site.get("headings"), SITE_HEADING_KEYS, "site.toml")
 
 
 def _read_toml(path: Path, rel: str, problems: list[Problem]) -> dict[str, Any] | None:
@@ -292,7 +307,7 @@ def load_content(root: Path) -> tuple[dict[str, Any], list[Problem]]:
     """Load all content under root. Returns ({'site', 'projects', 'excluded'}, problems)."""
     problems: list[Problem] = []
     site = _load_checked(
-        root / "content" / "site.toml", "content/site.toml", SITE_SPEC, None, problems
+        root / "content" / "site.toml", "content/site.toml", SITE_SPEC, _site_errors, problems
     )
     excluded = _load_checked(
         root / "content" / "excluded.toml", "content/excluded.toml", EXCLUDED_SPEC, None, problems

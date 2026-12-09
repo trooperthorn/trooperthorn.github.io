@@ -108,9 +108,8 @@ how_i_build = "..."            # AI and process paragraph
 about = ["paragraph", "..."]
 method = ["paragraph", "..."]  # method.html intro
 
-[headings]                     # optional statement headings, all keys optional
+[headings]                     # statement headings, all six required
 work = "..."                   # keys: work, claims, how, everything, about, contact
-                               # (defaults: the current section labels)
 
 [[career]]                     # self-reported; the only place number words and
 role = "..."                   # bare numbers are allowed outside tokens
@@ -148,16 +147,25 @@ The file stem is the slug (lower-case letters, digits, dashes).
 | `image` | list of table | no | `{path, alt, sha256, reviewed}` reviewed screenshots. |
 | `headings` | table | no | Statement headings for the section `<h2>`s; see below. |
 
-`[headings]` (project) takes optional string keys `problem`, `built`, `claims`,
+`[headings]` (project) takes the string keys `problem`, `built`, `claims`,
 `limits`, `decisions` and `evidence`; `[headings]` in `site.toml` takes `work`,
 `claims`, `how`, `everything`, `about` and `contact`. Unknown keys and non-string
-values are `SCHEMA` problems, and so are a link and an em dash in a heading. A heading is prose: it
-may hold `{n:...}` tokens and `code`, is rendered through the prose markup, and is
-checked by the bare-number and em dash rules like any prose field. A section uses
-its content heading when present, otherwise its current label. Section ids and
-`<h2>` ids do not change. The fixed headings (security and method pages, and the
-project Evidence, Screenshots, Credit and Read the code sections) are sentence-case
-statements written in `render_policy.py` and `render_project.py`.
+values are `SCHEMA` problems, and so are a link and an em dash in a heading. A
+`featured` project must have `problem`, `built`, `claims`, `limits` and `evidence`,
+plus `decisions` when it lists decisions, and `site.toml` must have all six; a missing
+required heading is a `SCHEMA` problem. A project that is only promoted (`promote`) is
+not checked for them, so it falls back to the section label until it is featured; the
+current promotable project carries its headings already. A heading is a sentence-case
+statement of the point of its section, at most about 70 characters, with no digits
+(counts and versions belong in the section body), no question mark and no marketing
+words; the `claims` heading must be true of the claim statuses on that page. It is
+prose: it may hold `code`, is rendered through the prose markup, and is checked by the
+bare-number and em dash rules like any prose field. A section uses its content heading
+when present, otherwise its current label (a safety net for promoted projects only).
+Section ids and `<h2>` ids do not change. The fixed headings (security and method
+pages, and the project Screenshots, Credit and Read the code sections) are
+sentence-case statements written in `render_policy.py` and `render_project.py`; the
+Evidence default is overridden by the required `evidence` heading.
 
 Transport kinds: `serial`, `ble`, `lan_tcp`, `lan_udp`, `cloud_https`,
 `internal`. `to` is the far end (for example "Elk-M1 panel"). `aux = true` marks

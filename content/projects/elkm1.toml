@@ -26,6 +26,13 @@ known_limits = [
   "The integration uses core's `elkm1` domain, so installing it replaces the built-in Elk-M1 integration; the two cannot run side by side.",
 ]
 
+[headings]
+problem = "The panel trusts anything on the cable, so the software must guard codes"
+built = "I built a serial-only integration with its own protocol port"
+claims = "Code checks are enforced and the programmer app claims are unverified"
+limits = "The link has no authentication and the programmer app is untested"
+evidence = "Every count here is read from the repository at the pinned commit"
+
 [[transports]]
 kind = "serial"
 to = "Elk-M1 panel"

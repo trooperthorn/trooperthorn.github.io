@@ -86,8 +86,8 @@ class RuleFixtureTest(PreCase):
         self.assertIn("117", lines[0])
 
     def test_bare_number_in_heading(self):
-        heading = '\n[headings]\nclaims = "Ran 117 checks"\n\n[[transports]]'
-        self.edit(DEMO, "\n[[transports]]", heading)
+        old = 'claims = "Each claim names its code, and its test where one exists"'
+        self.edit(DEMO, old, 'claims = "Ran 117 checks"')
         lines = self.assert_only("BARE-NUMBER")
         self.assertIn("117", lines[0])
 

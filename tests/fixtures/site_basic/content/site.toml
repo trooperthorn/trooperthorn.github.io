@@ -13,6 +13,10 @@ email = "pat@example.com"
 disclosure = "process"
 
 [headings]
+claims = "A test backs each claim shown here"
+how = "Agents draft and I review"
+everything = "Every other project is listed by kind"
+contact = "You can reach me by email"
 work = "The featured project shows the method end to end"
 about = "Identity work shapes how I write software"
 

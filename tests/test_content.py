@@ -6,7 +6,13 @@ import unittest
 from pathlib import Path
 
 from sitelib import prerules
-from sitelib.content import load_content, path_error, prose_fields
+from sitelib.content import (
+    FEATURED_HEADINGS,
+    SITE_HEADING_KEYS,
+    load_content,
+    path_error,
+    prose_fields,
+)
 from sitelib.problems import Problem, format_problem
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "site_basic"
@@ -156,6 +162,7 @@ class SchemaViolationTest(ContentCase):
 
 class HeadingsSchemaTest(ContentCase):
     P = "content/projects/demo-panel.toml"
+    EVIDENCE = 'evidence = "Every count here is read from the repository"'
 
     def test_valid_headings_tables_load(self):
         data, problems = load_content(self.root)
@@ -172,23 +179,58 @@ class HeadingsSchemaTest(ContentCase):
         self.assert_one_schema("site.toml")
 
     def test_non_string_value(self):
-        self.edit(self.P, "[headings]\n", "[headings]\nevidence = 5\n")
+        self.edit(self.P, self.EVIDENCE, "evidence = 5")
         self.assert_one_schema("demo-panel.toml")
 
     def test_link_in_heading(self):
         link = "[Docs](https://github.com/trooperthorn/ha_int_demo)"
-        self.edit(self.P, "[headings]\n", f'[headings]\nevidence = "See {link}"\n')
+        self.edit(self.P, self.EVIDENCE, f'evidence = "See {link}"')
         self.assert_one_schema("demo-panel.toml")
 
     def test_em_dash_in_heading(self):
-        self.edit(self.P, "[headings]\n", '[headings]\nevidence = "One \u2014 two"\n')
+        self.edit(self.P, self.EVIDENCE, 'evidence = "One \u2014 two"')
         self.assert_one_schema("demo-panel.toml")
 
     def test_bare_number_in_heading(self):
-        self.edit(self.P, "[headings]\n", '[headings]\nevidence = "All 1234 pass"\n')
+        self.edit(self.P, self.EVIDENCE, 'evidence = "All 1234 pass"')
         data, _ = load_content(self.root)
         problems = prerules.check_bare_numbers(data["site"], data["projects"])
         self.assertEqual([p.rule for p in problems], ["BARE-NUMBER"])
+
+    def test_featured_project_missing_a_required_heading_is_a_schema_problem(self):
+        for key in FEATURED_HEADINGS:
+            with self.subTest(key=key):
+                shutil.rmtree(self.root)
+                shutil.copytree(FIXTURE, self.root)
+                text = (self.root / self.P).read_text(encoding="utf-8")
+                head, _, tail = text.partition("[headings]\n")
+                lines = tail.splitlines(keepends=True)
+                kept = [ln for ln in lines if not ln.startswith(f"{key} = ")]
+                text = head + "[headings]\n" + "".join(kept)
+                (self.root / self.P).write_text(text, encoding="utf-8", newline="\n")
+                _, problems = load_content(self.root)
+                self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
+                self.assertIn(f"headings.{key}", problems[0].message)
+
+    def test_decisions_heading_is_required_when_decisions_exist(self):
+        self.edit(self.P, 'decisions = "I chose serial over a network path"\n', "")
+        _, problems = load_content(self.root)
+        self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
+        self.assertIn("headings.decisions", problems[0].message)
+
+    def test_missing_headings_table_reports_every_required_heading(self):
+        text = (self.root / self.P).read_text(encoding="utf-8")
+        start, end = text.index("[headings]"), text.index("[[transports]]")
+        self.edit(self.P, text[start:end], "")
+        _, problems = load_content(self.root)
+        self.assertEqual({p.rule for p in problems}, {"SCHEMA"})
+        self.assertEqual(len(problems), len(FEATURED_HEADINGS) + 1)
+
+    def test_site_missing_a_heading_is_a_schema_problem(self):
+        self.edit("content/site.toml", 'contact = "You can reach me by email"\n', "")
+        _, problems = load_content(self.root)
+        self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
+        self.assertIn("headings.contact", problems[0].message)
 
     def test_headings_are_prose_fields(self):
         data, _ = load_content(self.root)
@@ -209,11 +251,8 @@ class ProseFieldsTest(ContentCase):
             (site, "copy.about[0]"),
             (site, "copy.about[1]"),
             (site, "copy.method[0]"),
-            (site, "headings.work"),
-            (site, "headings.about"),
-            (panel, "headings.problem"),
-            (panel, "headings.claims"),
-            (panel, "headings.limits"),
+            *((site, f"headings.{key}") for key in SITE_HEADING_KEYS),
+            *((panel, f"headings.{key}") for key in (*FEATURED_HEADINGS, "decisions")),
             (panel, "summary"),
             (panel, "problem"),
             (panel, "why"),
@@ -243,3 +282,30 @@ class ProseFieldsTolerantTest(ContentCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RealContentHeadingsTest(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def test_real_content_has_valid_statement_headings(self):
+        data, problems = load_content(self.ROOT)
+        self.assertEqual(problems, [])
+        groups = [("site", data["site"].get("headings", {}), SITE_HEADING_KEYS)]
+        for slug, project in sorted(data["projects"].items()):
+            if project["tier"] == "featured" or "promote" in project:
+                keys = list(FEATURED_HEADINGS)
+                if project.get("decisions"):
+                    keys.append("decisions")
+                groups.append((slug, project.get("headings", {}), keys))
+        self.assertGreaterEqual(len(groups), 8)
+        for name, headings, keys in groups:
+            for key in keys:
+                with self.subTest(name=name, key=key):
+                    text = headings.get(key)
+                    self.assertIsInstance(text, str)
+                    self.assertFalse(any(ch.isdigit() for ch in text), text)
+                    self.assertNotIn("\u2014", text)
+                    self.assertNotIn("?", text)
+                    self.assertNotIn("](", text)
+                    self.assertNotIn("http", text)
+                    self.assertLessEqual(len(text), 80, text)

@@ -28,6 +28,14 @@ known_limits = [
   "Outage classification needs a link negotiated above 9600 baud. At 9600 baud a power cut and a cable fault leave the amplifier in the same state, so both are reported as unknown. A failed poll that is not a communication error does not trigger a recovery sweep, so the outage it opens is labelled from the rate found at the previous link-up and can be labelled wrongly.",
 ]
 
+[headings]
+problem = "One wrong link speed silences the amplifier until power is removed"
+built = "I built a gateway that owns the port and raises link speed stepwise"
+claims = "Serial and redaction checks are enforced; the release workflow is not"
+limits = "The bench is one amplifier and the link carries no authentication"
+decisions = "I made the link speed a ceiling and kept the pacing in the gateway"
+evidence = "Every count here is read from the repository at the pinned commit"
+
 [[transports]]
 kind = "serial"
 to = "Monoprice 6-zone amplifier"

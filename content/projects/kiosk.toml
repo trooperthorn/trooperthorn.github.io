@@ -36,6 +36,13 @@ docs = [
   { label = "Notices crediting Cage, UI-Lovelace-Minimalist and HAOS-kiosk", path = "NOTICE.md" },
 ]
 
+[headings]
+problem = "A wall kiosk needs a browser that restarts without full host access"
+built = "I built a kiosk with its own AppArmor profile and a non-root browser"
+claims = "The control API, privilege drop and navigation lockdown are enforced"
+limits = "Headless CI cannot prove touch, rotation or wake on real hardware"
+evidence = "Every count here is read from the repository at the pinned commit"
+
 [promote]
 when_paths = ["README.md"]
 replaces = "local-mdm"

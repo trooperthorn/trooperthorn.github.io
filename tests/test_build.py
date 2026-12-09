@@ -329,30 +329,31 @@ class HeadingsTest(SiteCase):
         self.assertIn('<h2 id="about-h">Identity work shapes how I write software</h2>', index)
         self.assertIn('<section id="work"', index)
 
-    def test_labels_are_used_without_headings(self):
+    def test_every_section_uses_its_content_heading(self):
         self.build_ok()
         page = self.read("projects/demo-panel.html")
-        self.assertIn('<h2 id="built-h">What I built</h2>', page)
-        self.assertIn('<h2 id="decisions-h">Decisions</h2>', page)
+        self.assertIn('<h2 id="built-h">I built a reader task with an allowlist</h2>', page)
+        self.assertIn('<h2 id="decisions-h">I chose serial over a network path</h2>', page)
         index = self.read("index.html")
-        self.assertIn('<h2 id="contact-h">Contact</h2>', index)
-        self.assertIn('<h2 id="how-h">How I build</h2>', index)
+        self.assertIn('<h2 id="contact-h">You can reach me by email</h2>', index)
+        self.assertIn('<h2 id="how-h">Agents draft and I review</h2>', index)
 
-    def test_project_without_headings_table_renders_labels(self):
-        panel = "content/projects/demo-panel.toml"
-        text = (self.root / panel).read_text(encoding="utf-8")
-        start = text.index("[headings]")
-        end = text.index("[[transports]]")
-        self.edit(panel, text[start:end], "")
-        self.build_ok()
-        page = self.read("projects/demo-panel.html")
-        self.assertIn('<h2 id="problem-h">The problem</h2>', page)
-        self.assertNotIn("A serial-only", page)
+    def test_project_without_a_required_heading_fails_the_build(self):
+        self.edit(
+            "content/projects/demo-panel.toml",
+            'problem = "A serial-only panel needs a safe reader"\n',
+            "",
+        )
+        code, lines = run_build(self.root)
+        self.assertEqual(code, 1)
+        self.assertTrue(lines[0].startswith("SCHEMA content/projects/demo-panel.toml"), lines)
+        self.assertIn("headings.problem", lines[0])
+        self.assertFalse(self.dist.exists())
 
     def test_fixed_headings_are_statements(self):
         self.build_ok()
         page = self.read("projects/demo-panel.html")
-        self.assertIn('id="evidence-h">Every count comes from', page)
+        self.assertIn('id="evidence-h">Every count here is read from', page)
         self.assertIn('id="code-h">The repository and its linked documents are public', page)
         security = self.read("security.html")
         self.assertIn('id="statuses-h">Each status defines what a claim does', security)

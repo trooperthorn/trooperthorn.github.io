@@ -29,6 +29,13 @@ known_limits = [
   "Workflow actions are pinned to version tags rather than commit SHAs, and the repository has no Dependabot configuration or `SECURITY.md`.",
 ]
 
+[headings]
+problem = "A wrong SWIS name or argument order often fails only on a live server"
+built = "I built schema data, offline tools and checks that the guides must pass"
+claims = "MCP and audit tool checks are enforced; Grafana rewriting is best effort"
+limits = "Static checks show names match the contract, not that a query runs"
+evidence = "Every count here is read from the repository at the pinned commit"
+
 [[transports]]
 kind = "lan_tcp"
 to = "SWIS REST API on the Orion server"

@@ -32,6 +32,14 @@ known_limits = [
   "`install_package` accepts http and https URLs and the `SHA-256` check is optional. Android refuses an update signed with a different key, but a package that is not installed yet has no such check, so the download source has to be trusted.",
 ]
 
+[headings]
+problem = "Wall tablets need local device policy with no cloud service in the path"
+built = "I built a control plane and a Device Owner app that talk over the LAN"
+claims = "Policy and report checks are enforced; tablet app claims are unverified"
+limits = "The link is plain HTTP and the tablet app has no automated tests"
+decisions = "I chose a custom Device Owner app and one full policy document per push"
+evidence = "Every count here is read from the repository at the pinned commit"
+
 [[transports]]
 kind = "lan_tcp"
 to = "Android tablet (Device Owner app)"

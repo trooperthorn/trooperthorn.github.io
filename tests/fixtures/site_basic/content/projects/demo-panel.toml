@@ -13,7 +13,10 @@ known_limits = ["Only one panel per instance."]
 [headings]
 problem = "A serial-only panel needs a safe reader"
 claims = "Each claim names its code, and its test where one exists"
+built = "I built a reader task with an allowlist"
 limits = "One panel per instance, read through `ws`"
+decisions = "I chose serial over a network path"
+evidence = "Every count here is read from the repository"
 
 [[transports]]
 kind = "serial"

@@ -10,6 +10,14 @@ why = "It shows serial and cloud edges in one diagram."
 built = ["A reader task with {n:ha_int_demo.tests.functions} tests.", "An allowlist of `ws` commands."]
 known_limits = ["Only one panel per instance."]
 
+[headings]
+problem = "A serial-only panel needs a safe reader"
+built = "I built a reader task with an allowlist"
+claims = "Each claim names its code, and its test where one exists"
+limits = "One panel per instance, read through `ws`"
+decisions = "I chose serial over a network path"
+evidence = "Every count here is read from the repository"
+
 [[transports]]
 kind = "serial"
 to = "Demo panel"

@@ -24,6 +24,14 @@ known_limits = [
   "The self-repository redirect has no test of its own: an autouse fixture sets `SELF_REPOSITORY` back to `hacs/integration` so the recorded upstream fixtures keep passing. The fork also has no GitHub release yet, which the fix list (P9) notes its self-update path needs.",
 ]
 
+[headings]
+problem = "HACS installs unsandboxed code that nothing checks against the release"
+built = "I traced the install path and fixed how repository paths are contained"
+claims = "Only path containment is enforced; the rest state analysis and intent"
+limits = "Apart from path containment, this is analysis and design"
+decisions = "I wrote down the designs for provenance scoring and custom store sources"
+evidence = "Every count here is read from the repository at the pinned commit"
+
 [[transports]]
 kind = "cloud_https"
 to = "GitHub"

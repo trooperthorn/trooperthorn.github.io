@@ -29,6 +29,14 @@ known_limits = [
   "The repository records no live run of the Probe app under its own AppArmor profile; the live runs it records used the default Docker profile. Some Probe privilege facts listed in the security notes, such as which iptables backend the current base image ships, are not re-verified.",
 ]
 
+[headings]
+problem = "Home Assistant has one access lever and no tamper-evident audit trail"
+built = "I built a security panel that checks the caller in every server handler"
+claims = "Access and audit checks are enforced; MFA and scanning are weaker"
+limits = "The audit chain detects tampering but cannot stop it"
+decisions = "I decided which controls are owner-only and which stay off by default"
+evidence = "Every count here is read from the repository at the pinned commit"
+
 [[transports]]
 kind = "internal"
 to = "Home Assistant Core"
