@@ -42,7 +42,7 @@ def evidence_dd(ctx: Context, project: Project, claim: dict[str, Any], kind: str
     """The <dd> for a claim's 'code' or 'test' evidence: a link, an unresolved path or none."""
     given = as_dict(claim.get(kind))
     if not given:
-        return "<dd>none</dd>"
+        return '<dd class="none">none</dd>'
     anchor = as_dict(as_dict(repo_facts(ctx, project).get("anchors")).get(f"{claim['id']}.{kind}"))
     path = wbr_path(given["path"])
     if not anchor:
@@ -71,9 +71,10 @@ def claim_item(
     claim: dict[str, Any],
     scope: bool = False,
 ) -> str:
-    """One ledger row: status and text, scope or verify note, then the evidence list.
+    """One ledger row: status and text, scope or verify notes, then the evidence rail.
 
-    With scope=True (the security register) the evidence is preceded by the project line.
+    The rail is one div holding the evidence list; with scope=True (the security
+    register) it starts with the project line.
     """
     file = content.project_file(slug)
     parts = [
@@ -84,13 +85,16 @@ def claim_item(
     for key, label in (("scope", "Scope"), ("verify", "How it would be verified")):
         if claim.get(key):
             parts.append(f'<p class="note">{label}: {ctx.prose(claim[key], file)}</p>')
+    rail = ['<div class="evidence-rail">']
     if scope:
-        parts.append(scope_line(ctx, slug, project))
-    parts.append(
+        rail.append(scope_line(ctx, slug, project))
+    rail.append(
         '<dl class="evidence">'
         f"<dt>Code</dt>{evidence_dd(ctx, project, claim, 'code')}"
         f"<dt>Test</dt>{evidence_dd(ctx, project, claim, 'test')}</dl>"
     )
+    rail.append("</div>")
+    parts.append("\n".join(rail))
     return "\n".join(parts) + "\n</li>"
 
 
@@ -142,8 +146,9 @@ def header_html(ctx: Context, slug: str, project: Project) -> str:
     )
     summary = ctx.prose(project["summary"], content.project_file(slug))
     return (
-        f'<header class="project-head">\n<p class="crumb"><a href="/#work">Selected work</a></p>\n'
-        f'<h1 id="top">{esc(project["title"])}</h1>\n<p>{summary}</p>\n'
+        f'<header class="project-head">\n<div class="head-text">\n'
+        f'<p class="crumb"><a href="/#work">Selected work</a></p>\n'
+        f'<h1 id="top">{esc(project["title"])}</h1>\n<p>{summary}</p>\n</div>\n'
         f'<dl class="scope">{items}</dl>\n</header>'
     )
 

@@ -262,6 +262,9 @@ class ProseFieldsTest(ContentCase):
             (panel, "claim[0].text"),
             (panel, "claim[1].text"),
             (panel, "claim[1].scope"),
+            (panel, "claim[2].text"),
+            (panel, "claim[2].scope"),
+            (panel, "claim[2].verify"),
             ("content/projects/demo-fork.toml", "summary"),
         }
         self.assertEqual(fields, expected)

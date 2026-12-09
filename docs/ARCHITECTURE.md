@@ -676,14 +676,20 @@ the summary does not carry:
   emits `<li class="claim" id="claim-<slug>-<id>">`, then `<p class="claim-text">`
   (status mark and word, then the text), an optional `<p class="note">` (scope or how it
   would be verified), and `<dl class="evidence">` with `<dt>Code</dt><dd>` and
-  `<dt>Test</dt><dd>`. Each `dd` is a link to the pinned anchor, the path in `<code>`
-  followed by " (not resolved)", or the plain word "none" when the claim has no such
-  evidence (never a status class). Displayed paths carry `<wbr>` after each `/`. The
+  `<dt>Test</dt><dd>`, the `dl` (and the scope line, when present) wrapped in one
+  `<div class="evidence-rail">`. Each `dd` is a link to the pinned anchor, the path in `<code>`
+  followed by " (not resolved)", or the plain word "none" (`class="none"`, muted sans) when the
+  claim has no such evidence (never a status class). Displayed paths carry `<wbr>` after each `/`. The
   security register passes `scope=True`, which inserts
   `<p class="evidence-scope">` (project title, linked when it has a page, then "at" and
-  the pinned 7-character sha) before the `dl`. CSS: below 40rem the row is a plain
+  the pinned 7-character sha) at the top of the rail, before the `dl`. CSS: below 40rem the row is a plain
   stack; from 40rem the status hangs in a 9.5rem left column; from 64rem the row is a
-  grid with an 18rem evidence rail. `li.claim:target` is outlined.
+  grid of the claim text and notes (column 1, auto rows, so notes stack) and an 18rem
+  evidence rail (column 2, one grid item spanning the rows). `ul.claims` uses the full
+  section width (prose stays at 68ch) with one strong rule at top and bottom, and the
+  home top-claims list shares this. The project `<header>` wraps the breadcrumb, `h1`
+  and summary in `<div class="head-text">`, so from 64rem the scope `dl` rail sits at
+  the top beside one column with no gaps. `li.claim:target` is outlined.
 - Content or facts that fail to load, a missing template, a prose problem (`TOKEN`,
   `LINK`) or a `PROMOTE` problem fails the build and leaves no `dist/`. A pre-existing
   output folder is deleted and replaced only when it is a folder that is empty or holds

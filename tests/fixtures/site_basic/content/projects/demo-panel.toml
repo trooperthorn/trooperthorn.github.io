@@ -65,6 +65,14 @@ status = "intent"
 text = "Logs are meant to omit secrets."
 scope = "No test asserts this yet."
 
+[[claim]]
+id = "key-rotation"
+control = "audit"
+status = "intent"
+text = "Keys are meant to rotate."
+scope = "Rotation is not implemented."
+verify = "A test would rotate a key and expect the old one refused."
+
 [[image]]
 path = "Screenshots/main-ui.png"
 alt = "Main panel view"

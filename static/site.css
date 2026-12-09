@@ -206,15 +206,16 @@ a.button:hover, a.button:focus { background: var(--ink); color: var(--bg); }
 }
 .claims { list-style: none; padding: 0; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
 .claims > li { padding: 0.75rem 0; border-top: 1px solid var(--rule); }
-.claims > li:first-child { border-top: 1px solid var(--rule-strong); }
-.claims > li:last-child { border-bottom: 1px solid var(--rule-strong); }
+.claims > li:first-child { border-top: 0; }
+main ul.claims { max-width: none; }
 .claims > li.claim { position: relative; }
-.claims .claim-text, .claims .note, .claims .evidence-scope { margin: 0; }
+.claims .claim-text, .claims .note, .claims .evidence-scope, .claims .evidence-rail { margin: 0; }
 .claims .note { margin-top: 0.25rem; color: var(--muted); }
 .claims .evidence-scope { margin-top: 0.5rem; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
 dl.evidence { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.125rem 0.75rem; margin: 0.5rem 0 0; font-size: 0.8125rem; line-height: 1.4; }
 dl.evidence dt, dl.evidence dd { margin: 0; }
 dl.evidence dd { font-family: var(--mono); overflow-wrap: anywhere; }
+dl.evidence dd.none { font-family: var(--sans); color: var(--muted); }
 li.claim:target { outline: 2px solid var(--link); outline-offset: 0.5rem; background: var(--surface); }
 @media (min-width: 40rem) {
   .claims > li.claim { padding-left: 9.5rem; }
@@ -222,11 +223,10 @@ li.claim:target { outline: 2px solid var(--link); outline-offset: 0.5rem; backgr
 }
 @media (min-width: 64rem) {
   .claims > li.claim { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; column-gap: 1.5rem; align-items: start; }
-  .claims .claim-text { grid-column: 1; grid-row: 1; }
-  .claims .note { grid-column: 1; grid-row: 2; }
-  .claims .evidence-scope { grid-column: 2; grid-row: 1; margin-top: 0; }
-  .claims .evidence { grid-column: 2; grid-row: 2 / span 3; }
-  .claims .claim > :not(.evidence-scope) + .evidence { grid-row: 1 / span 3; margin-top: 0; }
+  .claims .claim-text, .claims .note { grid-column: 1; }
+  .claims .evidence-rail { grid-column: 2; grid-row: 1 / span 3; }
+  .claims .evidence-rail .evidence-scope { margin-top: 0; }
+  .claims .evidence-rail > .evidence:first-child { margin-top: 0; }
 }
 
 table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; line-height: 1.45; font-stretch: 87.5%; }
@@ -251,8 +251,8 @@ table.stack td:last-child { font-size: 0.8125rem; line-height: 1.4; color: var(-
 /* Project pages: a cover-sheet rail for the scope list, a spec list for evidence. */
 .project-head .crumb { margin: 0 0 0.5rem; font-size: 0.875rem; line-height: 1.4; color: var(--muted); }
 .project-head .crumb a { color: var(--muted); }
-.project-head > h1 { margin: 0 0 0.5rem; }
-.project-head > p { margin-top: 0; }
+.project-head .head-text > h1 { margin: 0 0 0.5rem; }
+.project-head .head-text > p { margin-top: 0; }
 dl.scope, dl.spec {
   display: grid; grid-template-columns: minmax(0, 1fr); margin: 1rem 0 0;
   border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong);
@@ -271,8 +271,8 @@ dl.scope dd.derived { font-size: 0.875rem; }
 }
 @media (min-width: 64rem) {
   .project-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; align-items: start; }
-  .project-head > :not(dl) { grid-column: 1 / 9; }
-  .project-head > dl.scope { grid-column: 9 / 13; grid-row: 1 / span 3; margin-top: 0; }
+  .project-head > .head-text { grid-column: 1 / 9; }
+  .project-head > dl.scope { grid-column: 9 / 13; grid-row: 1; margin-top: 0; }
 }
 .project-head ~ section ul:not(.claims):not(.assets) { list-style: disc; }
 .project-head ~ section li::marker { color: var(--muted); }
@@ -342,7 +342,6 @@ dl.legend dd { margin: 0; padding: 0 0 0.5rem; font-size: 0.9375rem; line-height
 }
 #register h3 { margin: 1.5rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--rule-strong); }
 #register .claims { margin-top: 0.5rem; border-top: 0; }
-#register .claims > li:first-child { border-top: 0; }
 ul.threats { list-style: none; margin: 1rem 0 0; padding: 0; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
 ul.threats > li { padding: 0.5rem 0; border-top: 1px solid var(--rule); }
 ul.threats > li:first-child { border-top: 0; }

@@ -296,9 +296,36 @@ class ContentTest(SiteCase):
     def test_claim_without_test_shows_plain_none(self):
         self.build_ok()
         row = self.claim_rows("projects/demo-panel.html")["claim-demo-panel-log-redaction"]
-        self.assertIn("<dt>Code</dt><dd>none</dd><dt>Test</dt><dd>none</dd></dl>", row)
+        self.assertIn(
+            '<dt>Code</dt><dd class="none">none</dd><dt>Test</dt><dd class="none">none</dd></dl>',
+            row,
+        )
         self.assertNotIn('class="status', row.split('<dl class="evidence">')[1])
         self.assertIn('<p class="note">Scope: No test asserts this yet.</p>', row)
+
+    def test_evidence_is_wrapped_in_one_rail(self):
+        self.build_ok()
+        project = self.claim_rows("projects/demo-panel.html")["claim-demo-panel-ws-gating"]
+        self.assertIn('<div class="evidence-rail">\n<dl class="evidence">', project)
+        self.assertTrue(project.rstrip().endswith("</dl>\n</div>"))
+        register = self.claim_rows("security.html")["claim-demo-panel-ws-gating"]
+        self.assertIn('<div class="evidence-rail">\n<p class="evidence-scope">', register)
+        self.assertEqual(register.count('<div class="evidence-rail">'), 1)
+
+    def test_claim_with_scope_and_verify_renders_two_notes_in_order(self):
+        self.build_ok()
+        row = self.claim_rows("projects/demo-panel.html")["claim-demo-panel-key-rotation"]
+        notes = re.findall(r'<p class="note">([^<]*)</p>', row)
+        self.assertEqual(
+            notes,
+            [
+                "Scope: Rotation is not implemented.",
+                "How it would be verified: "
+                "A test would rotate a key and expect the old one refused.",
+            ],
+        )
+        self.assertLess(row.index("Scope:"), row.index("How it would be verified"))
+        self.assertLess(row.index("How it would be verified"), row.index("evidence-rail"))
 
     def test_unresolved_evidence_shows_path_and_not_resolved(self):
         facts = self.load_facts()

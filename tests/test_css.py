@@ -90,6 +90,30 @@ class SiteCssTest(unittest.TestCase):
         self.light = assets._properties(light_css)
         self.dark = assets._properties(dark_css or "")
 
+    def rules(self, selector_pattern):
+        css = assets._COMMENT.sub("", CSS)
+        found = []
+        for match in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
+            selectors = [s.strip() for s in match.group(1).split(",")]
+            if any(re.search(selector_pattern, s) for s in selectors):
+                found.append((match.group(1).strip(), match.group(2)))
+        return found
+
+    def test_claim_list_edges_have_no_extra_strong_rules(self):
+        for selector, body in self.rules(r"\.claims.*:(first|last)-child"):
+            self.assertNotIn("rule-strong", body, selector)
+
+    def test_claims_list_is_not_capped_at_68ch(self):
+        rules = self.rules(r"ul\.claims")
+        self.assertTrue(rules)
+        for selector, body in rules:
+            self.assertNotIn("68ch", body, selector)
+            self.assertRegex(body, r"max-width:\s*none")
+
+    def test_claim_notes_have_no_explicit_grid_row(self):
+        for selector, body in self.rules(r"\.claim.*\.note"):
+            self.assertNotIn("grid-row", body, selector)
+
     def test_one_dark_block_and_no_other_root_in_media(self):
         blocks = media_blocks(assets._COMMENT.sub("", CSS))
         dark = [b for b in blocks if re.search(r"prefers-color-scheme\s*:\s*dark", b[0])]
