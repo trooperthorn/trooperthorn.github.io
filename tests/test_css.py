@@ -62,6 +62,25 @@ class PrintCssTest(unittest.TestCase):
                 if re.search(r"#(claims|how|everything|contact)", selector):
                     self.assertTrue(selector.strip().startswith(".hero ~ "), selector)
 
+    def test_diagram_details_print_open(self):
+        css = assets._COMMENT.sub("", PRINT)
+        hidden = re.findall(r"([^{}]*)\{[^}]*display:\s*none[^}]*\}", css)
+        for cls in ("diagram-table", "pd-inside"):
+            opened = rf"\.{cls}::details-content[^{{}}]*\{{[^}}]*content-visibility:\s*visible"
+            self.assertRegex(css, opened)
+            self.assertFalse(any(f".{cls}" in sel for sel in hidden), cls)
+
+    def test_panel_list_separators_never_lead_a_line(self):
+        css = assets._COMMENT.sub("", CSS)
+        self.assertNotRegex(css, r"\.pd-(users|names) li \+ li::before")
+        for cls in ("pd-users", "pd-names"):
+            after = rf"\.{cls} li:not\(:last-child\)::after[^{{}}]*\{{[^}}]*content:\s*'\\00B7'"
+            self.assertRegex(css, after)
+
+    def test_panel_styles_use_classes_not_heading_tags(self):
+        css = assets._COMMENT.sub("", CSS)
+        self.assertNotRegex(css, r"\.pd[\w-]*\s+h[1-6]\b")
+
     def test_matrix_header_is_not_sticky_in_print(self):
         css = assets._COMMENT.sub("", PRINT)
         self.assertRegex(css, r"\.matrix thead th[^{}]*\{[^}]*position:\s*static")

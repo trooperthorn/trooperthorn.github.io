@@ -318,32 +318,37 @@ def edge_users(edges: list[Edge]) -> int:
 
 
 def connection_section(
-    kind: str, edges: list[Edge], nodes: dict[str, Node], projects: dict[str, Project], prefix: str
-) -> str:
+    kind: str, edges: list[Edge], nodes: dict[str, Node], projects: dict[str, Project], prefix: str,
+    top: int = 3,
+) -> str:  # fmt: skip
     ident = f"{prefix}-{kind.replace('_', '-')}-h"
+    h = top + 1
     count = f"{edge_users(edges)} × {COUNT_WORDS[kind]}"
     return (
         f'<section class="pd-conn pd-conn-{kind}" aria-labelledby="{ident}">'
-        f'<h4 id="{ident}">{line_sample(kind)}<span class="pd-title">{esc(SECTION_TITLES[kind])}'
-        f'</span><span class="pd-count">{count}</span></h4>'
+        f'<h{h} id="{ident}" class="pd-h-conn">{line_sample(kind)}'
+        f'<span class="pd-title">{esc(SECTION_TITLES[kind])}'
+        f'</span><span class="pd-count">{count}</span></h{h}>'
         f"{ends_list(edges, nodes, projects)}</section>"
     )
 
 
 def zone_section(
     zone: str, label: str, kinds: tuple[str, ...], by_kind: dict[str, list[Edge]],
-    nodes: dict[str, Node], projects: dict[str, Project], prefix: str,
+    nodes: dict[str, Node], projects: dict[str, Project], prefix: str, top: int = 3,
 ) -> str:  # fmt: skip
     """A zone with one section per kind that has transports; empty when there are none."""
     ident = f"{prefix}-{zone}-h"
     sections = "".join(
-        connection_section(k, by_kind[k], nodes, projects, prefix) for k in kinds if by_kind.get(k)
+        connection_section(k, by_kind[k], nodes, projects, prefix, top)
+        for k in kinds
+        if by_kind.get(k)
     )
     if not sections:
         return ""
     return (
         f'<section class="pd-zone pd-{zone}" aria-labelledby="{ident}">'
-        f'<h3 id="{ident}">{esc(label)}</h3>{sections}</section>'
+        f'<h{top} id="{ident}" class="pd-h-zone">{esc(label)}</h{top}>{sections}</section>'
     )
 
 
@@ -353,7 +358,7 @@ def combo_kinds(project: Project) -> tuple[str, ...]:
     return tuple(k for k in OUTSIDE_KINDS if k in declared)
 
 
-def combo_html(kinds: tuple[str, ...], items: list[tuple[str, Project]]) -> str:
+def combo_html(kinds: tuple[str, ...], items: list[tuple[str, Project]], top: int = 3) -> str:
     projects = dict(items)
     title = " + ".join(KIND_WORDS[k] for k in kinds) if kinds else NO_COMBO_TITLE
     samples = "".join(line_sample(k) for k in kinds)
@@ -368,12 +373,14 @@ def combo_html(kinds: tuple[str, ...], items: list[tuple[str, Project]]) -> str:
         for slug, p in sorted(items, key=lambda i: (str(i[1].get("title", i[0])).casefold(), i[0]))
     )
     return (
-        f'<div class="pd-combo"><h5>{samples}<span class="pd-title">{esc(title)}</span>'
-        f'<span class="pd-count">{len(items)}</span></h5><ul class="pd-names">{names}</ul></div>'
+        f'<div class="pd-combo"><h{top + 2} class="pd-h-combo">{samples}'
+        f'<span class="pd-title">{esc(title)}</span>'
+        f'<span class="pd-count">{len(items)}</span></h{top + 2}>'
+        f'<ul class="pd-names">{names}</ul></div>'
     )
 
 
-def combos_html(items: list[tuple[str, Project]]) -> str:
+def combos_html(items: list[tuple[str, Project]], top: int = 3) -> str:
     groups: dict[tuple[str, ...], list[tuple[str, Project]]] = {}
     for slug, project in items:
         groups.setdefault(combo_kinds(project), []).append((slug, project))
@@ -381,17 +388,18 @@ def combos_html(items: list[tuple[str, Project]]) -> str:
         groups,
         key=lambda ks: (not ks, -len(ks), [OUTSIDE_KINDS.index(k) for k in ks]),
     )
-    return "".join(combo_html(ks, groups[ks]) for ks in order)
+    return "".join(combo_html(ks, groups[ks], top) for ks in order)
 
 
 def host_section(
-    mdl: Model, items: list[tuple[str, Project]], projects: dict[str, Project], prefix: str
-) -> str:
+    mdl: Model, items: list[tuple[str, Project]], projects: dict[str, Project], prefix: str,
+    top: int = 3,
+) -> str:  # fmt: skip
     nodes = {n["id"]: n for n in mdl["nodes"]}
     delivery = [e for e in mdl["edges"] if e["kind"] in DELIVERY_KINDS]
     internal = [e for e in mdl["edges"] if e["kind"] == "internal" and e["src"] != e["dst"]]
     ident = f"{prefix}-host-h"
-    parts = [f'<h3 id="{ident}">Home Assistant host</h3>']
+    parts = [f'<h{top} id="{ident}" class="pd-h-host">Home Assistant host</h{top}>']
     if delivery:
         rows = "".join(
             f"<li>{line_sample(e['kind'])}{esc(e['label'])}, "
@@ -399,8 +407,11 @@ def host_section(
             for e in delivery
         )
         parts.append(f'<ul class="pd-delivery">{rows}</ul>')
-    parts.append('<h4 class="pd-sub">Projects, grouped by the connections they make</h4>')
-    parts.append(f'<div class="pd-combos">{combos_html(items)}</div>')
+    sub = top + 1
+    parts.append(
+        f'<h{sub} class="pd-sub">Projects, grouped by the connections they make</h{sub}>'
+    )
+    parts.append(f'<div class="pd-combos">{combos_html(items, top)}</div>')
     if internal:
         parts.append(
             f'<details class="pd-inside"><summary>Inside the host ({edge_users(internal)} '
@@ -409,11 +420,12 @@ def host_section(
     return f'<section class="pd-host" aria-labelledby="{ident}">{"".join(parts)}</section>'
 
 
-def panel_html(mdl: Model, projects: dict[str, Project], scope: str) -> str:
+def panel_html(mdl: Model, projects: dict[str, Project], scope: str, top: int = 3) -> str:
     """The panel: devices, the host with projects grouped by connection types, LAN, cloud.
 
     DOM order is the reading order of the stacked layout. Self edges are not listed here;
-    the text table has every edge.
+    the text table has every edge. `top` is the heading level of the zones and the host, so
+    the panel continues the outline of the page it sits in.
     """
     items = in_scope(projects, scope)
     prefix = f"pd-{scope}"
@@ -424,7 +436,7 @@ def panel_html(mdl: Model, projects: dict[str, Project], scope: str) -> str:
             by_kind.setdefault(edge["kind"], []).append(edge)
 
     def zone(name: str, label: str, kinds: tuple[str, ...]) -> str:
-        return zone_section(name, label, kinds, by_kind, nodes, projects, prefix)
+        return zone_section(name, label, kinds, by_kind, nodes, projects, prefix, top)
 
     boundary = (
         '<div class="pd-boundary" role="separator" aria-label="Trust boundary">'
@@ -432,7 +444,7 @@ def panel_html(mdl: Model, projects: dict[str, Project], scope: str) -> str:
     )
     parts = [
         zone("devices", "Devices", ("serial", "ble")),
-        host_section(mdl, items, projects, prefix),
+        host_section(mdl, items, projects, prefix, top),
         zone("lan", "LAN", ("lan_tcp", "lan_udp")),
         boundary,
         zone("cloud", "Vendor cloud", ("cloud_https",)),
@@ -440,8 +452,8 @@ def panel_html(mdl: Model, projects: dict[str, Project], scope: str) -> str:
     return f'<div class="pd">{"".join(p for p in parts if p)}</div>'
 
 
-def diagram_html(mdl: Model, projects: dict[str, Project], scope: str) -> str:
+def diagram_html(mdl: Model, projects: dict[str, Project], scope: str, top: int = 3) -> str:
     """The panel and the text table in one figure."""
-    body = "\n".join([panel_html(mdl, projects, scope), text_table(mdl)])
+    body = "\n".join([panel_html(mdl, projects, scope, top), text_table(mdl)])
     caption = f"<figcaption>{esc(CAPTION)}</figcaption>"
     return f'<figure class="diagram-figure">\n{body}\n{caption}\n</figure>'

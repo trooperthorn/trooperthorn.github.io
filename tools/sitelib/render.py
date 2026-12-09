@@ -292,17 +292,20 @@ def contact_links(ctx: Context) -> list[str]:
     return [first, second]
 
 
-def diagram_html(ctx: Context, scope: str) -> str:
-    """The trust-boundary panel diagram and its text table for 'featured' or 'all' projects."""
+def diagram_html(ctx: Context, scope: str, top: int = 3) -> str:
+    """The trust-boundary panel diagram and its text table for 'featured' or 'all' projects.
+
+    `top` is the panel's first heading level: 2 under the home page's h1, 3 under an h2.
+    """
     mdl = diagram.model(ctx.projects, ctx.facts, scope)
-    return diagram.diagram_html(mdl, ctx.projects, scope)
+    return diagram.diagram_html(mdl, ctx.projects, scope, top)
 
 
 def hero_html(ctx: Context) -> str:
     person = ctx.site["person"]
     pitch = ctx.prose(ctx.site["copy"]["pitch"], "content/site.toml")
     facts = "".join(f"<li>{line}</li>" for line in fact_lines(ctx))
-    figure = f'<div class="hero-diagram">{diagram_html(ctx, "featured")}</div>'
+    figure = f'<div class="hero-diagram">{diagram_html(ctx, "featured", top=2)}</div>'
     return (
         '<section class="hero" aria-labelledby="top">\n<div class="hero-text">\n'
         f'<h1 id="top">{esc(person["name"])}</h1>\n'

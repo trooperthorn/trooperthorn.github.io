@@ -868,7 +868,13 @@ print-only table copy), which no longer exists.
   (N connections)" lists internal non-self edges as far end plus projects.
 - Self edges (source and far end the same node) appear only in the text table.
 - Zone and section headings are real elements; ids are `pd-<scope>-<zone>-h` and
-  `pd-<scope>-<kind>-h`, so they are unique on a page.
+  `pd-<scope>-<kind>-h`, so they are unique on a page. Heading levels continue the page
+  outline: zones and the host take level `top` (2 on the index, under the h1; 3 on the
+  security page, under an h2), sections and the host subheading `top + 1`, combos
+  `top + 2`. Styling uses the classes `pd-h-zone`, `pd-h-host`, `pd-h-conn`,
+  `pd-h-combo` and `pd-sub`, never the tag.
+- Project and user lists flow inline; the U+00B7 separator follows every item but the
+  last (`li:not(:last-child)::after`), so a wrapped line never starts with a dot.
 - Code-delivery edges: "HACS: code, unsigned" from a GitHub node into Core; for apps whose
   release is attested, "App image: attested" into the app container.
 
@@ -886,7 +892,7 @@ Implemented in `sitelib/diagram.py`:
   in scope has `facts.repos.<repo>.paths["hacs.json"]` true; `attested` when an `app` in
   scope has `release.attested` true. The collector adds `hacs.json` to the checked `paths`
   of every `integration` and `card` project.
-- `panel_html(model, projects, scope)` returns the panel above.
+- `panel_html(model, projects, scope, top=3)` returns the panel above.
 - Invariant: every transport is one model edge and one text-table row; every non-self,
   non-delivery transport is exactly one `ul.pd-users` `li` (under its far end and section,
   or in `pd-inside` for `internal`); every delivery edge is one `pd-delivery` `li`; every
@@ -895,10 +901,11 @@ Implemented in `sitelib/diagram.py`:
   `table.stack`: every cell, the row header included (`From`), has a `data-label`, and
   empty Note cells are hidden when stacked (`td:empty`). It keeps every connection's label,
   such as ports.
-- `diagram_html(model, projects, scope)` wraps the panel and then the `<details>` table in
+- `diagram_html(model, projects, scope, top=3)` wraps the panel and then the `<details>` table in
   `<figure class="diagram-figure">` with the figcaption "Each connection is listed once
-  under its type; the text version gives every connection with its detail." The panel
-  prints as it is; there is no print-only copy.
+  under its type; the text version gives every connection with its detail." In print the
+  text table and `pd-inside` are shown open, so no connection or port label is lost on
+  paper; there is no print-only copy.
 - The markup uses classes only (no `style` attributes, scripts or handlers).
 - Styling (`static/site.css`): `.diagram-figure` is a container (`container-type:
   inline-size`) and the layout queries it, not the viewport. Panels are 1px `--rule-strong`
@@ -976,8 +983,9 @@ Implemented in `sitelib/diagram.py`:
     breadcrumb print nothing extra.
   - Project and security pages print as an evidence binder: one column, rails inline,
     claims `break-inside: avoid`, and each Code and Test permalink in full at 7pt mono.
-    The closed `<details>` text table is hidden; the panel prints as it is (no SVG or
-    print-only rules remain). The index hides the hero diagram to stay a two-page resume.
+    The panel prints as it is, and its two `<details>` (the text table and "Inside the
+    host") print open (`::details-content` made visible), so the binder carries every
+    connection with its ports. The index hides the hero diagram to stay a two-page resume.
 
 ## Workflows
 

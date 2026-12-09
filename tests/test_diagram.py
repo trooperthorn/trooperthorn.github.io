@@ -610,6 +610,20 @@ class PageTest(unittest.TestCase):
             self.assertEqual(rows, users + delivery, name)
             self.assertGreaterEqual(listed, 1, name)
 
+    def test_headings_never_skip_a_level(self):
+        for name in ("index.html", "security.html"):
+            text = (self.dist / name).read_text(encoding="utf-8")
+            levels = [int(n) for n in re.findall(r"<h([1-6])[\s>]", text)]
+            self.assertEqual(levels[0], 1, name)
+            for before, after in zip(levels, levels[1:], strict=False):
+                self.assertLessEqual(after, before + 1, f"{name}: h{before} then h{after}")
+
+    def test_index_panel_starts_at_h2_and_security_at_h3(self):
+        for name, top in (("index.html", 2), ("security.html", 3)):
+            text = (self.dist / name).read_text(encoding="utf-8")
+            self.assertIn(f'<h{top} id="pd-', text, name)
+            self.assertRegex(text, rf'<h{top} id="[^"]+" class="pd-h-host">', name)
+
     def test_no_two_elements_on_a_page_share_an_id(self):
         for path in self.dist.rglob("*.html"):
             found = ids_of(path.read_text(encoding="utf-8"))

@@ -99,4 +99,10 @@ dl.evidence dd a::after { font-size: 7pt; }
 pre { border-color: #000; background: none; font-size: 8.5pt; }
 table { font-size: 8.5pt; }
 tr { break-inside: avoid; }
-.diagram-table { display: none; }
+/* The panel prints with its collapsed parts open: the text version carries ports and
+   other detail, and "Inside the host" lists internal connections. */
+.diagram-table, .pd-inside { display: block; }
+.diagram-table::details-content, .pd-inside::details-content { content-visibility: visible; display: block; }
+.diagram-table > summary, .pd-inside > summary { list-style: none; font-weight: 600; }
+.diagram-table table { width: 100%; }
+.diagram-table td, .diagram-table th { font-size: 7.5pt; }
