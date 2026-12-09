@@ -311,6 +311,7 @@ def page(
         verification=verification,
         icon_sizes=icons.FAVICON_SIZES,
         name=esc(person["name"]),
+        brand_role=esc(person["role"]),
         nav=nav_html(path),
         main_attrs=main_attrs,
         body=body,

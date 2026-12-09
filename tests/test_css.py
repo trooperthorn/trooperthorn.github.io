@@ -452,5 +452,49 @@ class StackCaptionCssTest(unittest.TestCase):
         )
 
 
+class ShellCssTest(unittest.TestCase):
+    def setUp(self):
+        self.css = assets._COMMENT.sub("", CSS)
+        self.print_css = assets._COMMENT.sub("", PRINT)
+
+    def at(self, prelude: str) -> str:
+        return "\n".join(b for p, b in media_blocks(self.css) if p == prelude)
+
+    def test_header_and_footer_share_content_max_width(self):
+        self.assertRegex(
+            self.css,
+            r"\.site-header,\s*\.site-footer\s*\{[^}]*max-width:\s*68rem[^}]*"
+            r"margin-inline:\s*max\(2rem,\s*\(100%\s*-\s*68rem\)\s*/\s*2\)",
+        )
+        self.assertNotRegex(self.css, r"\.site-header,\s*main,\s*\.site-footer")
+        for width, gutter in (("63.999rem", "1.5rem"), ("40rem", "1rem")):
+            block = self.at(f"(max-width: {width})")
+            self.assertRegex(
+                block, rf"\.site-header,\s*\.site-footer\s*\{{\s*margin-inline:\s*{gutter}"
+            )
+            self.assertRegex(block, rf"main\s*\{{\s*padding-inline:\s*{gutter}")
+
+    def test_nav_targets_stay_44px(self):
+        self.assertRegex(self.css, r"(?m)^nav a\s*\{[^}]*min-height:\s*2\.75rem")
+
+    def test_no_box_shadow_anywhere(self):
+        self.assertNotIn("box-shadow", self.css)
+        self.assertNotIn("box-shadow", self.print_css)
+
+    def test_current_nav_marked_with_border(self):
+        block = self.at("(max-width: 40rem)")
+        self.assertRegex(
+            block,
+            r'nav a\[aria-current="page"\]\s*\{[^}]*border-bottom-color:\s*var\(--ink\)',
+        )
+        self.assertRegex(block, r"nav a\s*\{[^}]*border-bottom:\s*2px solid transparent")
+        self.assertRegex(block, r"nav ul\s*\{[^}]*justify-content:\s*space-between")
+
+    def test_brand_role_hidden_on_phones_and_print(self):
+        self.assertRegex(self.at("(max-width: 40rem)"), r"\.brand-role\s*\{\s*display:\s*none")
+        self.assertRegex(self.print_css, r"\.brand-role[^{]*\{[^}]*display:\s*none")
+        self.assertRegex(self.css, r"(?m)^body\s*\{[^}]*border-top:\s*3px solid var\(--ink\)")
+
+
 if __name__ == "__main__":
     unittest.main()

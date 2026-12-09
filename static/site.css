@@ -81,6 +81,7 @@ html { font-synthesis: none; font-kerning: normal; hyphens: manual; }
 
 body {
   margin: 0;
+  border-top: 3px solid var(--ink);
   background: var(--bg);
   color: var(--ink);
   font: 1rem/1.6 var(--sans);
@@ -123,20 +124,33 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px soli
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-.site-header, main, .site-footer { max-width: 72rem; margin: 0 auto; padding-inline: 2rem; }
+main { max-width: 72rem; margin: 0 auto; padding-inline: 2rem; }
+.site-header, .site-footer { max-width: 68rem; margin-inline: max(2rem, (100% - 68rem) / 2); }
 @media (max-width: 63.999rem) {
-  .site-header, main, .site-footer { padding-inline: 1.5rem; }
+  main { padding-inline: 1.5rem; }
+  .site-header, .site-footer { margin-inline: 1.5rem; }
 }
 @media (max-width: 40rem) {
-  .site-header, main, .site-footer { padding-inline: 1rem; }
+  main { padding-inline: 1rem; }
+  .site-header, .site-footer { margin-inline: 1rem; }
 }
 .site-header { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: center; justify-content: space-between; min-height: 3.5rem; border-bottom: 1px solid var(--rule-strong); }
 .brand { font-weight: 600; color: var(--ink); text-decoration: none; padding-block: 0.5rem; }
+.brand-role { font-weight: 400; color: var(--muted); margin-inline-start: 0.25rem; }
 .site-header nav { font-size: 0.9375rem; }
 nav ul { display: flex; flex-wrap: wrap; gap: 0 1rem; list-style: none; margin: 0; padding: 0; }
 nav a { display: inline-block; padding-block: 0.75rem; min-height: 2.75rem; line-height: 1.25rem; text-decoration: none; }
 nav a:hover, nav a:focus-visible, nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 nav a[aria-current="page"] { font-weight: 600; }
+@media (max-width: 40rem) {
+  .brand-role { display: none; }
+  .site-header { gap: 0; }
+  .brand { padding-block: 0.25rem; }
+  .site-header nav { flex: 1 0 100%; }
+  nav ul { justify-content: space-between; gap: 0; }
+  nav a { border-bottom: 2px solid transparent; }
+  nav a[aria-current="page"] { border-bottom-color: var(--ink); text-decoration: none; }
+}
 main > section, main > article { padding: 1.5rem 0; border-top: 1px solid var(--rule-strong); }
 main > section:first-child, main > article:first-child { border-top: 0; }
 main p, main ul, main ol { max-width: 68ch; }

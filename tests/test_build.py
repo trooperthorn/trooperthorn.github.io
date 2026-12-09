@@ -1515,6 +1515,22 @@ class NavCurrentTest(SiteCase):
                 self.assertIn(f'aria-current="page">{marked[rel]}</a>', text)
 
 
+class BrandRoleTest(SiteCase):
+    def test_brand_role_from_person_role(self):
+        self.build_ok()
+        for rel in ("index.html", "method.html"):
+            self.assertIn(
+                '<a class="brand" href="/">Pat Example '
+                '<span class="brand-role">Solutions Architect</span></a>',
+                self.read(rel),
+            )
+        self.edit("content/site.toml", 'role = "Solutions Architect"', f'role = "Role {XSS}"')
+        self.build_ok()
+        page = self.read("index.html")
+        self.assertIn(f'<span class="brand-role">Role {html.escape(XSS)}</span>', page)
+        self.assertNotIn(f'<span class="brand-role">Role {XSS}', page)
+
+
 class EscapingTest(SiteCase):
     def test_script_in_content_and_facts_is_escaped_in_every_page(self):
         self.edit("content/site.toml", 'name = "Pat Example"', f'name = "Pat {XSS}"')

@@ -786,6 +786,14 @@ the summary does not carry:
   uses `all` shown projects. `Context` has no diagram field.
 - `static/site.css` defines the custom properties the `CONTRAST` rule reads and styles the
   page shell; later visual slices style the remaining components.
+- Page shell: `.site-header` and `.site-footer` have `max-width: 68rem` and
+  `margin-inline: max(2rem, (100% - 68rem) / 2)` (1.5rem under 64rem, 1rem under 40rem), so
+  their rules line up with the section rules of `main` at every width. `body` has a 3px
+  `--ink` top border. `base.html` renders `<span class="brand-role">` with `person.role`
+  (escaped) inside the brand link; it is hidden under 40rem and in print. Under 40rem the
+  brand is tighter, `nav ul` uses `justify-content: space-between` and the current page
+  (`aria-current="page"`) is marked with a 2px `--ink` bottom border. Nav links keep
+  `min-height: 2.75rem`. No `box-shadow` is used anywhere.
 - Identity markup: `contact_links` renders the optional `[contact].github` (through
   `safe_url`) as a third item; the LinkedIn and GitHub anchors carry `rel="me"`, and the
   hero copies (inside the Person scope) also carry `itemprop="sameAs"`; the contact section
