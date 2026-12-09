@@ -171,8 +171,11 @@ Transport kinds: `serial`, `ble`, `lan_tcp`, `lan_udp`, `cloud_https`,
 `internal`. `to` is the far end (for example "Elk-M1 panel"). `aux = true` marks
 an edge that the manifest's `iot_class` would not imply, such as HA SOC calling
 the NVD API or Phyn controlling its valve over the LAN while its manifest says
-`cloud_push`. `reach = false` keeps a transport out of the home page "Reaches" line
-(for a path only a companion app uses); it does not change the diagram.
+`cloud_push`. On the home page `aux = true` also marks a path that is optional,
+off by default, used only when a token is set, build time only, or another app's path:
+such transports are listed after the main ones under "optional or auxiliary" (see the
+Reaches line below). `reach = false` keeps a transport out of the home page "Reaches"
+line (for a path only a companion app uses); it does not change the diagram.
 
 Probe: `{id, path, method, arg}` where `method` is one of
 
@@ -727,12 +730,16 @@ the summary does not carry:
   is a ruled key-figure list. Each featured row (`article.row`) carries `p.why`,
   `p.summary`, an optional `p.reaches` line and `ul.meta`; from 64rem the row is a grid
   with `ul.meta` as a 16rem rail of hairline-separated items, below it the items are inline
-  with a U+00B7 drawn by `li + li::before`. `diagram.reach_summary(project)` builds the
-  text "Reaches: devices (serial), LAN (TCP), vendor cloud (HTTPS)" from the declared
-  declared transports, aux ones included, grouped by zone in diagram order (devices,
-  LAN, vendor cloud; the host zone is omitted, so internal-only transports give no
-  line; a transport with `reach = false` is skipped), with kind words serial,
-  Bluetooth LE, TCP, UDP and HTTPS. Group tables keep the stack behaviour, with a 15rem
+  with a U+00B7 drawn by `li + li::before`. `diagram.reach_line(project)` builds the
+  text from the declared transports, grouped by zone in diagram order (devices, LAN,
+  vendor cloud; the host zone is omitted, so internal-only transports give no line; a
+  transport with `reach = false` is skipped), with kind words serial, Bluetooth LE, TCP,
+  UDP and HTTPS. Non-aux transports form the main part (`reach_summary`), for example
+  "Reaches: devices (serial), LAN (TCP)". Aux transports (`reach_aux_summary`) follow
+  after a semicolon under the secondary wording, "Reaches: LAN (TCP); optional or
+  auxiliary: vendor cloud (HTTPS)". A project whose only transports are aux shows only
+  the secondary part, "Reaches, optional or auxiliary: vendor cloud (HTTPS)".
+  Group tables keep the stack behaviour, with a 15rem
   project column from 40.0625rem up (clear of the 40rem stacking query) and a condensed Details column.
 
 ### `tools/drift.py`

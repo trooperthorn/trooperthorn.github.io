@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import build
-from sitelib import diagram, htmlrules
+from sitelib import content, diagram, htmlrules
 
 REPO = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "site_basic"
@@ -453,14 +453,30 @@ class ReachSummaryTest(unittest.TestCase):
         self.assertEqual(self.reach(), "")
         self.assertEqual(diagram.reach_summary(project()), "")
 
-    def test_aux_transports_are_listed(self):
+    def test_aux_transports_are_not_in_the_main_summary(self):
         transports = [
             {"kind": "serial", "to": "x"},
             {"kind": "lan_tcp", "to": "x", "aux": True},
             {"kind": "cloud_https", "to": "x", "aux": True},
         ]
-        want = "devices (serial), LAN (TCP), vendor cloud (HTTPS)"
-        self.assertEqual(diagram.reach_summary(project(transports=transports)), want)
+        proj = project(transports=transports)
+        self.assertEqual(diagram.reach_summary(proj), "devices (serial)")
+        self.assertEqual(diagram.reach_aux_summary(proj), "LAN (TCP), vendor cloud (HTTPS)")
+        self.assertEqual(
+            diagram.reach_line(proj),
+            "Reaches: devices (serial); optional or auxiliary: LAN (TCP), vendor cloud (HTTPS)",
+        )
+
+    def test_only_aux_transports_give_only_the_secondary_part(self):
+        proj = project(transports=[{"kind": "cloud_https", "to": "x", "aux": True}])
+        self.assertEqual(diagram.reach_summary(proj), "")
+        want = "Reaches, optional or auxiliary: vendor cloud (HTTPS)"
+        self.assertEqual(diagram.reach_line(proj), want)
+
+    def test_main_only_line_has_no_secondary_part(self):
+        proj = project(transports=[{"kind": "lan_tcp", "to": "x"}])
+        self.assertEqual(diagram.reach_line(proj), "Reaches: LAN (TCP)")
+        self.assertEqual(diagram.reach_line(project()), "")
 
     def test_reach_false_opts_a_transport_out(self):
         transports = [
@@ -470,9 +486,32 @@ class ReachSummaryTest(unittest.TestCase):
         ]
         got = diagram.reach_summary(project(transports=transports))
         self.assertEqual(got, "devices (serial), vendor cloud (HTTPS)")
+        self.assertEqual(diagram.reach_aux_summary(project(transports=transports)), "")
         transports[0]["reach"] = False
         transports[2]["reach"] = False
-        self.assertEqual(diagram.reach_summary(project(transports=transports)), "")
+        self.assertEqual(diagram.reach_line(project(transports=transports)), "")
+
+
+class RealReachesTest(unittest.TestCase):
+    def test_main_part_lists_only_zones_of_non_aux_transports(self):
+        projects = content.load_content(REPO)[0]["projects"]
+        featured = [p for p in projects.values() if p.get("tier") == "featured"]
+        self.assertTrue(featured)
+        for proj in featured:
+            main_zones = {
+                diagram.REACH_ZONES[diagram.KIND_ZONE[str(t["kind"])]]
+                for t in proj.get("transports", [])
+                if t.get("aux") is not True
+                and t.get("reach") is not False
+                and t["kind"] in diagram.REACH_WORDS
+            }
+            listed = re.findall(r"(?:^|, )([^,(]+) \(", diagram.reach_summary(proj))
+            self.assertEqual(set(listed), main_zones, proj["title"])
+            line = diagram.reach_line(proj)
+            if main_zones:
+                self.assertTrue(line.startswith("Reaches: "), line)
+            elif line:
+                self.assertTrue(line.startswith("Reaches, optional or auxiliary: "), line)
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ known_limits = [
 [headings]
 problem = "Home Assistant has one access lever and no tamper-evident audit trail"
 built = "I built a security panel that checks the caller in every server handler"
-claims = "Access and audit checks are enforced; MFA and scanning are weaker"
+claims = "Access and audit checks are enforced; MFA is best effort, scanning advisory"
 limits = "The audit chain detects tampering but cannot stop it"
 decisions = "I decided how probes, firewall control, NVD lookups and MFA behave"
 evidence = "Every count here is read from the repository at the pinned commit"

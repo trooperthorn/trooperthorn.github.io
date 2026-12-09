@@ -438,7 +438,8 @@ class HomeLayoutTest(SiteCase):
     def test_featured_row_lists_reaches_line_before_meta(self):
         self.build_ok()
         row = self.featured_row()
-        self.assertIn('<p class="reaches">Reaches: devices (serial), vendor cloud (HTTPS)</p>', row)
+        want = "Reaches: devices (serial); optional or auxiliary: vendor cloud (HTTPS)"
+        self.assertIn(f'<p class="reaches">{want}</p>', row)
         self.assertLess(row.index("reaches"), row.index('<ul class="meta">'))
 
     def test_featured_row_orders_zones_and_kind_words(self):
@@ -453,8 +454,29 @@ class HomeLayoutTest(SiteCase):
             extra + '[[transports]]\nkind = "serial"',
         )
         self.build_ok()
-        want = "Reaches: devices (serial), LAN (TCP, UDP), vendor cloud (HTTPS)"
+        want = (
+            "Reaches: devices (serial), LAN (TCP, UDP), vendor cloud (HTTPS); "
+            "optional or auxiliary: vendor cloud (HTTPS)"
+        )
         self.assertIn(f'<p class="reaches">{want}</p>', self.featured_row())
+
+    def test_featured_row_with_only_aux_transports_shows_only_the_secondary_part(self):
+        path = self.root / "content" / "projects" / "demo-panel.toml"
+        text = path.read_text(encoding="utf-8")
+        text = text.replace('kind = "serial"', 'kind = "serial"\naux = true')
+        path.write_text(text, encoding="utf-8", newline="\n")
+        self.build_ok()
+        want = "Reaches, optional or auxiliary: devices (serial), vendor cloud (HTTPS)"
+        self.assertIn(f'<p class="reaches">{want}</p>', self.featured_row())
+        self.assertNotIn("Reaches:", self.featured_row())
+
+    def test_featured_row_never_lists_a_reach_false_aux_transport(self):
+        path = self.root / "content" / "projects" / "demo-panel.toml"
+        text = path.read_text(encoding="utf-8")
+        text = text.replace('kind = "cloud_https"', 'kind = "cloud_https"\nreach = false')
+        path.write_text(text, encoding="utf-8", newline="\n")
+        self.build_ok()
+        self.assertIn('<p class="reaches">Reaches: devices (serial)</p>', self.featured_row())
 
     def test_featured_row_without_transports_has_no_reaches_line(self):
         path = self.root / "content" / "projects" / "demo-panel.toml"

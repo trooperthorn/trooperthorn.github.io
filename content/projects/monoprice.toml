@@ -31,7 +31,7 @@ known_limits = [
 [headings]
 problem = "One wrong link speed silences the amplifier until power is removed"
 built = "I built a gateway that owns the port and raises link speed stepwise"
-claims = "Serial and redaction checks are enforced; the release workflow is not"
+claims = "Serial, redaction and zip checks are enforced; the workflow claim is unverified"
 limits = "The bench is one amplifier and the link carries no authentication"
 decisions = "I made the link speed a ceiling and kept the pacing in the gateway"
 evidence = "Every count here is read from the repository at the pinned commit"

@@ -314,8 +314,8 @@ def hero_html(ctx: Context) -> str:
 def featured_row(ctx: Context, slug: str, project: Project) -> str:
     file = content.project_file(slug)
     meta = "".join(f"<li>{item}</li>" for item in project_line(ctx, project))
-    reach = diagram.reach_summary(project)
-    reaches = f'\n<p class="reaches">Reaches: {esc(reach)}</p>' if reach else ""
+    reach = diagram.reach_line(project)
+    reaches = f'\n<p class="reaches">{esc(reach)}</p>' if reach else ""
     return (
         f'<article class="row">\n<h3><a href="{project_href(slug)}">'
         f"{esc(project['title'])}</a></h3>\n"

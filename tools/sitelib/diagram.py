@@ -144,14 +144,12 @@ REACH_WORDS = {
 }  # fmt: skip
 
 
-def reach_summary(project: Project) -> str:
-    """Where a project's declared transports reach, by zone in diagram order.
+AUX_REACH_LABEL = "optional or auxiliary"
 
-    Aux transports are listed like any other. Internal transports, unknown kinds and
-    transports that opt out with `reach = false` are left out; empty means nothing to show.
-    """
-    transports = project.get("transports", [])
-    kinds = {str(t.get("kind")) for t in transports if t.get("reach") is not False}
+
+def zone_words(transports: list[Any]) -> str:
+    """Zone groups such as "LAN (TCP, UDP)" in diagram order, for the given transports."""
+    kinds = {str(t.get("kind")) for t in transports}
     parts = []
     for zone, _ in ZONES:
         words = [
@@ -160,6 +158,34 @@ def reach_summary(project: Project) -> str:
         if words:
             parts.append(f"{REACH_ZONES[zone]} ({', '.join(words)})")
     return ", ".join(parts)
+
+
+def reach_summary(project: Project) -> str:
+    """Where a project's main (non-aux) transports reach, by zone in diagram order.
+
+    Aux transports, internal transports, unknown kinds and transports that opt out with
+    `reach = false` are left out; empty means nothing to show.
+    """
+    shown = [t for t in project.get("transports", []) if t.get("reach") is not False]
+    return zone_words([t for t in shown if t.get("aux") is not True])
+
+
+def reach_aux_summary(project: Project) -> str:
+    """The same grouping for aux transports (optional or auxiliary paths) that are not opted out."""
+    shown = [t for t in project.get("transports", []) if t.get("reach") is not False]
+    return zone_words([t for t in shown if t.get("aux") is True])
+
+
+def reach_line(project: Project) -> str:
+    """The home page Reaches line text: main part, then the secondary aux part; or empty."""
+    main, aux = reach_summary(project), reach_aux_summary(project)
+    if main and aux:
+        return f"Reaches: {main}; {AUX_REACH_LABEL}: {aux}"
+    if main:
+        return f"Reaches: {main}"
+    if aux:
+        return f"Reaches, {AUX_REACH_LABEL}: {aux}"
+    return ""
 
 
 def add_transports(builder: Builder, items: list[tuple[str, Project]]) -> None:

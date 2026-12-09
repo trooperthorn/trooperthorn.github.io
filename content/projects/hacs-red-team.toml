@@ -27,7 +27,7 @@ known_limits = [
 [headings]
 problem = "HACS installs unsandboxed code that nothing checks against the release"
 built = "I traced the install path and fixed how repository paths are contained"
-claims = "Only path containment is enforced; the rest state analysis and intent"
+claims = "Only path containment is enforced; the other claims state intent"
 limits = "Apart from path containment, this is analysis and design"
 decisions = "I wrote down the designs for provenance scoring and custom store sources"
 evidence = "Every count here is read from the repository at the pinned commit"
