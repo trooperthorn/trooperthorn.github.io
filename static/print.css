@@ -57,10 +57,10 @@ main a[href^="mailto:"]::after { content: none; }
 .project-head .crumb a::after { content: none; }
 
 /* Home page: a two-page resume. After the reorder the order is hero, about, work, claims,
-   how, everything, contact; the rule below hides everything after work. */
+   how, contact; the rule below hides everything after work. */
 /* The hero exists only on the home page; project pages keep their own #claims. */
 .print-hide { display: none; }
-.hero ~ #claims, .hero ~ #how, .hero ~ #everything, .hero ~ #contact { display: none; }
+.hero ~ #claims, .hero ~ #how, .hero ~ #contact { display: none; }
 .hero h1 { font-size: 20pt; margin: 0 0 2pt; }
 .hero .role { font-size: 11pt; margin: 0 0 4pt; }
 .hero .pitch { font-size: 10pt; line-height: 1.38; margin: 0 0 4pt; }

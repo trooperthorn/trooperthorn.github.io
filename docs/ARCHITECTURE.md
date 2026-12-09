@@ -695,7 +695,8 @@ not trip the repository-wide rules on themselves. `tests/fixtures/` and
 `python tools/build.py [--out dist]`
 
 Offline. Reads content, facts, templates and static files and writes `dist/`:
-`index.html`, `security.html`, `method.html`, `404.html`,
+`index.html`, `security.html`, `method.html`, `404.html`, `projects/index.html` (the full
+project table, served as `/projects/`),
 `projects/<slug>.html` for featured projects, `robots.txt`, `sitemap.xml`, `static/` (CSS, favicon, fonts),
 `images/` (reviewed images only, see Output below), `facts.json`, `.nojekyll`, and
 `SHA256SUMS` (sha256 of every other file, sorted by path, excluding itself).
@@ -746,7 +747,10 @@ the summary does not carry:
   whose target is absent or not featured, or whose project lacks `problem`, `why`,
   `built` or `known_limits`, is skipped and reported as a `PROMOTE` problem.
 - Pages: featured projects get `projects/<slug>.html`; table and footnote projects appear
-  only in the index. The everything-else table is one table per group with `data-label`
+  only in `projects/index.html` (`render.projects_index_page`, path `/projects/`; an h1 "All shown
+  projects" section, then the `#everything` section; the home page has no `#everything` and ends
+  `#work` with a link to it). A project slug `index` is a `SCHEMA` problem because it would
+  overwrite that page. The everything-else table is one table per group with `data-label`
   attributes on cells and the CSS classes `stack index-table`: `stack` stacks rows as definition-like
   blocks under 40rem, and `index-table` (emitted by `group_table`, so it follows the tables to
   any page) gives the Details column a fixed 11rem width with `overflow-wrap: break-word` from
@@ -861,10 +865,10 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
 `og:url`, and lists the featured project links so a lost reader can continue.
 
 - **Header nav and shell**: `render.nav_html(path)` takes the page path and marks the
-  link whose href equals it with `aria-current="page"`. Only `/security.html` and
+  link whose href equals it with `aria-current="page"`. Only `/projects/`, `/security.html` and
   `/method.html` match; the index, project pages and 404 mark none, because Experience,
   Work and Contact are in-page anchors. The nav order is Experience (`/#about`), Work,
-  Security, Method, Contact. The shell is a 72rem centred container with inline
+  Projects (`/projects/`), Security, Method, Contact. The shell is a 72rem centred container with inline
   padding of 2rem (1.5rem under 64rem, 1rem under 40rem), a header bar at least 3.5rem
   tall with a `--rule-strong` bottom border, nav links with 44px touch targets that are
   underlined only on hover, focus or when current, and a footer with a top border and
@@ -949,7 +953,7 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
 - **404.html**: root-absolute links only (Pages serves it at any depth).
 - **robots.txt and sitemap.xml**: `build.write_discovery(ctx, out)` runs after `write_pages`.
   `robots.txt` is `User-agent: *`, `Allow: /` and `Sitemap: <site_url>/sitemap.xml`. `sitemap.xml`
-  is a `urlset` with one `<loc>` each for `/`, `/security.html`, `/method.html` and every
+  is a `urlset` with one `<loc>` each for `/`, `/security.html`, `/method.html`, `/projects/` and every
   featured `/projects/<slug>.html`, in that order. Every URL is built from `person.site_url`
   (escaped with `esc()`). There is no `<lastmod>` (it would have to come from `collected_at`,
   which says when facts were read, not when a page changed) and `404.html` is never listed.
@@ -1114,9 +1118,9 @@ Implemented in `sitelib/diagram.py`:
   margins `15mm 16mm 16mm` and no size. Body is 9.5pt/1.38 Plex Sans, code 8.5pt Plex
   Mono, links black and not underlined.
   - The index prints as a resume: the nav, skip link, hero diagram, `#claims`,
-    `#how`, `#everything`, `#contact` and the second footer line are hidden; the hero,
+    `#how`, `#contact` and the second footer line are hidden; the hero,
     About (Experience) with career and the Work rows (`break-inside: avoid`) stay, in that
-    order. `.print-hide` is `display: none` in print; the contact section carries
+    order. The projects page prints normally. `.print-hide` is `display: none` in print; the contact section carries
     `<p class="note print-hide">` saying the page prints as a resume.
   - `main a[href^="http"]` prints its address after the text in 8pt mono; root-relative
     links inside `main section` and `main article` print

@@ -110,6 +110,12 @@ class SchemaViolationTest(ContentCase):
         shutil.copy(self.root / self.F, self.root / "content/projects/Bad_Slug.toml")
         self.assert_one_schema("Bad_Slug.toml")
 
+    def test_project_slug_index_rejected(self):
+        shutil.copy(self.root / self.F, self.root / "content/projects/index.toml")
+        self.assert_one_schema("index.toml")
+        _, problems = load_content(self.root)
+        self.assertIn("reserved", problems[0].message)
+
     def test_bad_claim_status(self):
         self.edit(self.P, 'status = "enforced"', 'status = "mostly"')
         self.assert_one_schema("demo-panel.toml")

@@ -29,6 +29,7 @@ EXCLUDE_REASONS = frozenset(
 )  # fmt: skip
 
 SLUG_RE = re.compile(r"[a-z0-9-]+")
+RESERVED_SLUG = "index"
 LINK_RE = re.compile(r"\[[^\]]*\]\([^)]*\)")
 REPO_RE = re.compile(r"[A-Za-z0-9._-]+")
 DRIVE_RE = re.compile(r"^[A-Za-z]:")
@@ -360,6 +361,10 @@ def load_content(root: Path) -> tuple[dict[str, Any], list[Problem]]:
         rel = f"content/projects/{path.name}"
         if not SLUG_RE.fullmatch(path.stem):
             message = "slug (file stem) must be lower-case letters, digits, dashes"
+            problems.append(Problem(RULE, rel, message))
+            continue
+        if path.stem == RESERVED_SLUG:
+            message = f"slug '{RESERVED_SLUG}' is reserved: projects/index.html is the project list"
             problems.append(Problem(RULE, rel, message))
             continue
         projects[path.stem] = _load_checked(path, rel, PROJECT_SPEC, _tier_errors, problems)

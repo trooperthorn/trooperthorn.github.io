@@ -119,6 +119,7 @@ def write_pages(ctx: render.Context, out: Path) -> None:
     write_text(out / "security.html", render_policy.security_page(ctx))
     write_text(out / "method.html", render_policy.method_page(ctx))
     write_text(out / "404.html", render.not_found_page(ctx))
+    write_text(out / "projects" / "index.html", render.projects_index_page(ctx))
     for slug, project in render.ordered(ctx.projects, "featured"):
         write_text(
             out / "projects" / f"{slug}.html", render_project.project_page(ctx, slug, project)
@@ -127,7 +128,7 @@ def write_pages(ctx: render.Context, out: Path) -> None:
 
 def sitemap_paths(ctx: render.Context) -> list[str]:
     """URL paths of every published page except 404, in a fixed order."""
-    paths = ["/", "/security.html", "/method.html"]
+    paths = ["/", "/security.html", "/method.html", "/projects/"]
     for slug, _project in render.ordered(ctx.projects, "featured"):
         paths.append(f"/projects/{slug}.html")
     return paths

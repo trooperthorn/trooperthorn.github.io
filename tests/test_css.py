@@ -83,7 +83,7 @@ class PrintCssTest(unittest.TestCase):
         hidden = set()
         for sel in re.findall(r"([^{}]+)\{[^}]*display:\s*none[^}]*\}", css):
             hidden.update(re.findall(r"\.hero ~ #([a-z]+)", sel))
-        self.assertEqual(hidden, {"claims", "how", "everything", "contact"})
+        self.assertEqual(hidden, {"claims", "how", "contact"})
         self.assertFalse(hidden & {"about", "work"})
 
     def test_diagram_details_print_open(self):

@@ -31,6 +31,7 @@ EXPECTED_FILES = {
     "index.html",
     "method.html",
     "projects/demo-panel.html",
+    "projects/index.html",
     "robots.txt",
     "security.html",
     "sitemap.xml",
@@ -477,6 +478,20 @@ class OutputTest(SiteCase):
         self.assertEqual(set(locs), expected)
         self.assertNotIn("404", self.read("sitemap.xml"))
 
+    def test_projects_index_canonical_trailing_slash(self):
+        self.build_ok()
+        tags = self.head_of("projects/index.html")
+        url = "https://trooperthorn.github.io/projects/"
+        self.assertEqual(self.head_value(tags, "link", "rel", "canonical", "href"), url)
+        self.assertEqual(self.head_value(tags, "meta", "property", "og:url", "content"), url)
+
+    def test_sitemap_lists_projects_index_once(self):
+        self.build_ok()
+        locs = self.sitemap_locs()
+        url = "https://trooperthorn.github.io/projects/"
+        self.assertEqual(locs.count(url), 1)
+        self.assertEqual(locs.index(url), locs.index(url.replace("projects/", "method.html")) + 1)
+
     def test_sitemap_has_no_lastmod(self):
         self.build_ok()
         self.assertNotIn("lastmod", self.read("sitemap.xml"))
@@ -565,10 +580,56 @@ class ContentTest(SiteCase):
     def test_table_project_is_in_a_stacked_group_table_with_labels(self):
         self.build_ok()
         index = self.read("index.html")
-        self.assertIn('<table class="stack index-table">', index)
-        self.assertIn("<caption>Forks</caption>", index)
-        self.assertIn('data-label="What it does"', index)
-        self.assertIn("Demo Fork", index)
+        self.assertNotIn("index-table", index)
+        projects = self.read("projects/index.html")
+        self.assertIn('<table class="stack index-table">', projects)
+        self.assertIn("<caption>Forks</caption>", projects)
+        self.assertIn('data-label="What it does"', projects)
+        self.assertIn("Demo Fork", projects)
+
+    def table_rows(self, text: str) -> list[str]:
+        return re.findall(r'<th scope="row" data-label="Project"><a [^>]*>([^<]*)</a>', text)
+
+    def test_projects_index_written(self):
+        self.build_ok()
+        self.assertTrue((self.dist / "projects" / "index.html").is_file())
+        page = self.read("projects/index.html")
+        self.assertIn("<title>All shown projects | Pat Example</title>", page)
+        self.assertIn('<h1 id="top">All shown projects</h1>', page)
+        self.assertRegex(page, r'<meta name="description" content="[^"]+">')
+
+    def test_projects_index_lists_every_table_project(self):
+        self.build_ok()
+        expected = []
+        for path in sorted((self.root / "content" / "projects").glob("*.toml")):
+            data = tomllib.loads(path.read_text(encoding="utf-8"))
+            if data["tier"] == "table":
+                expected.append(html.escape(data["title"]))
+        self.assertTrue(expected)
+        found = self.table_rows(self.read("projects/index.html"))
+        self.assertEqual(sorted(found), sorted(expected))
+        self.assertEqual(self.table_rows(self.read("index.html")), [])
+
+    def test_projects_index_keeps_index_table_class_and_everything_id(self):
+        self.build_ok()
+        page = self.read("projects/index.html")
+        self.assertIn('<section id="everything" aria-labelledby="everything-h">', page)
+        self.assertIn('<table class="stack index-table">', page)
+
+    def test_work_section_links_to_projects(self):
+        self.build_ok()
+        work = self.read("index.html").split('<section id="work"')[1].split("</section>")[0]
+        self.assertTrue(
+            work.rstrip().endswith(
+                '<p><a href="/projects/">All shown projects, grouped by kind</a></p>'
+            )
+        )
+
+    def test_index_has_no_everything_section(self):
+        self.build_ok()
+        index = self.read("index.html")
+        self.assertNotIn('id="everything"', index)
+        self.assertNotIn("everything-h", index)
 
     def test_diagram_text_table_is_not_given_the_index_table_class(self):
         self.build_ok()
@@ -1126,7 +1187,7 @@ class HomeLayoutTest(SiteCase):
         self.build_ok()
         index = self.read("index.html")
         ids = re.findall(r'<section id="([a-z]+)"', index)
-        self.assertEqual(ids, ["about", "work", "claims", "how", "everything", "contact"])
+        self.assertEqual(ids, ["about", "work", "claims", "how", "contact"])
         self.assertLess(index.index('class="hero"'), index.index('<section id="about"'))
 
     def test_nav_labels_and_targets(self):
@@ -1136,7 +1197,8 @@ class HomeLayoutTest(SiteCase):
         nav = re.findall(r'<li><a href="([^"]*)"[^>]*>([^<]*)</a></li>', header)
         self.assertEqual(
             nav,
-            [("/#about", "Experience"), ("/#work", "Work"), ("/security.html", "Security"),
+            [("/#about", "Experience"), ("/#work", "Work"), ("/projects/", "Projects"),
+             ("/security.html", "Security"),
              ("/method.html", "Method"), ("/#contact", "Contact")],
         )  # fmt: skip
 
@@ -1307,9 +1369,18 @@ class HeadingsTest(SiteCase):
 
 
 class NavCurrentTest(SiteCase):
+    def test_projects_in_nav_with_aria_current_only_there(self):
+        self.build_ok()
+        page = self.read("projects/index.html")
+        self.assertIn('<a href="/projects/" aria-current="page">Projects</a>', page)
+        self.assertNotIn('<a href="/projects/" aria-current', self.read("index.html"))
+        self.assertIn('<a href="/projects/">Projects</a>', self.read("method.html"))
+
     def test_only_security_and_method_mark_a_current_link(self):
         self.build_ok()
-        marked = {"security.html": "Security", "method.html": "Method"}
+        marked = {
+            "security.html": "Security", "method.html": "Method", "projects/index.html": "Projects",
+        }
         for page in self.html_files():
             rel = page.relative_to(self.dist).as_posix()
             text = self.read(rel)
@@ -1451,7 +1522,7 @@ class PromoteTest(SiteCase):
         self.assertFalse((self.dist / "projects" / "demo-panel.html").exists())
         index = self.read("index.html")
         self.assertIn('href="/projects/demo-new.html"', index)
-        self.assertIn("<caption>Integrations</caption>", index)
+        self.assertIn("<caption>Integrations</caption>", self.read("projects/index.html"))
         self.assertEqual(check.run_post(self.root), [])
         page = self.read("projects/demo-new.html")
         self.assertIn('<h2 id="problem-h">A second example shows how promotion works</h2>', page)

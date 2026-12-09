@@ -68,6 +68,7 @@ KIND_LABELS = {
 NAV = (
     ("Experience", "/#about"),
     ("Work", "/#work"),
+    ("Projects", "/projects/"),
     ("Security", "/security.html"),
     ("Method", "/method.html"),
     ("Contact", "/#contact"),
@@ -462,7 +463,8 @@ def featured_row(ctx: Context, slug: str, project: Project) -> str:
 def work_html(ctx: Context) -> str:
     rows = "\n".join(featured_row(ctx, s, p) for s, p in ordered(ctx.projects, "featured"))
     heading = ctx.site_heading("work", "Selected work")
-    return section("work", heading, rows or "<p>No featured projects yet.</p>")
+    link_all = '<p><a href="/projects/">All shown projects, grouped by kind</a></p>'
+    return section("work", heading, (rows or "<p>No featured projects yet.</p>") + "\n" + link_all)
 
 
 def ranked_claims(ctx: Context) -> list[tuple[str, Project, dict[str, Any]]]:
@@ -527,12 +529,18 @@ def group_table(ctx: Context, title: str, rows: list[tuple[str, Project]]) -> st
     )
 
 
-def everything_html(ctx: Context) -> str:
-    tables = []
+def table_groups(ctx: Context) -> list[tuple[str, list[tuple[str, Project]]]]:
+    """(group title, rows) for every group that has a table-tier project, in GROUP_TITLES order."""
+    found = []
     for group, title in GROUP_TITLES:
         rows = [(s, p) for s, p in ordered(ctx.projects, "table") if p.get("group") == group]
         if rows:
-            tables.append(group_table(ctx, title, rows))
+            found.append((title, rows))
+    return found
+
+
+def everything_html(ctx: Context) -> str:
+    tables = [group_table(ctx, title, rows) for title, rows in table_groups(ctx)]
     notes = "".join(
         f"<li>{link(repo_url(ctx, p), esc(p['title']))}: "
         f"{ctx.prose(p['summary'], content.project_file(s))}</li>"
@@ -583,7 +591,7 @@ def index_page(ctx: Context) -> str:
     person = ctx.site["person"]
     parts = [
         hero_html(ctx), about_html(ctx), work_html(ctx), top_claims_html(ctx), how_html(ctx),
-        everything_html(ctx), contact_html(ctx),
+        contact_html(ctx),
     ]  # fmt: skip
     copy = ctx.site["copy"]
     description = copy.get("home_description") or (
@@ -596,6 +604,21 @@ def index_page(ctx: Context) -> str:
         main_attrs=' itemscope itemtype="https://schema.org/ProfilePage"',
         verification=verification_html(ctx),
     )  # fmt: skip
+
+
+def projects_index_page(ctx: Context) -> str:
+    """The full project table, served as /projects/ (dist/projects/index.html)."""
+    person = ctx.site["person"]
+    titles = [title.lower() for title, _rows in table_groups(ctx)]
+    kinds = ", ".join(titles)
+    description = (
+        f"Every project shown on {person['name']}'s site, grouped by kind: {kinds}."
+        if kinds
+        else f"Every project shown on {person['name']}'s site."
+    )
+    intro = '<section aria-labelledby="top">\n<h1 id="top">All shown projects</h1>\n</section>'
+    body = f"{intro}\n{everything_html(ctx)}"
+    return page(ctx, "All shown projects", esc(description), "/projects/", body)
 
 
 def not_found_page(ctx: Context) -> str:
