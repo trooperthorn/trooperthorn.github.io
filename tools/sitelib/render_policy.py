@@ -1,7 +1,9 @@
 """The security page and the method page."""
 
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from sitelib import markup
 from sitelib.render import (
     CONTROL_FAMILIES,
     MATRIX_COLUMNS,
@@ -34,8 +36,75 @@ AUTHORSHIP_ROWS = (
 )
 
 
+SECURITY_TXT_DAYS = 180
+SECURITY_TXT_PATH = "/.well-known/security.txt"
+DISCLOSURE_HEADING = "You can report a security problem privately"
+DISCLOSURE_TEXT = (
+    "If you find a security problem in this site, please report it through GitHub private "
+    "vulnerability reporting on the site's repository rather than in a public issue. The same "
+    "address is published in this site's security.txt file."
+)
+DISCLOSURE_CONTACT_LABEL = "Report a vulnerability privately"
+DISCLOSURE_FILE_LABEL = "security.txt"
+TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+
 DIAGRAM_HEADING = "Connections are drawn by zone, with the vendor cloud boundary marked"
 CONTROLS_HEADING = "The matrix lists the controls detected in each shown repository"
+
+
+def private_reporting(ctx: Context) -> bool:
+    """True only when site.toml sets [security] private_reporting = true."""
+    security = ctx.site.get("security")
+    return isinstance(security, dict) and security.get("private_reporting") is True
+
+
+def security_contact(ctx: Context) -> str | None:
+    """The private advisory URL of the site repository, or None when it is not an allowed link."""
+    person = ctx.site["person"]
+    url = f"https://github.com/{person['handle']}/{person['site_repo']}/security/advisories/new"
+    return url if markup.link_allowed(url) else None
+
+
+def security_expires(ctx: Context) -> str | None:
+    """collected_at plus SECURITY_TXT_DAYS as RFC 3339 UTC, or None when collected_at is bad."""
+    stamp = ctx.facts.get("collected_at")
+    try:
+        parsed = datetime.fromisoformat(stamp.replace("Z", "+00:00")) if stamp else None
+    except (AttributeError, ValueError):
+        parsed = None
+    if parsed is None:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    expires = parsed.astimezone(UTC) + timedelta(days=SECURITY_TXT_DAYS)
+    return expires.strftime(TIME_FORMAT)
+
+
+def security_txt(ctx: Context) -> str | None:
+    """The text of /.well-known/security.txt, or None when it cannot be built."""
+    contact, expires = security_contact(ctx), security_expires(ctx)
+    if contact is None or expires is None:
+        return None
+    base = ctx.site["person"]["site_url"].rstrip("/")
+    lines = (
+        f"Contact: {contact}",
+        f"Expires: {expires}",
+        "Preferred-Languages: en",
+        f"Canonical: {base}{SECURITY_TXT_PATH}",
+        f"Policy: {base}/security.html#disclosure",
+    )
+    return "\n".join(lines) + "\n"
+
+
+def disclosure_html(ctx: Context) -> str:
+    contact = security_contact(ctx)
+    if not private_reporting(ctx) or contact is None:
+        return ""
+    links = (
+        f'<p class="actions"><a href="{esc(contact)}">{esc(DISCLOSURE_CONTACT_LABEL)}</a> '
+        f'<a href="{esc(SECURITY_TXT_PATH)}">{esc(DISCLOSURE_FILE_LABEL)}</a></p>'
+    )
+    return section("disclosure", esc(DISCLOSURE_HEADING), f"<p>{esc(DISCLOSURE_TEXT)}</p>\n{links}")
 
 
 def definitions_html() -> str:
@@ -135,6 +204,7 @@ def security_page(ctx: Context) -> str:
     )
     parts = [
         intro, definitions_html(), figure, register_html(ctx), threat_html(ctx), matrix_html(ctx),
+        disclosure_html(ctx),
     ]  # fmt: skip
     description = "Security claims for each project, with their status, code, tests and controls."
     return page(
@@ -142,7 +212,7 @@ def security_page(ctx: Context) -> str:
         "Security claims, tests and controls",
         esc(description),
         "/security.html",
-        "\n".join(parts),
+        "\n".join(p for p in parts if p),
     )
 
 

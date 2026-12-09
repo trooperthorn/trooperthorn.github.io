@@ -1669,6 +1669,105 @@ class ChecksumTest(SiteCase):
             self.assertEqual(digest, actual, path)
 
 
+class SecurityTxtTest(SiteCase):
+    CONTACT = "https://github.com/trooperthorn/trooperthorn.github.io/security/advisories/new"
+    WELL_KNOWN = ".well-known/security.txt"
+
+    def set_flag(self, value: str) -> None:
+        path = self.root / "content" / "site.toml"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(
+            text + "\n[security]\nprivate_reporting = " + value + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+
+    def enable(self) -> None:
+        self.set_flag("true")
+
+    def test_no_security_txt_without_flag(self):
+        self.build_ok()
+        self.assertFalse((self.dist / self.WELL_KNOWN).exists())
+        self.assertNotIn('id="disclosure"', self.read("security.html"))
+        self.assertNotIn("security.txt", self.read("SHA256SUMS"))
+
+    def test_flag_false_emits_nothing(self):
+        self.set_flag("false")
+        self.build_ok()
+        self.assertFalse((self.dist / self.WELL_KNOWN).exists())
+        self.assertNotIn('id="disclosure"', self.read("security.html"))
+
+    def test_security_txt_written_with_flag(self):
+        self.enable()
+        self.build_ok()
+        self.assertEqual(
+            self.read(self.WELL_KNOWN).split("\n"),
+            [
+                "Contact: " + self.CONTACT,
+                "Expires: 2027-06-04T18:00:00Z",
+                "Preferred-Languages: en",
+                "Canonical: https://trooperthorn.github.io/.well-known/security.txt",
+                "Policy: https://trooperthorn.github.io/security.html#disclosure",
+                "",
+            ],
+        )
+
+    def test_security_txt_expires_derived_from_collected_at(self):
+        self.enable()
+        facts = self.load_facts()
+        facts["collected_at"] = "2026-01-01T00:00:00Z"
+        self.save_facts(facts)
+        self.build_ok()
+        self.assertIn("\nExpires: 2026-06-30T00:00:00Z\n", self.read(self.WELL_KNOWN))
+
+    def test_security_txt_is_ascii_lf(self):
+        self.enable()
+        self.build_ok()
+        data = (self.dist / self.WELL_KNOWN).read_bytes()
+        data.decode("ascii")
+        self.assertNotIn(b"\r", data)
+        self.assertTrue(data.endswith(b"\n"))
+
+    def test_security_txt_in_sha256sums(self):
+        self.enable()
+        self.build_ok()
+        digest = hashlib.sha256((self.dist / self.WELL_KNOWN).read_bytes()).hexdigest()
+        self.assertIn(f"{digest}  {self.WELL_KNOWN}\n", self.read("SHA256SUMS"))
+        # The verify recipe refuses paths matching this pattern; the dot-directory must pass.
+        unsafe = re.compile(r"^/|\\|:|(^|/)\.\.(/|$)")
+        self.assertIsNone(unsafe.search(self.WELL_KNOWN))
+
+    def test_disclosure_section_with_flag(self):
+        self.enable()
+        self.build_ok()
+        page = self.read("security.html")
+        self.assertIn('<section id="disclosure" aria-labelledby="disclosure-h">', page)
+        self.assertIn(
+            '<h2 id="disclosure-h">You can report a security problem privately</h2>', page
+        )
+        self.assertIn(
+            "<p>If you find a security problem in this site, please report it through GitHub "
+            "private vulnerability reporting on the site's repository rather than in a public "
+            "issue. The same address is published in this site's security.txt file.</p>",
+            html.unescape(page),
+        )
+        self.assertIn(f'<a href="{self.CONTACT}">Report a vulnerability privately</a>', page)
+        self.assertIn('<a href="/.well-known/security.txt">security.txt</a>', page)
+
+    def test_security_txt_has_no_mailto_or_encryption(self):
+        self.enable()
+        self.build_ok()
+        text = self.read(self.WELL_KNOWN)
+        self.assertNotIn("mailto:", text)
+        self.assertNotIn("Encryption", text)
+        self.assertNotIn("@", text)
+
+    def test_built_output_passes_post_gates_with_flag(self):
+        self.enable()
+        self.build_ok()
+        self.assertEqual(check.run_post(self.root, strict=True), [])
+
+
 class LinkTest(SiteCase):
     def test_all_internal_links_are_root_absolute(self):
         self.build_ok()

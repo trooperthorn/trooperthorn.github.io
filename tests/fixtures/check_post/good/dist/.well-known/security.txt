@@ -1,0 +1,5 @@
+Contact: https://example.org/report
+Expires: 2027-06-04T18:00:00Z
+Preferred-Languages: en
+Canonical: https://example.org/.well-known/security.txt
+Policy: https://example.org/security.html#disclosure

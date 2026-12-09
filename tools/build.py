@@ -148,6 +148,18 @@ def write_discovery(ctx: render.Context, out: Path) -> None:
     )
 
 
+def write_security_txt(ctx: render.Context, out: Path) -> None:
+    """Write .well-known/security.txt only when site.toml opts in with private_reporting."""
+    if not render_policy.private_reporting(ctx):
+        return
+    text = render_policy.security_txt(ctx)
+    if text is None:
+        message = "security.txt needs an allowed contact URL and a parseable collected_at"
+        ctx.problems.append(Problem(RULE, "content/site.toml", message))
+        return
+    write_text(out / ".well-known" / "security.txt", text)
+
+
 def reviewed_images(ctx: render.Context) -> list[tuple[str, str]]:
     """(repo, path) of every image that content marks reviewed on a project that has a page."""
     found = []
@@ -186,6 +198,7 @@ def build(root: Path, out: Path) -> list[Problem]:
         return problems
     write_pages(ctx, out)
     write_discovery(ctx, out)
+    write_security_txt(ctx, out)
     if ctx.problems:
         shutil.rmtree(out)
         return list(dict.fromkeys(ctx.problems))

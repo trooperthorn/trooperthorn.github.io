@@ -122,6 +122,12 @@ work = "..."                   # keys: work, claims, how, everything, about, con
 google = "..."                 # optional; letters, digits, dash, underscore only
 bing = "..."                   # optional; same character set
 
+[security]                     # optional; unknown keys are SCHEMA problems
+private_reporting = true       # optional bool, default false; set it only after GitHub private
+                               # vulnerability reporting is enabled on the site repository.
+                               # true: build writes .well-known/security.txt and security.html
+                               # gets the #disclosure section; false or absent: neither
+
 [expertise]                    # optional; unknown keys are SCHEMA problems
 domains = ["..."]              # optional strlists; each is also prose, so the
 frameworks = ["..."]           # BARE-NUMBER and EM-DASH rules scan them
@@ -653,6 +659,7 @@ Post-build rules (over `dist/`):
 | `PRIVATE-ADDR` | No RFC1918, CGNAT, link-local, ULA or loopback addresses; no internal host names. |
 | `SENTINEL` | With `--strict` only: no `__SET_ME__` anywhere in `dist/` or `content/`. |
 | `SITEMAP` | Every `dist/` `.html` file except `404.html` is a `<loc>` in `sitemap.xml` exactly once (`index.html` is `/`, `X/index.html` is `/X/`, no extra locs), and `robots.txt` has a `Sitemap:` line naming `sitemap.xml`. |
+| `SECURITY-TXT` | When `dist/.well-known/security.txt` exists: ASCII only; at least one `Contact: https://` line; exactly one `Expires` that parses as RFC 3339, is later than `dist/facts.json` `collected_at` and at most 365 days after it; every `Canonical` equals the origin of the first `<loc>` in `sitemap.xml` plus `/.well-known/security.txt`; and each `Policy` URL resolves to a `dist/` file that contains its fragment id. When any `dist/` page has `id="disclosure"` the file must exist. |
 | `CSP` | Every HTML file's `<head>` starts with the CSP meta tag (exact value below) followed by the referrer meta tag. |
 | `NO-SCRIPT` | No `<script`, `style=` attributes, `on*=` attributes, or `src`/`href` to another origin for scripts, styles, fonts or images. |
 | `INTERNAL-LINK` | Every root-absolute or relative link in `dist/` resolves to a file in `dist/`. |
@@ -660,7 +667,7 @@ Post-build rules (over `dist/`):
 
 `check.run_post(root, strict)` returns every post-build problem at once. Text rules
 live in `sitelib/postrules.py` (`check_emdash`, `check_attribution`,
-`check_private_addr`, `check_sentinel`, `check_sitemap`) and HTML rules in `sitelib/htmlrules.py`
+`check_private_addr`, `check_sentinel`, `check_sitemap`, `check_security_txt`) and HTML rules in `sitelib/htmlrules.py`
 (`check_csp`, `check_no_script`, `check_internal_links`, `check_basics`), which
 parse each page with `html.parser`. Details that the table does not carry:
 
@@ -704,7 +711,8 @@ not trip the repository-wide rules on themselves. `tests/fixtures/` and
 Offline. Reads content, facts, templates and static files and writes `dist/`:
 `index.html`, `security.html`, `method.html`, `404.html`, `projects/index.html` (the full
 project table, served as `/projects/`),
-`projects/<slug>.html` for featured projects, `robots.txt`, `sitemap.xml`, `static/` (CSS, favicon, fonts),
+`projects/<slug>.html` for featured projects, `robots.txt`, `sitemap.xml`, `.well-known/security.txt`
+(only with `[security] private_reporting = true`), `static/` (CSS, favicon, fonts),
 `images/` (reviewed images only, see Output below), `facts.json`, `.nojekyll`, and
 `SHA256SUMS` (sha256 of every other file, sorted by path, excluding itself).
 All internal links are root-absolute (`/static/site.css`). Every value is
@@ -979,6 +987,22 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   (escaped with `esc()`). There is no `<lastmod>` (it would have to come from `collected_at`,
   which says when facts were read, not when a page changed) and `404.html` is never listed.
   Both files are in `SHA256SUMS`, and the `SITEMAP` post rule checks them against `dist/`.
+- **.well-known/security.txt and the security.html `#disclosure` section**: opt-in. Both exist
+  only when `content/site.toml` has `[security] private_reporting = true`, which Sean sets after
+  enabling GitHub private vulnerability reporting on the site repository. `build.write_security_txt`
+  writes the file after `write_pages` (ASCII, LF, unsigned) with exactly these fields in this
+  order: `Contact: https://github.com/<handle>/<site_repo>/security/advisories/new` (it must pass
+  `markup.link_allowed`), `Expires:` (`collected_at` plus `render_policy.SECURITY_TXT_DAYS`, 180,
+  as `YYYY-MM-DDTHH:MM:SSZ` in UTC), `Preferred-Languages: en`, `Canonical: <site_url>/.well-known/security.txt`
+  and `Policy: <site_url>/security.html#disclosure`. There is no email Contact, no Encryption line
+  and no response time. If the contact URL is not allowed or `collected_at` does not parse, the
+  build fails with a `BUILD` problem. `render_policy.disclosure_html` adds the section
+  (`id="disclosure"`, wording fixed in code) with a link "Report a vulnerability privately" to the
+  Contact URL and a link "security.txt" to `/.well-known/security.txt`. The file is in
+  `SHA256SUMS` (the path is `.well-known/security.txt`, which the verify recipe's unsafe-path check
+  accepts), the deploy workflow uploads hidden files, and the `SECURITY-TXT` post rule checks the
+  result. `SECURITY.md` at the repository root tells reporters to use the Security tab and points
+  to the `#disclosure` section; it makes no response-time promise.
 
 ## Hero diagram
 

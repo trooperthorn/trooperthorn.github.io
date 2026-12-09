@@ -334,6 +334,37 @@ class HeadingsSchemaTest(ContentCase):
                     self.assertEqual(problem.rule, "SCHEMA")
                     self.assertIn("expertise.sectors", problem.message)
 
+    def add_security(self, body: str) -> None:
+        path = self.root / "content" / "site.toml"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text + "\n[security]\n" + body, encoding="utf-8", newline="\n")
+
+    def test_security_table_optional(self):
+        data, problems = load_content(self.root)
+        self.assertEqual(problems, [])
+        self.assertNotIn("security", data["site"])
+        self.setUp()
+        self.add_security("private_reporting = true\n")
+        data, problems = load_content(self.root)
+        self.assertEqual(problems, [])
+        self.assertIs(data["site"]["security"]["private_reporting"], True)
+
+    def test_security_unknown_key_rejected(self):
+        self.add_security("email = true\n")
+        _, problems = load_content(self.root)
+        self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
+        self.assertIn("security", problems[0].message)
+        self.assertIn("email", problems[0].message)
+
+    def test_private_reporting_must_be_bool(self):
+        for bad in ('"yes"', "1"):
+            with self.subTest(bad=bad):
+                self.setUp()
+                self.add_security(f"private_reporting = {bad}\n")
+                _, problems = load_content(self.root)
+                self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
+                self.assertIn("security.private_reporting", problems[0].message)
+
     def test_expertise_unknown_key_rejected(self):
         self.add_expertise('certifications = ["x"]\n')
         _, problems = load_content(self.root)

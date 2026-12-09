@@ -168,6 +168,7 @@ SITE_SPEC: Spec = {
         ),
         False,
     ),
+    "security": (("table", {"private_reporting": ("bool", False)}), False),
     "career": (
         (
             "tables",

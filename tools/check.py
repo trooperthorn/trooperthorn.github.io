@@ -97,8 +97,8 @@ def _html_problems(root: Path) -> list[Problem]:
 def run_post(root: Path, strict: bool = False) -> list[Problem]:
     """Run every post-build rule over dist/ (and content/ for addresses and sentinels).
 
-    Rules: EMDASH, ATTRIBUTION, PRIVATE-ADDR, SITEMAP, the HTML rules, and with strict the
-    release-only SENTINEL rule.
+    Rules: EMDASH, ATTRIBUTION, PRIVATE-ADDR, SITEMAP, SECURITY-TXT, the HTML rules, and with
+    strict the release-only SENTINEL rule.
     """
     if not (root / DIST).is_dir():
         return [Problem(htmlrules.HTML_BASICS, DIST, "directory is missing; run build.py")]
@@ -109,6 +109,7 @@ def run_post(root: Path, strict: bool = False) -> list[Problem]:
     problems += postrules.check_attribution(built)
     problems += postrules.check_private_addr(built + source)
     problems += postrules.check_sitemap(root, DIST)
+    problems += postrules.check_security_txt(root, DIST)
     if strict:
         problems += postrules.check_sentinel(built + source)
     return problems + _html_problems(root)

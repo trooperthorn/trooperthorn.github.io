@@ -362,6 +362,80 @@ class RobustnessTest(PostCase):
         self.assertEqual(run(self.root), (0, []))
 
 
+class SecurityTxtTest(PostCase):
+    FILE = "dist/.well-known/security.txt"
+    EXPIRES = "Expires: 2027-06-04T18:00:00Z"
+
+    def test_good_tree_has_the_file_and_passes(self):
+        self.assertTrue((self.root / self.FILE).is_file())
+        self.assertEqual(run(self.root, "--strict"), (0, []))
+
+    def test_no_file_and_no_disclosure_passes(self):
+        (self.root / self.FILE).unlink()
+        self.edit("dist/security.html", 'id="disclosure"', 'id="other"')
+        self.assertEqual(run(self.root), (0, []))
+
+    def test_security_txt_missing_when_disclosure_present_fails(self):
+        (self.root / self.FILE).unlink()
+        lines = self.assert_only("SECURITY-TXT")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("disclosure", lines[0])
+
+    def test_security_txt_expires_before_collected_fails(self):
+        self.edit(self.FILE, self.EXPIRES, "Expires: 2026-12-06T17:59:59Z")
+        lines = self.assert_only("SECURITY-TXT")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("not later than collected_at", lines[0])
+
+    def test_security_txt_expires_over_a_year_fails(self):
+        self.edit(self.FILE, self.EXPIRES, "Expires: 2027-12-07T18:00:00Z")
+        lines = self.assert_only("SECURITY-TXT")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("365", lines[0])
+
+    def test_security_txt_expires_at_exactly_a_year_passes(self):
+        self.edit(self.FILE, self.EXPIRES, "Expires: 2027-12-06T18:00:00Z")
+        self.assertEqual(run(self.root), (0, []))
+
+    def test_security_txt_unparseable_expires_fails(self):
+        self.edit(self.FILE, self.EXPIRES, "Expires: next year")
+        self.assertEqual(len(self.assert_only("SECURITY-TXT")), 1)
+
+    def test_security_txt_repeated_expires_fails(self):
+        self.edit(self.FILE, self.EXPIRES, self.EXPIRES + "\n" + self.EXPIRES)
+        self.assertEqual(len(self.assert_only("SECURITY-TXT")), 1)
+
+    def test_security_txt_wrong_canonical_fails(self):
+        self.edit(self.FILE, "Canonical: https://example.org/", "Canonical: https://other.example/")
+        lines = self.assert_only("SECURITY-TXT")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("Canonical", lines[0])
+
+    def test_security_txt_non_ascii_fails(self):
+        self.edit(self.FILE, "Preferred-Languages: en", "Preferred-Languages: en, é")
+        lines = self.assert_only("SECURITY-TXT")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("ASCII", lines[0])
+
+    def test_security_txt_no_contact_fails(self):
+        self.edit(self.FILE, "Contact: https://example.org/report\n", "")
+        lines = self.assert_only("SECURITY-TXT")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("Contact", lines[0])
+
+    def test_security_txt_policy_id_must_exist(self):
+        self.edit(self.FILE, "security.html#disclosure", "security.html#nothing")
+        self.assertEqual(len(self.assert_only("SECURITY-TXT")), 1)
+
+    def test_security_txt_policy_file_must_exist(self):
+        self.edit(self.FILE, "security.html#disclosure", "missing.html#disclosure")
+        self.assertEqual(len(self.assert_only("SECURITY-TXT")), 1)
+
+    def test_security_txt_without_policy_fails(self):
+        self.edit(self.FILE, "Policy: https://example.org/security.html#disclosure\n", "")
+        self.assertEqual(len(self.assert_only("SECURITY-TXT")), 1)
+
+
 class SourceHygieneTest(unittest.TestCase):
     def test_sources_hold_no_literal_em_dash_or_model_name(self):
         names = re.compile("|".join(postrules._NAMES), re.IGNORECASE)

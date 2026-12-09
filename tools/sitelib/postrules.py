@@ -1,4 +1,4 @@
-"""Post-build text rules: EMDASH, ATTRIBUTION, PRIVATE-ADDR, SENTINEL, SITEMAP.
+"""Post-build text rules: EMDASH, ATTRIBUTION, PRIVATE-ADDR, SENTINEL, SITEMAP, SECURITY-TXT.
 
 They scan text files under dist/ (and content/ for the address and sentinel rules) and
 return Problem records. Binary files, which do not decode as UTF-8, are skipped. Every
@@ -6,9 +6,12 @@ pattern is built from escapes or parts so this source never trips the rules it e
 """
 
 import ipaddress
+import json
+import posixpath
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -20,6 +23,7 @@ PRIVATE_ADDR = "PRIVATE-ADDR"
 SENTINEL = "SENTINEL"
 SITEMAP = "SITEMAP"
 ENCODING = "ENCODING"
+SECURITY_TXT = "SECURITY-TXT"
 _EXEMPT_TEXT = "static/fonts/OFL.txt"
 _TEXT_SUFFIXES = (".html", ".htm", ".css", ".svg", ".txt", ".xml")
 
@@ -221,3 +225,133 @@ def check_sitemap(root: Path, dist: str) -> list[Problem]:
     for path in sorted(listed - wanted):
         problems.append(Problem(SITEMAP, name, f"{path} has no page in {dist}"))
     return problems
+
+
+SECURITY_TXT_FILE = ".well-known/security.txt"
+SECURITY_TXT_MAX_DAYS = 365
+_RFC3339 = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)")
+_DISCLOSURE_ID = re.compile(r"""\bid\s*=\s*["']?disclosure["'\s>]""")
+
+
+def _fields(text: str) -> dict[str, list[str]]:
+    found: dict[str, list[str]] = {}
+    for line in text.splitlines():
+        name, sep, value = line.partition(":")
+        if sep and not line.startswith("#"):
+            found.setdefault(name.strip().lower(), []).append(value.strip())
+    return found
+
+
+def _rfc3339(value: str) -> datetime | None:
+    if not _RFC3339.fullmatch(value):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed.astimezone(UTC)
+
+
+def _collected_at(base: Path) -> datetime | None:
+    try:
+        facts = json.loads((base / "facts.json").read_text(encoding="utf-8"))
+        stamp = facts["collected_at"]
+        parsed = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return parsed.astimezone(UTC) if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+def _sitemap_origin(base: Path) -> str | None:
+    text = read_text(base / "sitemap.xml")
+    if text is None:
+        return None
+    try:
+        tree = ET.fromstring(text)  # noqa: S314 - our own build output
+    except ET.ParseError:
+        return None
+    for el in tree.iter(f"{_SITEMAP_NS}loc"):
+        parts = urlsplit((el.text or "").strip())
+        return f"{parts.scheme}://{parts.netloc}" if parts.scheme and parts.netloc else None
+    return None
+
+
+def _policy_problem(base: Path, value: str) -> str | None:
+    """Why a Policy URL does not resolve to a dist file holding its fragment id, or None."""
+    parts = urlsplit(value)
+    path = posixpath.normpath(parts.path) if parts.path else ""
+    if not path.startswith("/") or ".." in parts.path.split("/"):
+        return f"Policy {value} has no usable path"
+    rel = path.lstrip("/")
+    if parts.path.endswith("/") or not rel:
+        rel = posixpath.join(rel, "index.html")
+    target = base / rel
+    text = read_text(target) if target.is_file() else None
+    if text is None:
+        return f"Policy {value} does not resolve to a file in the build"
+    if parts.fragment:
+        found = re.search(
+            r"""\bid\s*=\s*["']?""" + re.escape(parts.fragment) + r"""["'\s>]""", text
+        )
+        if not found:
+            return f"Policy {value} names id {parts.fragment} that is not in {rel}"
+    return None
+
+
+def check_security_txt(root: Path, dist: str) -> list[Problem]:
+    """security.txt is valid when present, and present when any page has id="disclosure"."""
+    base = root / dist
+    name = f"{dist}/{SECURITY_TXT_FILE}"
+    path = base / SECURITY_TXT_FILE
+    if not path.is_file():
+        has_section = any(
+            _DISCLOSURE_ID.search(text)
+            for rel, text in text_files(root, dist)
+            if rel.endswith(".html")
+        )
+        message = 'file is missing but a page has id="disclosure"'
+        return [Problem(SECURITY_TXT, name, message)] if has_section else []
+    data = path.read_bytes()
+    problems = []
+    if any(byte > 127 for byte in data):
+        problems.append(Problem(SECURITY_TXT, name, "file is not ASCII"))
+    fields = _fields(data.decode("latin-1"))
+    if not any(v.startswith("https://") for v in fields.get("contact", [])):
+        problems.append(Problem(SECURITY_TXT, name, "no Contact line with an https:// URL"))
+    problems += _expires_problems(base, name, fields.get("expires", []))
+    problems += _canonical_problems(base, name, fields.get("canonical", []))
+    policies = fields.get("policy", [])
+    if not policies:
+        problems.append(Problem(SECURITY_TXT, name, "no Policy line"))
+    for value in policies:
+        reason = _policy_problem(base, value)
+        if reason:
+            problems.append(Problem(SECURITY_TXT, name, reason))
+    return problems
+
+
+def _expires_problems(base: Path, name: str, values: list[str]) -> list[Problem]:
+    if len(values) != 1:
+        return [Problem(SECURITY_TXT, name, f"needs exactly one Expires line, found {len(values)}")]
+    expires = _rfc3339(values[0])
+    if expires is None:
+        return [Problem(SECURITY_TXT, name, "Expires is not an RFC 3339 timestamp")]
+    collected = _collected_at(base)
+    if collected is None:
+        return [Problem(SECURITY_TXT, name, "facts.json collected_at is missing or unreadable")]
+    if expires <= collected:
+        return [Problem(SECURITY_TXT, name, "Expires is not later than collected_at")]
+    if expires - collected > timedelta(days=SECURITY_TXT_MAX_DAYS):
+        message = f"Expires is more than {SECURITY_TXT_MAX_DAYS} days after collected_at"
+        return [Problem(SECURITY_TXT, name, message)]
+    return []
+
+
+def _canonical_problems(base: Path, name: str, values: list[str]) -> list[Problem]:
+    origin = _sitemap_origin(base)
+    if origin is None:
+        return []  # the SITEMAP rule reports a missing or unusable sitemap.xml
+    expected = f"{origin}/{SECURITY_TXT_FILE}"
+    if not values or any(v != expected for v in values):
+        return [Problem(SECURITY_TXT, name, f"Canonical must be {expected}")]
+    return []
