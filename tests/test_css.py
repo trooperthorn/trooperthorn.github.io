@@ -188,7 +188,7 @@ class SiteCssTest(unittest.TestCase):
             r"\s+minmax\(0,\s*1\.2fr\)\s+1\.25rem\s+minmax\(0,\s*1\.2fr\)",
         )
         self.assertRegex(body, r"\.pd\s*\{[^}]*align-items:\s*start")
-        self.assertNotRegex(outside, r".pds*{[^}]*grid-template-columns:[^;}]*1.25rem")
+        self.assertNotRegex(outside, r"\.pd\s*\{[^}]*columns:[^;}]*1\.25rem")
         self.assertNotRegex(outside, r"1\.6fr")
 
     def test_line_samples_use_the_specified_borders(self):
