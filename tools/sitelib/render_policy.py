@@ -211,7 +211,10 @@ def matrix_html(ctx: Context) -> str:
         if not controls:
             continue
         cells = "".join(matrix_cell(controls.get(key)) for key, _ in MATRIX_COLUMNS)
-        name = link(repo_url(ctx, project), esc(project["title"]))
+        name = link(
+            repo_url(ctx, project),
+            f'{esc(project["title"])}<span class="visually-hidden"> repository on GitHub</span>',
+        )
         rows.append(f'<tr><th scope="row">{name}</th>{cells}</tr>')
     if not rows:
         return section("controls", "Repository controls", "<p>No controls were collected.</p>")

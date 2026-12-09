@@ -42,6 +42,7 @@ how = "I govern agent-drafted code with written acceptance criteria, independent
 everything = "Every other shown project is listed by kind with what it does"
 about = "I design identity, PKI and certificate authentication for government, defense and regulated industries"
 contact = "You can reach me by email, on LinkedIn or on GitHub"
+writing = "I publish threat models and reference guides alongside the code"
 
 [expertise]
 domains = ["Identity and access management", "PKI design", "Smart card and certificate authentication", "Authentication and authorization frameworks", "Zero Trust and security architecture", "Defensive architecture"]

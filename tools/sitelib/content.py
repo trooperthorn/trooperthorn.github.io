@@ -84,7 +84,7 @@ _IMAGE: Spec = {
 FEATURED_HEADINGS = ("problem", "built", "claims", "limits", "evidence")
 SITE_HEADING_KEYS = ("work", "claims", "how", "everything", "about", "contact")
 _PROJECT_HEADINGS: Spec = {key: ("heading", False) for key in (*FEATURED_HEADINGS, "decisions")}
-OPTIONAL_SITE_HEADING_KEYS = ("diagram",)  # the renderer has a fallback for each
+OPTIONAL_SITE_HEADING_KEYS = ("diagram", "writing")  # the renderer has a fallback for each
 _SITE_HEADINGS: Spec = {
     key: ("heading", False) for key in (*SITE_HEADING_KEYS, *OPTIONAL_SITE_HEADING_KEYS)
 }

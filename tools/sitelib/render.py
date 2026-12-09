@@ -502,6 +502,27 @@ def work_html(ctx: Context) -> str:
     return section("work", heading, body, "Selected work")
 
 
+WRITING_PROJECTS = ("hacs-red-team", "solarwinds")
+WRITING_SECURITY_LINK = ("/security.html#threat-models", "Threat models on the security page")
+
+
+def writing_html(ctx: Context) -> str:
+    """A short list of linked analysis pages; '' without the optional headings.writing key."""
+    heading = ctx.site_heading("writing", "")
+    if not heading:
+        return ""
+    present = dict(ordered(ctx.projects, "featured"))  # only featured projects have pages
+    items = [
+        f'<li><a href="{project_href(slug)}">{esc(present[slug]["title"])}</a></li>'
+        for slug in WRITING_PROJECTS
+        if slug in present
+    ]
+    href, label = WRITING_SECURITY_LINK
+    items.append(f'<li><a href="{href}">{esc(label)}</a></li>')
+    body = "\n".join(items)
+    return section("writing", heading, f"<ul>\n{body}\n</ul>", "Writing")
+
+
 def ranked_claims(ctx: Context) -> list[tuple[str, Project, dict[str, Any]]]:
     found = [
         (slug, project, claim)
@@ -516,12 +537,14 @@ def ranked_claims(ctx: Context) -> list[tuple[str, Project, dict[str, Any]]]:
 
 def top_claims_html(ctx: Context) -> str:
     items = []
+    areas = dict(CONTROL_FAMILIES)
     for slug, project, claim in ranked_claims(ctx):
         text = ctx.prose(claim["text"], content.project_file(slug))
         href = f"/security.html#{claim_anchor(slug, claim['id'])}"
         items.append(
             f"<li>{status_html(claim['status'])} {text} "
-            f'<a href="{esc(href)}">Evidence for {esc(project["title"])}</a></li>'
+            f'<a href="{esc(href)}">Evidence for {esc(project["title"])}: '
+            f'{esc(areas[claim["control"]])}</a></li>'
         )
     if not items:
         return ""
@@ -659,8 +682,8 @@ def contact_html(ctx: Context) -> str:
 def index_page(ctx: Context) -> str:
     person = ctx.site["person"]
     parts = [
-        hero_html(ctx), about_html(ctx), work_html(ctx), top_claims_html(ctx), how_html(ctx),
-        contact_html(ctx),
+        hero_html(ctx), about_html(ctx), work_html(ctx), writing_html(ctx), top_claims_html(ctx),
+        how_html(ctx), contact_html(ctx),
     ]  # fmt: skip
     copy = ctx.site["copy"]
     description = copy.get("home_description") or (

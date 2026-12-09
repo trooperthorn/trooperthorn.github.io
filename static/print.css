@@ -112,6 +112,7 @@ table { font-size: 8.5pt; }
 tr { break-inside: avoid; }
 /* The panel prints with its collapsed parts open: the text version carries ports and
    other detail, and "Inside the host" lists internal connections. */
+#register, #controls, .security-diagram .diagram-table { content-visibility: visible; }
 .diagram-table, .pd-inside { display: block; }
 .diagram-table::details-content, .pd-inside::details-content { content-visibility: visible; display: block; }
 .diagram-table > summary, .pd-inside > summary { list-style: none; font-weight: 600; }

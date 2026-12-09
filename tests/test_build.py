@@ -2108,5 +2108,101 @@ class FooterContactTest(SiteCase):
         return tomllib.loads(text)["person"]
 
 
+class SecurityWeightTest(SiteCase):
+    WRITING = 'contact = "You can reach me by email"\n'
+    WRITING_KEY = WRITING + 'writing = "I publish threat models and reference guides"\n'
+
+    def add_writing_project(self, slug: str, repo: str, title: str) -> None:
+        """A featured copy of demo-panel, with its own repository and title."""
+        source = (self.root / "content" / "projects" / "demo-panel.toml").read_text(
+            encoding="utf-8"
+        )
+        text = source.replace('repo = "ha_int_demo"', f'repo = "{repo}"')
+        text = text.replace('title = "Demo Panel"', f'title = "{title}"', 1)
+        text = text.replace("rank = 1"+chr(10), "")  # ranks are unique across projects
+        (self.root / "content" / "projects" / f"{slug}.toml").write_text(
+            text, encoding="utf-8", newline=chr(10)
+        )
+        facts = self.load_facts()
+        facts["repos"][repo] = dict(facts["repos"]["ha_int_demo"])
+        facts["public_repos"].append(repo)
+        self.save_facts(facts)
+
+    def test_evidence_link_text_unique_on_index(self):
+        panel = "content/projects/demo-panel.toml"
+        self.edit(
+            panel,
+            'id = "log-redaction"\ncontrol = "audit"\nstatus = "intent"',
+            'id = "log-redaction"\ncontrol = "audit"\nstatus = "enforced"\nrank = 2',
+        )
+        self.edit(
+            panel,
+            'text = "Logs are meant to omit secrets."\nscope = "No test asserts this yet."\n',
+            'text = "Logs omit secrets."\n\n[claim.code]\npath = "custom_components/demo/ws.py"\n'
+            'anchor = "def require_owner("\n\n[claim.test]\npath = "tests/test_ws.py"\n'
+            'name = "test_non_owner_refused"\n',
+        )
+        self.build_ok()
+        index = self.read("index.html")
+        texts = re.findall(r'<a href="/security\.html#[^"]*">(Evidence for [^<]*)</a>', index)
+        self.assertEqual(len(texts), 2)
+        self.assertEqual(len(set(texts)), 2)
+        self.assertIn("Evidence for Demo Panel: Access control", texts)
+        self.assertIn("Evidence for Demo Panel: Audit and logging", texts)
+
+    def test_matrix_repo_links_announce_destination(self):
+        self.build_ok()
+        rows = re.findall(r'<th scope="row">(.*?)</th>', self.read("security.html"))
+        self.assertTrue(rows)
+        for cell in rows:
+            self.assertIn('<span class="visually-hidden"> repository on GitHub</span></a>', cell)
+
+    def writing_section(self) -> str:
+        return self.read("index.html").split('<section id="writing"')[1].split("</section>")[0]
+
+    def test_writing_links_resolve(self):
+        self.edit("content/site.toml", self.WRITING, self.WRITING_KEY)
+        self.add_writing_project("hacs-red-team", "ha_int_red", "Red Team")
+        self.add_writing_project("solarwinds", "ha_int_swis", "Orion")
+        self.build_ok()
+        section = self.writing_section()
+        self.assertEqual(
+            re.findall(r'href="([^"]+)"', section),
+            [
+                "/projects/hacs-red-team.html",
+                "/projects/solarwinds.html",
+                "/security.html#threat-models",
+            ],
+        )
+        self.assertIn("Threat models on the security page", section)
+        self.assertTrue((self.dist / "projects" / "hacs-red-team.html").is_file())
+        self.assertTrue((self.dist / "projects" / "solarwinds.html").is_file())
+        self.assertIn('id="threat-models"', self.read("security.html"))
+
+    def test_writing_list_drops_links_to_projects_that_are_not_shown(self):
+        self.edit("content/site.toml", self.WRITING, self.WRITING_KEY)
+        self.build_ok()
+        self.assertEqual(
+            re.findall(r'href="([^"]+)"', self.writing_section()),
+            ["/security.html#threat-models"],
+        )
+
+    def test_writing_list_absent_without_heading(self):
+        self.build_ok()
+        index = self.read("index.html")
+        self.assertNotIn('id="writing"', index)
+        self.assertNotIn("Threat models on the security page", index)
+
+    def test_real_writing_content_matches_the_approved_wording(self):
+        with (REPO / "content" / "site.toml").open("rb") as handle:
+            site = tomllib.load(handle)
+        self.assertEqual(
+            site["headings"]["writing"],
+            "I publish threat models and reference guides alongside the code",
+        )
+        for slug in render.WRITING_PROJECTS:
+            self.assertTrue((REPO / "content" / "projects" / f"{slug}.toml").is_file(), slug)
+
+
 if __name__ == "__main__":
     unittest.main()

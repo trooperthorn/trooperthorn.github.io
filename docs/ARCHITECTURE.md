@@ -177,7 +177,8 @@ The file stem is the slug (lower-case letters, digits, dashes).
 `[headings]` (project) takes the string keys `problem`, `built`, `claims`,
 `limits`, `decisions` and `evidence`; `[headings]` in `site.toml` takes `work`,
 `claims`, `how`, `everything`, `about` and `contact`, plus the optional `diagram` (the
-index diagram heading; the renderer has a fallback). Unknown keys and non-string
+index diagram heading; the renderer has a fallback) and `writing` (the heading of the
+index writing list; with no key the list is omitted). Unknown keys and non-string
 values are `SCHEMA` problems, and so are a link and an em dash in a heading. A
 `featured` or promoted (`promote`) project must have `problem`, `built`, `claims`,
 `limits` and `evidence`, plus `decisions` when it lists decisions, and `site.toml` must
@@ -936,8 +937,12 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   first screen with H1 name, role line, focus line, pitch, three fact lines (one career sentence
   marked self-reported, the supply-chain line and the test-function line), a LinkedIn button and an Email
   link, and the hero diagram; About (the Experience section: the D10 statement heading,
-  an expertise list, paragraphs and the career record); Selected work (featured rows); five ranked
-  enforced claims linking to `security.html`; How I build (the AI disclosure, word for
+  an expertise list, paragraphs and the career record); Selected work (featured rows); an optional
+  Writing list (section `#writing`, only when `headings.writing` is set: links to the
+  `hacs-red-team` and `solarwinds` project pages when those are shown, then "Threat models
+  on the security page" to `/security.html#threat-models`); five ranked
+  enforced claims linking to `security.html`, each link reading "Evidence for <project
+  title>: <control area title>" so no two link texts on the index match; How I build (the AI disclosure, word for
   word); Contact (the links as one inline `<p class="actions">`, keeping `rel="me"`, with the
   print note); footer (`<p class="colophon">` with the name and role, then `<ul class="meta">`:
   "Facts collected <date> from public default branches", Method, "Verify this site"
@@ -1006,6 +1011,11 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   The diagram section has a visible `h2` (`#diagram-h`) and is `aria-labelledby` it.
   Fixed headings that describe content fall back to a neutral label when the section
   is empty: "Repository controls", "Threat models" and "Claims register".
+  Each matrix row-header repository link ends in a visually hidden " repository on
+  GitHub" so link text names its destination. `#register`, `#controls` and
+  `.security-diagram .diagram-table` use `content-visibility: auto` with
+  `contain-intrinsic-size: auto 80rem` in `site.css`; `print.css` sets them back to
+  `content-visibility: visible` so the whole binder prints.
 - **method.html**: a `<dl class="spec">` under the H1 (one `<dt>`/`<dd>` per
   `copy.method` entry: the term through `esc()`, the text through `ctx.prose`; the
   `dl.spec` rules are shared with the project Evidence list), how facts are collected and counted, authorship totals,

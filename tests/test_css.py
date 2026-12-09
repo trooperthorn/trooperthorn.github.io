@@ -503,6 +503,18 @@ class ShellCssTest(unittest.TestCase):
         )
         self.assertRegex(block, r"\.site-footer a\s*\{[^}]*padding-block:\s*0\.5rem")
 
+    LONG = r"#register,\s*#controls,\s*\.security-diagram \.diagram-table\s*\{"
+
+    def test_security_long_sections_use_content_visibility(self):
+        self.assertRegex(
+            CSS,
+            self.LONG
+            + r"[^}]*content-visibility:\s*auto;[^}]*contain-intrinsic-size:\s*auto 80rem",
+        )
+
+    def test_print_restores_content_visibility(self):
+        self.assertRegex(self.print_css, self.LONG + r"[^}]*content-visibility:\s*visible")
+
     def test_nav_targets_stay_44px(self):
         self.assertRegex(self.css, r"(?m)^nav a\s*\{[^}]*min-height:\s*2\.75rem")
 
