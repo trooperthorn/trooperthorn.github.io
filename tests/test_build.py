@@ -596,15 +596,31 @@ class ContentTest(SiteCase):
         recipe = self.verify_recipe()
         steps = recipe.replace(" \\\n", " ").split("\n")
         for line in steps[:-1]:
-            if line.startswith(("awk ", "  curl", "done")) and "grep" not in line:
+            if line.startswith(("(awk ", "  curl", "done")) and "grep" not in line:
                 continue
             self.assertTrue(line.endswith("&&"), line)
         self.assertIn("|| exit 1", recipe)
         fetch = recipe.index("curl -fsS --create-dirs")
         self.assertLess(recipe.index("--deny-self-hosted-runners &&"), fetch)
         self.assertLess(recipe.index("grep -Eq"), fetch)
-        self.assertLess(recipe.index("done &&"), recipe.index("sha256sum -c"))
+        self.assertLess(recipe.index("done) &&"), recipe.index("sha256sum -c"))
         self.assertTrue(recipe.rstrip().endswith("sha256sum -c SHA256SUMS"))
+
+    def test_verify_recipe_fetch_loop_runs_in_a_subshell(self):
+        # zsh runs the last part of a pipeline in the current shell, so an
+        # unwrapped "|| exit 1" would close the reader's terminal on a failed fetch.
+        recipe = self.verify_recipe()
+        loop = recipe.index("(awk '{print $2}' SHA256SUMS | while read -r f; do")
+        self.assertLess(loop, recipe.index("|| exit 1"))
+        self.assertLess(recipe.index("|| exit 1"), recipe.index("done) &&"))
+
+    def test_verify_recipe_describes_the_path_check_it_runs(self):
+        self.build_ok()
+        page = self.read("method.html")
+        self.assertIn("starts with <code>/</code>", page)
+        self.assertIn("contains a backslash or a colon", page)
+        self.assertIn("has a <code>..</code> component", page)
+        self.assertNotIn("is absolute or contains", page)
 
     def test_verify_recipe_refuses_unsafe_listed_paths(self):
         recipe = self.verify_recipe()

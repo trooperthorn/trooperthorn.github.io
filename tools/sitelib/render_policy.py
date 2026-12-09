@@ -200,9 +200,9 @@ def verify_html(ctx: Context) -> str:
         "  --source-ref refs/heads/main \\\n"
         "  --deny-self-hosted-runners &&\n"
         f"! awk '{{print $2}}' SHA256SUMS | grep -Eq {unsafe} &&\n"
-        "awk '{print $2}' SHA256SUMS | while read -r f; do\n"
+        "(awk '{print $2}' SHA256SUMS | while read -r f; do\n"
         f'  curl -fsS --create-dirs -o "$f" "{site_url}/$f" || exit 1\n'
-        "done &&\n"
+        "done) &&\n"
         "sha256sum -c SHA256SUMS"
     )
     text = (
@@ -210,8 +210,10 @@ def verify_html(ctx: Context) -> str:
         "carries a build provenance attestation. Download it, verify the attestation, fetch "
         "every file it lists, then check the files against it.</p>\n"
         "<p>Run the commands in an empty folder with a signed-in <code>gh</code> CLI. Each step "
-        "runs only if the one before it passed, and a listed path that is absolute or contains "
-        "<code>..</code> is refused before anything is fetched. A pass "
+        "runs only if the one before it passed. A listed path that starts with <code>/</code>, "
+        "contains a backslash or a colon, or has a <code>..</code> component is refused before "
+        "anything is fetched, and the fetch loop runs in a subshell, so a failed fetch stops "
+        "the recipe without closing your shell. A pass "
         "proves these bytes came from <code>deploy.yml</code> on the <code>main</code> branch, "
         "built on GitHub-hosted runners. It does not prove that the prose is true; the claims "
         "register covers that.</p>"

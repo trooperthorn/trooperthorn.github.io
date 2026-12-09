@@ -81,7 +81,8 @@ main > header.project-head { padding: 0 0 4pt; }
 dl.scope, dl.spec, dl.legend {
   display: block; margin: 4pt 0 0; border-color: #000;
 }
-dl.scope dt, dl.spec dt, dl.legend dt { padding: 2pt 0 0; border: 0; font-weight: 600; }
+dl.scope dt, dl.spec dt { padding: 2pt 0 0; border: 0; font-weight: 600; }
+dl.legend dt { margin: 2pt 0 0; }
 dl.scope dd, dl.spec dd, dl.legend dd { padding: 0 0 2pt; font-size: 9.5pt; }
 .claims, .claims > li { border-color: #000; }
 .claims > li, .claims > li.claim { display: block; padding: 4pt 0; break-inside: avoid; }

@@ -795,7 +795,7 @@ required for font preloads, and `font-src 'self'` covers it), then the icons: th
 the 192 px PNG icon (`sizes` comes from `icons.FAVICON_SIZES`, not typed) and the
 `apple-touch-icon`. `tools/sitelib/icons.py` draws the `favicon.svg` rectangles with zlib,
 struct and crc32 at an integer scale into `dist/static/favicon-192.png` (12x) and
-`dist/static/apple-touch-icon.png` (180 px, the 10x mark centred on a brand-blue margin);
+`dist/static/apple-touch-icon.png` (180 px, the 11x mark, 176 px, centred on a 2 px brand-blue margin);
 `build.copy_assets` calls it and the bytes are deterministic. The indexing tag is `<link rel="canonical">` on every page but the 404; its
 href equals `og:url` and the sitemap `<loc>` (`render.page` builds both from
 `person.site_url` plus the page path). The 404 is rendered with `indexable=False`: it
@@ -859,8 +859,10 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   `SHA256SUMS` file, `gh attestation verify SHA256SUMS --repo <handle>/<site_repo>`
   pinned with `--signer-workflow <repo>/.github/workflows/deploy.yml`,
   `--source-ref refs/heads/main` and `--deny-self-hosted-runners`, then a
-  check that refuses any listed path that is absolute or contains `..`, then a loop
-  that fetches every file `SHA256SUMS` lists (`awk` and `curl --create-dirs`),
+  check that refuses any listed path that starts with `/`, contains a backslash or a
+  colon, or has a `..` component, then a loop, run in a subshell so that `|| exit 1`
+  cannot close an interactive zsh, that fetches every file `SHA256SUMS` lists (`awk`
+  and `curl --create-dirs`),
   and only then `sha256sum -c SHA256SUMS`. Every step is chained with `&&`, so a failed
   attestation stops the recipe before anything is fetched or written. Two sentences say to run it in an empty
   folder with a signed-in `gh` CLI and that a pass proves the bytes came from

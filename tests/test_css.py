@@ -103,6 +103,16 @@ class PrintCssTest(unittest.TestCase):
         css = assets._COMMENT.sub("", PRINT)
         self.assertRegex(css, r"\.matrix thead th[^{}]*\{[^}]*position:\s*static")
 
+    def test_print_keeps_legend_statuses_as_tags(self):
+        # The legend terms are .status tags; print must not strip their border,
+        # inline padding or weight the way it flattens dl.scope and dl.spec terms.
+        css = assets._COMMENT.sub("", PRINT)
+        for sel, body in re.findall(r"([^{}]*)\{([^}]*)\}", css):
+            if "dl.legend dt" in sel:
+                self.assertNotRegex(body, r"(?<![-\w])border:\s*0", sel)
+                self.assertNotRegex(body, r"(?<![-\w])padding:", sel)
+                self.assertNotRegex(body, r"font-weight", sel)
+
     def test_reaches_line_prints_at_body_size(self):
         css = assets._COMMENT.sub("", PRINT)
         self.assertRegex(css, r"\.row \.reaches[^{}]*\{[^}]*font-size:\s*9\.5pt")
