@@ -131,6 +131,17 @@ class SiteCssTest(unittest.TestCase):
         for match in re.finditer(r"([^{}]*\.status[^{}]*)\{([^}]*)\}", css):
             self.assertNotIn("background", match.group(2), match.group(1))
 
+    def test_matrix_cells_are_vertically_centred(self):
+        css = assets._COMMENT.sub("", CSS)
+        rules = re.findall(r"([^{}]*\.matrix td[^{}]*)\{([^}]*)\}", css)
+        self.assertTrue(any("vertical-align: middle" in body for _, body in rules))
+
+    def test_matrix_vertical_header_query_is_consistent_with_other_queries(self):
+        css = assets._COMMENT.sub("", CSS)
+        query = [p for p, body in media_blocks(css) if "writing-mode" in body and ".matrix" in body]
+        self.assertEqual(len(query), 1)
+        self.assertRegex(query[0], r"max-width:\s*(47\.999|63\.999)rem")
+
     def test_matrix_marks_are_drawn_with_borders_not_backgrounds(self):
         css = assets._COMMENT.sub("", CSS)
         rules = re.findall(r"([^{}]*\.matrix td[^{}]*\.ctl-[^{}]*)\{([^}]*)\}", css)

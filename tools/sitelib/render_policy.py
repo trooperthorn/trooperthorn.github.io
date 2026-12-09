@@ -34,6 +34,7 @@ AUTHORSHIP_ROWS = (
 )
 
 
+DIAGRAM_HEADING = "Connections are drawn by zone, with the vendor cloud boundary marked"
 CONTROLS_HEADING = "The matrix lists the controls detected in each shown repository"
 
 
@@ -60,8 +61,10 @@ def register_html(ctx: Context) -> str:
             blocks.append(
                 f'<h3>{esc(title)}</h3>\n<ul class="claims">\n' + "\n".join(items) + "\n</ul>"
             )
+    if not blocks:
+        return section("register", "Claims register", "<p>No claims.</p>")
     heading = "Every claim is listed under the control it concerns"
-    return section("register", heading, "\n".join(blocks) or "<p>No claims.</p>")
+    return section("register", heading, "\n".join(blocks))
 
 
 def threat_models(ctx: Context) -> list[tuple[Project, dict[str, Any]]]:
@@ -81,7 +84,9 @@ def threat_html(ctx: Context) -> str:
     )
     empty = "<p>No threat models are published yet.</p>"
     inner = f'<ul class="threats">{items}</ul>' if items else empty
-    heading = "Threat models are linked from the projects that publish them"
+    heading = (
+        "Threat models are linked from the projects that publish them" if items else "Threat models"
+    )
     return section("threat-models", heading, inner)
 
 
@@ -107,7 +112,7 @@ def matrix_html(ctx: Context) -> str:
         name = link(repo_url(ctx, project), esc(project["title"]))
         rows.append(f'<tr><th scope="row">{name}</th>{cells}</tr>')
     if not rows:
-        return section("controls", CONTROLS_HEADING, "<p>No controls were collected.</p>")
+        return section("controls", "Repository controls", "<p>No controls were collected.</p>")
     table = (
         '<table class="matrix">\n<caption>Controls detected in each shown repository</caption>\n'
         f'<thead><tr><th scope="col">Project</th>{heads}</tr></thead>\n'
@@ -118,7 +123,8 @@ def matrix_html(ctx: Context) -> str:
 
 def security_page(ctx: Context) -> str:
     figure = (
-        '<section class="security-diagram" aria-label="Trust boundary diagram">\n'
+        '<section class="security-diagram" aria-labelledby="diagram-h">\n'
+        f'<h2 id="diagram-h">{DIAGRAM_HEADING}</h2>\n'
         f'{diagram_html(ctx, "all")}\n</section>'
     )
     intro = (

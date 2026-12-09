@@ -233,6 +233,27 @@ class ContentTest(SiteCase):
         threats = page.split('id="threat-models-h"')[1].split("</section>")[0]
         self.assertIn(">Threat model</a>", threats)
 
+    def test_security_diagram_section_has_a_visible_heading(self):
+        self.build_ok()
+        page = self.read("security.html")
+        self.assertIn('<section class="security-diagram" aria-labelledby="diagram-h">', page)
+        heading = re.search(r'<h2 id="diagram-h">([^<]*)</h2>', page).group(1)
+        self.assertLessEqual(len(heading), 70)
+        self.assertNotRegex(heading, r"\d")
+        self.assertNotIn('aria-label="Trust boundary diagram"', page)
+
+    def test_empty_security_sections_use_neutral_headings(self):
+        facts = self.root / "data" / "facts.json"
+        text = facts.read_text(encoding="utf-8")
+        facts.write_text(
+            re.sub(r'"controls": \{[^}]*\}', '"controls": {}', text),
+            encoding="utf-8", newline="\n",
+        )  # fmt: skip
+        self.build_ok()
+        page = self.read("security.html")
+        self.assertIn('<h2 id="controls-h">Repository controls</h2>', page)
+        self.assertIn('<h2 id="threat-models-h">Threat models</h2>', page)
+
     def test_security_sections_are_in_reading_order(self):
         self.build_ok()
         page = self.read("security.html")

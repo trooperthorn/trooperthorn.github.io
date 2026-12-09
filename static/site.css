@@ -348,19 +348,24 @@ ul.threats > li:first-child { border-top: 0; }
 ul.threats .project-name { font-weight: 600; margin-right: 0.5rem; }
 
 .matrix { table-layout: fixed; width: 100%; }
-.matrix th, .matrix td { padding: 0.25rem 0; }
+.matrix th, .matrix td { padding: 0.25rem 0; vertical-align: middle; }
 .matrix thead th { position: sticky; top: 0; background: var(--bg); }
 .matrix thead th:first-child, .matrix tbody th { width: 7rem; padding-right: 0.5rem; overflow-wrap: anywhere; }
 .matrix thead th:not(:first-child), .matrix td { width: 1.5rem; text-align: center; }
 .matrix tbody tr:nth-child(5n) th, .matrix tbody tr:nth-child(5n) td { border-bottom: 1px solid var(--rule-strong); }
 .matrix td > [aria-hidden] { display: none; }
 .matrix td::before, .matrix td::after { content: none; }
-.matrix td.ctl-yes::before { content: ''; display: inline-block; box-sizing: content-box; width: .35em; height: .7em; border-right: .15em solid var(--ink); border-bottom: .15em solid var(--ink); transform: rotate(45deg); vertical-align: .1em; }
-.matrix td.ctl-no { position: relative; }
-.matrix td.ctl-no::before, .matrix td.ctl-no::after { content: ''; position: absolute; left: 50%; top: 50%; width: .8em; height: 0; margin-left: -.4em; border-top: .15em solid var(--muted); }
+.matrix td { position: relative; }
+.matrix td.ctl-yes::before { content: ''; position: absolute; left: 50%; top: 50%; box-sizing: content-box; width: .35em; height: .7em; border-right: .15em solid var(--ink); border-bottom: .15em solid var(--ink); transform: translate(-50%, -60%) rotate(45deg); }
+.matrix td.ctl-no::before, .matrix td.ctl-no::after { content: ''; position: absolute; left: 50%; top: 50%; width: .8em; height: 0; margin: 0 0 0 -.4em; border-top: .15em solid var(--muted); }
 .matrix td.ctl-no::before { transform: rotate(45deg); }
 .matrix td.ctl-no::after { transform: rotate(-45deg); }
-.matrix td.ctl-na::before { content: ''; display: inline-block; width: .6em; height: 0; border-top: 1px solid var(--rule-strong); vertical-align: .3em; }
-@media (max-width: 48rem) {
+.matrix td.ctl-na::before { content: ''; position: absolute; left: 50%; top: 50%; width: .6em; height: 0; margin: 0 0 0 -.3em; border-top: 1px solid var(--rule-strong); }
+@media (min-width: 64rem) {
+  .matrix thead th:first-child, .matrix tbody th { width: 12rem; }
+  .matrix thead th:not(:first-child) { width: auto; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+  .matrix td { width: auto; }
+}
+@media (max-width: 63.999rem) {
   .matrix thead th:not(:first-child) { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; max-block-size: 11rem; text-align: left; vertical-align: bottom; }
 }

@@ -807,8 +807,17 @@ stylesheets, favicon.
   `ctl-yes`, `ctl-no`, `ctl-na`; CSS hides the glyph span and draws the mark with
   borders only (check, cross, dash), and the visually hidden Yes, No or Not applicable
   text stays. The matrix is `table-layout: fixed` (name column 7rem, control columns
-  1.5rem, so it fits 328px), has a sticky header and a strong rule every fifth row.
-  48rem is a matrix-only breakpoint: below it the control column headers turn vertical.
+  1.5rem below 64rem so it fits 328px; from 64rem the name column is 12rem and the control
+  columns share the rest), has a sticky header and a strong rule every fifth row. Every
+  cell is `vertical-align: middle` and each mark is drawn centred on its cell
+  (absolutely positioned at 50% and 50%), so marks line up in a row. 64rem is a
+  matrix-only breakpoint (`max-width: 63.999rem` below it): the control column headers
+  stay vertical because the longest single word (`SECURITY.md`) does not fit a control
+  column between 48rem and 64rem; from 64rem the headers are horizontal, wrap only at
+  spaces (`overflow-wrap: normal`, `word-break: normal`, `hyphens: manual`).
+  The diagram section has a visible `h2` (`#diagram-h`) and is `aria-labelledby` it.
+  Fixed headings that describe content fall back to a neutral label when the section
+  is empty: "Repository controls", "Threat models" and "Claims register".
 - **method.html**: how facts are collected and counted, authorship totals,
   the selection rule, how to verify the site: `curl -sO` the `SHA256SUMS` file,
   `gh attestation verify SHA256SUMS --repo trooperthorn/trooperthorn.github.io
