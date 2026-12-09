@@ -12,6 +12,10 @@ email = "pat@example.com"
 [ai]
 disclosure = "process"
 
+[headings]
+work = "Two projects show the method end to end"
+about = "Identity work shapes how I write software"
+
 [copy]
 pitch = "I build *careful* Home Assistant integrations with {n:agg.shown_repos} shown repositories."
 how_i_build = "Agents draft and I review; see `docs/method.md` for the process."

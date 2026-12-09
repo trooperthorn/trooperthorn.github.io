@@ -295,7 +295,8 @@ class ContentTest(SiteCase):
         )
         self.assertIn("sha256sum -c SHA256SUMS", page)
         self.assertIn("<code>ha_int_scratch</code>", page)
-        self.assertIn("Authorship totals", page)
+        self.assertIn("Commit authorship is counted by author name pattern", page)
+        self.assertIn('id="authorship-h"', page)
 
     def test_ai_disclosure_off_hides_process_and_authorship(self):
         self.edit("content/site.toml", 'disclosure = "process"', 'disclosure = "off"')
@@ -310,6 +311,44 @@ class ContentTest(SiteCase):
         collector.feed(self.read("404.html"))
         for _, value in collector.links:
             self.assertTrue(value.startswith(("/", "#", "https://")), value)
+
+
+class HeadingsTest(SiteCase):
+    def test_content_headings_replace_labels_and_keep_ids(self):
+        self.build_ok()
+        page = self.read("projects/demo-panel.html")
+        self.assertIn('<h2 id="problem-h">A serial-only panel needs a safe reader</h2>', page)
+        self.assertIn('<h2 id="claims-h">Each claim names its code and its test</h2>', page)
+        self.assertIn('<section id="limits" aria-labelledby="limits-h">', page)
+        self.assertIn("read through <code>ws</code></h2>", page)
+        self.assertNotIn("The problem", page)
+        index = self.read("index.html")
+        self.assertIn('<h2 id="work-h">Two projects show the method end to end</h2>', index)
+        self.assertIn('<h2 id="about-h">Identity work shapes how I write software</h2>', index)
+        self.assertIn('<section id="work"', index)
+
+    def test_labels_are_used_without_headings(self):
+        self.build_ok()
+        page = self.read("projects/demo-panel.html")
+        self.assertIn('<h2 id="built-h">What I built</h2>', page)
+        self.assertIn('<h2 id="decisions-h">Decisions</h2>', page)
+        index = self.read("index.html")
+        self.assertIn('<h2 id="contact-h">Contact</h2>', index)
+        self.assertIn('<h2 id="how-h">How I build</h2>', index)
+
+    def test_fixed_headings_are_statements(self):
+        self.build_ok()
+        page = self.read("projects/demo-panel.html")
+        self.assertIn('id="evidence-h">Every count comes from', page)
+        self.assertIn('id="code-h">The code and tests are public at the pinned commit', page)
+        security = self.read("security.html")
+        self.assertIn('id="statuses-h">Each status says exactly how far', security)
+
+    def test_em_dash_in_heading_fails_post_check(self):
+        self.edit("content/site.toml", "Identity work", "Identity \u2014 work")
+        self.build_ok()
+        problems = check.run_post(self.root, strict=True)
+        self.assertTrue(any(p.rule == "EMDASH" for p in problems), problems)
 
 
 class NavCurrentTest(SiteCase):

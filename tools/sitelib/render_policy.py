@@ -34,13 +34,17 @@ AUTHORSHIP_ROWS = (
 )
 
 
+CONTROLS_HEADING = "The matrix shows which controls each repository has"
+
+
 def definitions_html() -> str:
     items = "".join(
         f'<dt class="status status-{key}"><span aria-hidden="true">{symbol}</span> '
         f"{esc(label)}</dt><dd>{esc(text)}</dd>"
         for key, (label, symbol, text) in STATUS_INFO.items()
     )
-    return section("statuses", "What each status means", f"<dl>{items}</dl>")
+    heading = "Each status says exactly how far a claim is proven"
+    return section("statuses", heading, f"<dl>{items}</dl>")
 
 
 def register_html(ctx: Context) -> str:
@@ -56,9 +60,8 @@ def register_html(ctx: Context) -> str:
             blocks.append(
                 f'<h3>{esc(title)}</h3>\n<ul class="claims">\n' + "\n".join(items) + "\n</ul>"
             )
-    return section(
-        "register", "Claims register by control family", "\n".join(blocks) or "<p>No claims.</p>"
-    )
+    heading = "Every claim is listed under the control it concerns"
+    return section("register", heading, "\n".join(blocks) or "<p>No claims.</p>")
 
 
 def threat_models(ctx: Context) -> list[tuple[Project, dict[str, Any]]]:
@@ -77,7 +80,8 @@ def threat_html(ctx: Context) -> str:
         for project, doc in threat_models(ctx)
     )
     inner = f"<ul>{items}</ul>" if items else "<p>No threat models are published yet.</p>"
-    return section("threat-models", "Threat models", inner)
+    heading = "Threat models are linked from the projects that publish them"
+    return section("threat-models", heading, inner)
 
 
 def matrix_cell(value: object) -> str:
@@ -102,13 +106,13 @@ def matrix_html(ctx: Context) -> str:
         name = link(repo_url(ctx, project), esc(project["title"]))
         rows.append(f'<tr><th scope="row">{name}</th>{cells}</tr>')
     if not rows:
-        return section("controls", "Repository controls", "<p>No controls were collected.</p>")
+        return section("controls", CONTROLS_HEADING, "<p>No controls were collected.</p>")
     table = (
         '<table class="matrix">\n<caption>Controls detected in each shown repository</caption>\n'
         f'<thead><tr><th scope="col">Project</th>{heads}</tr></thead>\n'
         f"<tbody>\n{chr(10).join(rows)}\n</tbody>\n</table>"
     )
-    return section("controls", "Repository controls", table)
+    return section("controls", CONTROLS_HEADING, table)
 
 
 def security_page(ctx: Context) -> str:
@@ -148,7 +152,8 @@ def authorship_html(ctx: Context) -> str:
     )
     caption = "<caption>Commits across shown repositories</caption>"
     table = f"<table>\n{caption}\n<tbody>{rows}</tbody>\n</table>"
-    return section("authorship", "Authorship totals", text + "\n" + table)
+    heading = "Commit authorship is counted by author name pattern"
+    return section("authorship", heading, text + "\n" + table)
 
 
 def selection_html(ctx: Context) -> str:
@@ -167,7 +172,8 @@ def selection_html(ctx: Context) -> str:
         if rows
         else ""
     )
-    return section("selection", "How projects are chosen", text + "\n" + table)
+    heading = "Every public repository is either shown or excluded with a reason"
+    return section("selection", heading, text + "\n" + table)
 
 
 def verify_html(ctx: Context) -> str:
@@ -190,7 +196,8 @@ def verify_html(ctx: Context) -> str:
         "set with a meta tag and the <code>frame-ancestors</code> directive cannot be used.</p>"
     )
     inner = f"{text}\n<pre><code>{esc(commands)}</code></pre>\n{limits}"
-    return section("verify", "How to verify this site", inner)
+    heading = "Anyone can verify the published files against a signed hash list"
+    return section("verify", heading, inner)
 
 
 def collection_html(ctx: Context) -> str:
@@ -199,7 +206,7 @@ def collection_html(ctx: Context) -> str:
         'it finds and writes <a href="/facts.json">facts.json</a>. No number on the site is '
         "typed by hand, and each claim links to its code and test at a pinned commit.</p>"
     )
-    return section("collection", "How facts are collected and counted", text)
+    return section("collection", "Facts are counted from the public default branch", text)
 
 
 def method_page(ctx: Context) -> str:

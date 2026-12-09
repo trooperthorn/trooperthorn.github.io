@@ -93,6 +93,14 @@ class Context:
         self.problems.extend(found)
         return rendered
 
+    def heading(self, headings: object, key: str, default: str, file: str) -> str:
+        """The content heading for key as prose HTML, otherwise the default label."""
+        text = headings.get(key) if isinstance(headings, dict) else None
+        return self.prose(text, file) if isinstance(text, str) and text else default
+
+    def site_heading(self, key: str, default: str) -> str:
+        return self.heading(self.site.get("headings"), key, default, "content/site.toml")
+
 
 # ----- small helpers -------------------------------------------------------------------
 
@@ -316,7 +324,8 @@ def featured_row(ctx: Context, slug: str, project: Project) -> str:
 
 def work_html(ctx: Context) -> str:
     rows = "\n".join(featured_row(ctx, s, p) for s, p in ordered(ctx.projects, "featured"))
-    return section("work", "Selected work", rows or "<p>No featured projects yet.</p>")
+    heading = ctx.site_heading("work", "Selected work")
+    return section("work", heading, rows or "<p>No featured projects yet.</p>")
 
 
 def ranked_claims(ctx: Context) -> list[tuple[str, Project, dict[str, Any]]]:
@@ -343,7 +352,9 @@ def top_claims_html(ctx: Context) -> str:
     if not items:
         return ""
     inner = f'<ul class="claims">{"".join(items)}</ul>'
-    return section("claims", "Security claims that a test backs", inner)
+    return section(
+        "claims", ctx.site_heading("claims", "Security claims that a test backs"), inner
+    )
 
 
 def how_html(ctx: Context) -> str:
@@ -353,7 +364,7 @@ def how_html(ctx: Context) -> str:
     more = ""
     if ctx.site["ai"]["disclosure"] == "process":
         more = ' <a href="/method.html#authorship">Authorship totals</a>'
-    return section("how", "How I build", f"<p>{text}{more}</p>")
+    return section("how", ctx.site_heading("how", "How I build"), f"<p>{text}{more}</p>")
 
 
 def table_row(ctx: Context, slug: str, project: Project) -> str:
@@ -389,7 +400,11 @@ def everything_html(ctx: Context) -> str:
     )
     if notes:
         tables.append(f"<h3>Also published</h3>\n<ul>{notes}</ul>")
-    return section("everything", "Everything else I publish", "\n".join(tables) or "<p>None.</p>")
+    return section(
+        "everything",
+        ctx.site_heading("everything", "Everything else I publish"),
+        "\n".join(tables) or "<p>None.</p>",
+    )
 
 
 def career_html(site: dict[str, Any]) -> str:
@@ -408,12 +423,13 @@ def about_html(ctx: Context) -> str:
     paragraphs = "\n".join(
         f"<p>{ctx.prose(text, 'content/site.toml')}</p>" for text in ctx.site["copy"]["about"]
     )
-    return section("about", "About", paragraphs + "\n" + career_html(ctx.site))
+    heading = ctx.site_heading("about", "About")
+    return section("about", heading, paragraphs + "\n" + career_html(ctx.site))
 
 
 def contact_html(ctx: Context) -> str:
     items = "".join(f"<li>{item}</li>" for item in contact_links(ctx))
-    return section("contact", "Contact", f"<ul>{items}</ul>")
+    return section("contact", ctx.site_heading("contact", "Contact"), f"<ul>{items}</ul>")
 
 
 def index_page(ctx: Context) -> str:

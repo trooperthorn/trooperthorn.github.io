@@ -23,6 +23,11 @@ from sitelib.render import (
     status_html,
 )
 
+EVIDENCE_HEADING = "Every count comes from the repository at the pinned commit"
+IMAGES_HEADING = "Screenshots are reviewed before they are published"
+CREDIT_HEADING = "Other copyright holders are credited here"
+CODE_HEADING = "The code and tests are public at the pinned commit"
+
 
 def as_dict(value: object) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
@@ -138,6 +143,10 @@ def header_html(ctx: Context, slug: str, project: Project) -> str:
     )
 
 
+def project_heading(ctx: Context, slug: str, project: Project, key: str, default: str) -> str:
+    return ctx.heading(project.get("headings"), key, default, content.project_file(slug))
+
+
 def text_section(ctx: Context, slug: str, heading: str, items: list[str] | str, ident: str) -> str:
     file = content.project_file(slug)
     if isinstance(items, str):
@@ -153,7 +162,8 @@ def claims_section(ctx: Context, slug: str, project: Project) -> str:
         return ""
     items = "\n".join(claim_item(ctx, slug, project, c) for c in claims)
     inner = f'<ul class="claims">\n{items}\n</ul>'
-    return section("claims", "Security claims", inner)
+    heading = project_heading(ctx, slug, project, "claims", "Security claims")
+    return section("claims", heading, inner)
 
 
 def tests_line(facts: dict[str, Any]) -> str:
@@ -214,7 +224,8 @@ def release_assets_html(facts: dict[str, Any], repo_ref: str) -> tuple[str, str]
     return f"<ul>{listing}</ul>", command
 
 
-def evidence_html(ctx: Context, project: Project) -> str:
+def evidence_html(ctx: Context, slug: str, project: Project) -> str:
+    heading = project_heading(ctx, slug, project, "evidence", EVIDENCE_HEADING)
     facts = repo_facts(ctx, project)
     coverage = facts.get("coverage_gate")
     gate = f"{num(coverage)}% minimum" if is_count(coverage) else "None declared."
@@ -232,19 +243,21 @@ def evidence_html(ctx: Context, project: Project) -> str:
         rows.append(("Commit authorship", authorship_line(facts)))
     items = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
     return (
-        f'<section id="evidence" aria-labelledby="evidence-h">\n<h2 id="evidence-h">Evidence</h2>\n'
+        f'<section id="evidence" aria-labelledby="evidence-h">\n'
+        f'<h2 id="evidence-h">{heading}</h2>\n'
         f"<dl>{items}</dl>\n{command}\n</section>"
     )
 
 
-def decisions_html(ctx: Context, project: Project) -> str:
+def decisions_html(ctx: Context, slug: str, project: Project) -> str:
     items = "".join(
         f"<li>{link(blob_url(ctx, project, d['path'], d.get('anchor')), esc(d['label']))}</li>"
         for d in project.get("decisions", [])
     )
     if not items:
         return ""
-    return section("decisions", "Decisions", f"<ul>{items}</ul>")
+    heading = project_heading(ctx, slug, project, "decisions", "Decisions")
+    return section("decisions", heading, f"<ul>{items}</ul>")
 
 
 def images_html(project: Project) -> str:
@@ -256,7 +269,7 @@ def images_html(project: Project) -> str:
     )
     if not figures:
         return ""
-    return section("images", "Screenshots", figures)
+    return section("images", IMAGES_HEADING, figures)
 
 
 def credit_html(ctx: Context, project: Project) -> str:
@@ -269,7 +282,7 @@ def credit_html(ctx: Context, project: Project) -> str:
         return ""
     items = "".join(f"<li>{esc(h)}</li>" for h in holders)
     note = "<p>Copyright holders other than the author of this site:</p>"
-    return section("credit", "Credit", f"{note}<ul>{items}</ul>")
+    return section("credit", CREDIT_HEADING, f"{note}<ul>{items}</ul>")
 
 
 def read_code_html(ctx: Context, project: Project) -> str:
@@ -278,19 +291,28 @@ def read_code_html(ctx: Context, project: Project) -> str:
         f"<li>{link(blob_url(ctx, project, d['path']), esc(d['label']))}</li>"
         for d in project.get("docs", [])
     ]
-    return section("code", "Read the code", "<ul>" + "".join(items) + "</ul>")
+    return section("code", CODE_HEADING, "<ul>" + "".join(items) + "</ul>")
 
 
 def project_page(ctx: Context, slug: str, project: Project) -> str:
     """The full page for one featured project."""
     parts = [
         header_html(ctx, slug, project),
-        text_section(ctx, slug, "The problem", project["problem"], "problem"),
-        text_section(ctx, slug, "What I built", project["built"], "built"),
+        text_section(
+            ctx, slug, project_heading(ctx, slug, project, "problem", "The problem"),
+            project["problem"], "problem",
+        ),
+        text_section(
+            ctx, slug, project_heading(ctx, slug, project, "built", "What I built"),
+            project["built"], "built",
+        ),
         claims_section(ctx, slug, project),
-        text_section(ctx, slug, "Known limits", project["known_limits"], "limits"),
-        evidence_html(ctx, project),
-        decisions_html(ctx, project),
+        text_section(
+            ctx, slug, project_heading(ctx, slug, project, "limits", "Known limits"),
+            project["known_limits"], "limits",
+        ),
+        evidence_html(ctx, slug, project),
+        decisions_html(ctx, slug, project),
         images_html(project),
         credit_html(ctx, project),
         read_code_html(ctx, project),

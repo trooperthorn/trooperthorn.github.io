@@ -85,6 +85,12 @@ class RuleFixtureTest(PreCase):
         self.assertEqual(len(lines), 1)
         self.assertIn("117", lines[0])
 
+    def test_bare_number_in_heading(self):
+        heading = '\n[headings]\nclaims = "Ran 117 checks"\n\n[[transports]]'
+        self.edit(DEMO, "\n[[transports]]", heading)
+        lines = self.assert_only("BARE-NUMBER")
+        self.assertIn("117", lines[0])
+
     def test_malformed_token(self):
         self.edit(DEMO, "{n:ha_int_demo.tests.functions}", "{n:ha_int_demo.tests.functions }")
         lines = self.assert_only("TOKEN")

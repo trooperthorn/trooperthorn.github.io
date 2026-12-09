@@ -153,6 +153,39 @@ class SchemaViolationTest(ContentCase):
             self.assertIsNotNone(path_error(bad), bad)
 
 
+class HeadingsSchemaTest(ContentCase):
+    P = "content/projects/demo-panel.toml"
+
+    def test_valid_headings_tables_load(self):
+        data, problems = load_content(self.root)
+        self.assertEqual(problems, [])
+        self.assertIn("problem", data["projects"]["demo-panel"]["headings"])
+        self.assertIn("work", data["site"]["headings"])
+
+    def test_unknown_project_key(self):
+        self.edit(self.P, "[headings]\n", '[headings]\nsummary = "x"\n')
+        self.assert_one_schema("demo-panel.toml")
+
+    def test_unknown_site_key(self):
+        self.edit("content/site.toml", "[headings]\n", '[headings]\nmethod = "x"\n')
+        self.assert_one_schema("site.toml")
+
+    def test_non_string_value(self):
+        self.edit(self.P, "[headings]\n", "[headings]\nevidence = 5\n")
+        self.assert_one_schema("demo-panel.toml")
+
+    def test_link_in_heading(self):
+        link = "[Docs](https://github.com/trooperthorn/ha_int_demo)"
+        self.edit(self.P, "[headings]\n", f'[headings]\nevidence = "See {link}"\n')
+        self.assert_one_schema("demo-panel.toml")
+
+    def test_headings_are_prose_fields(self):
+        data, _ = load_content(self.root)
+        fields = {(f, p) for f, p, _ in prose_fields(data["site"], data["projects"])}
+        self.assertIn(("content/site.toml", "headings.work"), fields)
+        self.assertIn(("content/projects/demo-panel.toml", "headings.problem"), fields)
+
+
 class ProseFieldsTest(ContentCase):
     def test_covers_every_prose_field(self):
         data, _ = load_content(self.root)
@@ -165,6 +198,11 @@ class ProseFieldsTest(ContentCase):
             (site, "copy.about[0]"),
             (site, "copy.about[1]"),
             (site, "copy.method[0]"),
+            (site, "headings.work"),
+            (site, "headings.about"),
+            (panel, "headings.problem"),
+            (panel, "headings.claims"),
+            (panel, "headings.limits"),
             (panel, "summary"),
             (panel, "problem"),
             (panel, "why"),

@@ -28,10 +28,11 @@ EXCLUDE_REASONS = frozenset(
 )  # fmt: skip
 
 SLUG_RE = re.compile(r"[a-z0-9-]+")
+LINK_RE = re.compile(r"\[[^\]]*\]\([^)]*\)")
 REPO_RE = re.compile(r"[A-Za-z0-9._-]+")
 DRIVE_RE = re.compile(r"^[A-Za-z]:")
 
-# A kind is a name ("str", "int", "bool", "strlist", "path", "pathlist", "rank"),
+# A kind is a name ("str", "int", "bool", "strlist", "path", "pathlist", "rank", "heading"),
 # ("enum", set), ("table", spec) or ("tables", spec). A spec maps key to (kind, required).
 Spec = dict[str, tuple[Any, bool]]
 
@@ -69,6 +70,13 @@ _IMAGE: Spec = {
     "sha256": ("str", True),
     "reviewed": ("bool", True),
 }
+_PROJECT_HEADINGS: Spec = {
+    key: ("heading", False)
+    for key in ("problem", "built", "claims", "limits", "decisions", "evidence")
+}
+_SITE_HEADINGS: Spec = {
+    key: ("heading", False) for key in ("work", "claims", "how", "everything", "about", "contact")
+}
 PROJECT_SPEC: Spec = {
     "repo": ("reponame", True),
     "title": ("str", True),
@@ -89,6 +97,7 @@ PROJECT_SPEC: Spec = {
     "promote": (("table", _PROMOTE), False),
     "probe": (("tables", _PROBE), False),
     "claim": (("tables", _CLAIM), False),
+    "headings": (("table", _PROJECT_HEADINGS), False),
     "image": (("tables", _IMAGE), False),
 }
 SITE_SPEC: Spec = {
@@ -119,6 +128,7 @@ SITE_SPEC: Spec = {
         ),
         True,
     ),
+    "headings": (("table", _SITE_HEADINGS), False),
     "career": (
         (
             "tables",
@@ -171,6 +181,10 @@ def _check_value(value: Any, kind: Any, where: str) -> list[str]:
         return _check_composite(value, kind, where)
     if kind == "str":
         return [] if isinstance(value, str) and value else [f"{where} must be a non-empty string"]
+    if kind == "heading":
+        if not isinstance(value, str) or not value:
+            return [f"{where} must be a non-empty string"]
+        return [f"{where} must not contain a link"] if LINK_RE.search(value) else []
     if kind == "int":
         return [] if _is_int(value) else [f"{where} must be an integer"]
     if kind == "rank":
@@ -340,11 +354,13 @@ def _strings(file: str, field: str, value: Any) -> Iterator[tuple[str, str, str]
 
 
 def _site_prose(site: Any) -> Iterator[tuple[str, str, str]]:
-    copy = site.get("copy") if isinstance(site, dict) else None
-    if not isinstance(copy, dict):
+    if not isinstance(site, dict):
         return
-    for key, value in sorted(copy.items()):
-        yield from _strings("content/site.toml", f"copy.{key}", value)
+    for table in ("copy", "headings"):
+        values = site.get(table)
+        if isinstance(values, dict):
+            for key, value in sorted(values.items()):
+                yield from _strings("content/site.toml", f"{table}.{key}", value)
 
 
 def _project_prose(slug: str, project: Any) -> Iterator[tuple[str, str, str]]:
@@ -353,6 +369,10 @@ def _project_prose(slug: str, project: Any) -> Iterator[tuple[str, str, str]]:
     file = project_file(slug)
     for key in ("summary", "problem", "why", "built", "known_limits"):
         yield from _strings(file, key, project.get(key))
+    headings = project.get("headings")
+    if isinstance(headings, dict):
+        for key, value in sorted(headings.items()):
+            yield from _strings(file, f"headings.{key}", value)
     claims = project.get("claim")
     for index, claim in enumerate(claims if isinstance(claims, list) else []):
         if isinstance(claim, dict):

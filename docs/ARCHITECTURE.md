@@ -108,6 +108,10 @@ how_i_build = "..."            # AI and process paragraph
 about = ["paragraph", "..."]
 method = ["paragraph", "..."]  # method.html intro
 
+[headings]                     # optional statement headings, all keys optional
+work = "..."                   # keys: work, claims, how, everything, about, contact
+                               # (defaults: the current section labels)
+
 [[career]]                     # self-reported; the only place number words and
 role = "..."                   # bare numbers are allowed outside tokens
 org = "..."
@@ -142,6 +146,18 @@ The file stem is the slug (lower-case letters, digits, dashes).
 | `probe` | list of table | no | Derived counts; see below. |
 | `claim` | list of table | no | Security claims; see below. |
 | `image` | list of table | no | `{path, alt, sha256, reviewed}` reviewed screenshots. |
+| `headings` | table | no | Statement headings for the section `<h2>`s; see below. |
+
+`[headings]` (project) takes optional string keys `problem`, `built`, `claims`,
+`limits`, `decisions` and `evidence`; `[headings]` in `site.toml` takes `work`,
+`claims`, `how`, `everything`, `about` and `contact`. Unknown keys and non-string
+values are `SCHEMA` problems, and so is a link in a heading. A heading is prose: it
+may hold `{n:...}` tokens and `code`, is rendered through the prose markup, and is
+checked by the bare-number and em dash rules like any prose field. A section uses
+its content heading when present, otherwise its current label. Section ids and
+`<h2>` ids do not change. The fixed headings (security and method pages, and the
+project Evidence, Screenshots, Credit and Read the code sections) are sentence-case
+statements written in `render_policy.py` and `render_project.py`.
 
 Transport kinds: `serial`, `ble`, `lan_tcp`, `lan_udp`, `cloud_https`,
 `internal`. `to` is the far end (for example "Elk-M1 panel"). `aux = true` marks
