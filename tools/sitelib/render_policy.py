@@ -193,15 +193,24 @@ def verify_html(ctx: Context) -> str:
     repo = f"{person['handle']}/{person['site_repo']}"
     site_url = person["site_url"].rstrip("/")
     commands = (
-        f"curl -sO {site_url}/SHA256SUMS\n"
+        f"curl -fsSO {site_url}/SHA256SUMS\n"
         f"gh attestation verify SHA256SUMS --repo {repo} \\\n"
-        f"  --signer-workflow {repo}/.github/workflows/deploy.yml\n"
+        f"  --signer-workflow {repo}/.github/workflows/deploy.yml \\\n"
+        "  --source-ref refs/heads/main \\\n"
+        "  --deny-self-hosted-runners\n"
+        "awk '{print $2}' SHA256SUMS | while read -r f; do\n"
+        f'  curl -fsS --create-dirs -o "$f" "{site_url}/$f"\n'
+        "done\n"
         "sha256sum -c SHA256SUMS"
     )
     text = (
         "<p>The file <code>SHA256SUMS</code> lists the hash of every other file on the site and "
-        "carries a build provenance attestation. Download it, verify the attestation, then check "
-        "the files against it.</p>"
+        "carries a build provenance attestation. Download it, verify the attestation, fetch "
+        "every file it lists, then check the files against it.</p>\n"
+        "<p>Run the commands in an empty folder with a signed-in <code>gh</code> CLI. A pass "
+        "proves these bytes came from <code>deploy.yml</code> on the <code>main</code> branch, "
+        "built on GitHub-hosted runners. It does not prove that the prose is true; the claims "
+        "register covers that.</p>"
     )
     limits = (
         "<p>GitHub Pages sends no custom response headers, so the Content Security Policy is "

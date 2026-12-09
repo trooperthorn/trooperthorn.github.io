@@ -397,6 +397,21 @@ class ContentTest(SiteCase):
         self.build_ok()
         self.assertIn("No threat models are published yet.", self.read("security.html"))
 
+    def test_verify_recipe_fetches_listed_files_before_checking(self):
+        self.build_ok()
+        page = self.read("method.html")
+        self.assertIn("while read -r f", page)
+        self.assertLess(page.index("while read -r f"), page.index("sha256sum -c SHA256SUMS"))
+        self.assertLess(
+            page.index("gh attestation verify"), page.index("while read -r f")
+        )
+
+    def test_verify_recipe_pins_source_ref(self):
+        self.build_ok()
+        page = self.read("method.html")
+        self.assertIn("--source-ref refs/heads/main", page)
+        self.assertIn("--deny-self-hosted-runners", page)
+
     def test_method_page_has_verification_commands_and_authorship(self):
         self.build_ok()
         page = self.read("method.html")

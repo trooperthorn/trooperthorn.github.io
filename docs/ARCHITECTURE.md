@@ -827,10 +827,16 @@ stylesheets, favicon.
   Fixed headings that describe content fall back to a neutral label when the section
   is empty: "Repository controls", "Threat models" and "Claims register".
 - **method.html**: how facts are collected and counted, authorship totals,
-  the selection rule, how to verify the site: `curl -sO` the `SHA256SUMS` file,
-  `gh attestation verify SHA256SUMS --repo trooperthorn/trooperthorn.github.io
-  --signer-workflow trooperthorn/trooperthorn.github.io/.github/workflows/deploy.yml`,
-  then `sha256sum -c`. States GitHub Pages limits: no response headers, so no
+  the selection rule, how to verify the site. The recipe is built in
+  `render_policy.verify_html` from `person` in site.toml: `curl -fsSO` the
+  `SHA256SUMS` file, `gh attestation verify SHA256SUMS --repo <handle>/<site_repo>`
+  pinned with `--signer-workflow <repo>/.github/workflows/deploy.yml`,
+  `--source-ref refs/heads/main` and `--deny-self-hosted-runners`, then a loop
+  that fetches every file `SHA256SUMS` lists (`awk` and `curl --create-dirs`),
+  and only then `sha256sum -c SHA256SUMS`. Two sentences say to run it in an empty
+  folder with a signed-in `gh` CLI and that a pass proves the bytes came from
+  deploy.yml on main on GitHub-hosted runners, not that the prose is true.
+  States GitHub Pages limits: no response headers, so no
   `frame-ancestors`.
 - **404.html**: root-absolute links only (Pages serves it at any depth).
 
