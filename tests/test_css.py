@@ -1,0 +1,72 @@
+"""Static stylesheet contract: tokens, theme blocks and contrast on both grounds."""
+
+import re
+import unittest
+from pathlib import Path
+
+from sitelib import assets
+
+CSS = (Path(__file__).resolve().parent.parent / "static" / "site.css").read_text(encoding="utf-8")
+
+LIGHT = {
+    "bg": "#ffffff", "ink": "#141414", "muted": "#5c5c5c", "link": "#0a3d8f",
+    "boundary": "#c8102e", "rule-strong": "#767676", "rule": "#dcdcdc", "surface": "#f4f4f4",
+    "status-enforced": "#0b5a2a", "status-best_effort": "#00707f",
+    "status-cosmetic": "#6a35b0", "status-advisory": "#7a5c00",
+    "status-intent": "#3a3f4a", "status-unverified": "#9a0f66",
+}
+DARK = {
+    "bg": "#111111", "ink": "#ededed", "muted": "#a8a8a8", "link": "#8db4ff",
+    "boundary": "#ff5c66", "rule-strong": "#808080", "rule": "#2e2e2e", "surface": "#1b1b1b",
+    "status-enforced": "#6fcf8a", "status-best_effort": "#4fc3d6",
+    "status-cosmetic": "#bfa2f5", "status-advisory": "#e0bd55",
+    "status-intent": "#c8ccd4", "status-unverified": "#ff8fc8",
+}
+TEXT = ("ink", "muted", "link", *[n for n in LIGHT if n.startswith("status-")])
+GRAPHIC = ("boundary", "rule-strong")
+
+
+def media_blocks(css: str) -> list[tuple[str, str]]:
+    """Return (prelude, body) for each top-level @media block."""
+    blocks = []
+    for match in re.finditer(r"@media([^{]*)\{", css):
+        end = assets._matching_brace(css, match.end() - 1)
+        blocks.append((match.group(1).strip(), css[match.end() : end]))
+    return blocks
+
+
+class SiteCssTest(unittest.TestCase):
+    def setUp(self):
+        stripped = assets._COMMENT.sub("", CSS)
+        light_css, dark_css = assets._split_dark(stripped)
+        self.dark_css = dark_css
+        self.light = assets._properties(light_css)
+        self.dark = assets._properties(dark_css or "")
+
+    def test_one_dark_block_and_no_other_root_in_media(self):
+        blocks = media_blocks(assets._COMMENT.sub("", CSS))
+        dark = [b for b in blocks if re.search(r"prefers-color-scheme\s*:\s*dark", b[0])]
+        self.assertEqual(len(dark), 1)
+        self.assertEqual(len(re.findall(r":root", dark[0][1])), 1)
+        for prelude, body in blocks:
+            if (prelude, body) != dark[0]:
+                self.assertNotIn(":root", body, prelude)
+
+    def test_tokens_have_exact_values(self):
+        for name, value in LIGHT.items():
+            self.assertEqual(self.light.get(name), value, f"light --{name}")
+        for name, value in DARK.items():
+            self.assertEqual(self.dark.get(name), value, f"dark --{name}")
+
+    def test_contrast_on_bg_and_surface(self):
+        for theme, props in (("light", self.light), ("dark", self.dark)):
+            for ground in ("bg", "surface"):
+                back = assets.parse_color(props[ground])
+                for names, minimum in ((TEXT, 4.5), (GRAPHIC, 3.0)):
+                    for name in names:
+                        ratio = assets.contrast_ratio(assets.parse_color(props[name]), back)
+                        self.assertGreaterEqual(ratio, minimum, f"{theme} --{name} on --{ground}")
+
+
+if __name__ == "__main__":
+    unittest.main()

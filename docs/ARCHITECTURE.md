@@ -787,8 +787,13 @@ Implemented in `sitelib/diagram.py`:
 
 - Ground pure white, dark theme near-black; near-black ink; one muted ink;
   hairline rules; one deep link colour; the trust-boundary red as the single
-  sharp accent. Status colours each pair with a word and a shape so colour is
-  never the only signal. Theme follows `prefers-color-scheme`.
+  sharp accent. Red is reserved for the trust boundary and no status uses it.
+  Status colours each pair with a word and a shape so colour is never the only
+  signal. Theme follows `prefers-color-scheme`. `--rule` (row separators) and
+  `--surface` (code blocks) are intentionally not gated by CONTRAST; `--rule-strong`
+  draws structural lines. The root font size steps from 100% to 106.25% at
+  `min-width: 64rem`. `tests/test_css.py` pins every token and checks contrast on
+  both `--bg` and `--surface`.
 - Type: IBM Plex Sans (`@ibm/plex-sans-variable` 1.0.0, one variable roman file,
   `IBMPlexSansVar-Roman-Latin1.woff2`, weights 100 to 700, widths 85% to 100%) and
   IBM Plex Mono (`@ibm/plex-mono` 2.5.0, `IBMPlexMono-Regular-Latin1.woff2`, weight
