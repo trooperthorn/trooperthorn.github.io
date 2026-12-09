@@ -60,6 +60,13 @@ class SiteCssTest(unittest.TestCase):
         for match in re.finditer(r"([^{}]*\.status[^{}]*)\{([^}]*)\}", css):
             self.assertNotIn("background", match.group(2), match.group(1))
 
+    def test_matrix_marks_are_drawn_with_borders_not_backgrounds(self):
+        css = assets._COMMENT.sub("", CSS)
+        rules = re.findall(r"([^{}]*\.matrix td[^{}]*\.ctl-[^{}]*)\{([^}]*)\}", css)
+        self.assertTrue(rules)
+        for selector, body in rules:
+            self.assertNotIn("background", body, selector)
+
     def test_hero_two_track_grid_only_inside_80rem_media_query(self):
         css = assets._COMMENT.sub("", CSS)
         wide = [b for p, b in media_blocks(css) if re.fullmatch(r"\(min-width:\s*80rem\)", p)]

@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import json
+import re
 import shutil
 import tempfile
 import unittest
@@ -231,6 +232,30 @@ class ContentTest(SiteCase):
         self.assertIn("Unverified", page)
         threats = page.split('id="threat-models-h"')[1].split("</section>")[0]
         self.assertIn(">Threat model</a>", threats)
+
+    def test_security_sections_are_in_reading_order(self):
+        self.build_ok()
+        page = self.read("security.html")
+        marks = (
+            'id="top"',
+            'id="statuses"',
+            'class="security-diagram"',
+            'id="register"',
+            'id="threat-models"',
+            'id="controls"',
+        )
+        positions = [page.index(m) for m in marks]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_every_matrix_cell_has_exactly_one_control_class(self):
+        self.build_ok()
+        page = self.read("security.html")
+        body = page.split('<table class="matrix">')[1].split("</table>")[0]
+        cells = re.findall(r"<td([^>]*)>", body)
+        self.assertTrue(cells)
+        for attrs in cells:
+            classes = re.search(r'class="([^"]*)"', attrs).group(1).split()
+            self.assertEqual(len(set(classes) & {"ctl-yes", "ctl-no", "ctl-na"}), 1, attrs)
 
     def test_status_html_uses_fallback_glyph_and_class_for_every_status(self):
         glyphs = {

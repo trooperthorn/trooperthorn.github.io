@@ -792,9 +792,17 @@ stylesheets, favicon.
   above its `dd`. Evidence is `<dl class="spec">` (`dt` 10rem) with release assets as
   `<ul class="assets">`. Prose sections keep a 68ch column with muted disc markers,
   and reviewed screenshots are full-width figures with a muted caption.
-- **security.html**: status definitions, the full diagram and its text table,
-  the claims register grouped by control family, the threat-model index, and the
-  controls matrix as an HTML table (symbol plus visually hidden text per cell).
+- **security.html**: H1 and intro, status definitions (`dl.legend`: 4 columns of
+  10rem, 1fr, 10rem, 1fr from 64rem, 2 columns from 40rem, stacked below, strong rules
+  top and bottom only), the full diagram and its text table, the claims register
+  grouped by control family (each `h3` has a strong top rule; rows carry the evidence
+  scope line), the threat-model index (`ul.threats`, project name in weight 600 then the
+  linked document title), and the controls matrix. Each matrix `td` has one of
+  `ctl-yes`, `ctl-no`, `ctl-na`; CSS hides the glyph span and draws the mark with
+  borders only (check, cross, dash), and the visually hidden Yes, No or Not applicable
+  text stays. The matrix is `table-layout: fixed` (name column 7rem, control columns
+  1.5rem, so it fits 328px), has a sticky header and a strong rule every fifth row.
+  48rem is a matrix-only breakpoint: below it the control column headers turn vertical.
 - **method.html**: how facts are collected and counted, authorship totals,
   the selection rule, how to verify the site: `curl -sO` the `SHA256SUMS` file,
   `gh attestation verify SHA256SUMS --repo trooperthorn/trooperthorn.github.io

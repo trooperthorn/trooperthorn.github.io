@@ -234,7 +234,6 @@ th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.6rem; }
 thead th { border-bottom: 1px solid var(--rule-strong); }
 tbody th, tbody td { border-bottom: 1px solid var(--rule); }
 table.stack td:last-child { font-size: 0.8125rem; line-height: 1.4; color: var(--muted); }
-.matrix td { text-align: center; }
 
 @media (max-width: 40rem) {
   table.stack, table.stack tbody, table.stack tr, table.stack th, table.stack td { display: block; width: 100%; }
@@ -315,3 +314,40 @@ dl.spec dd ul.assets { list-style: none; margin: 0; padding: 0; font-family: var
 .edge-hacs .edge-line, .edge-attested .edge-line { stroke-width: 1.5; stroke-dasharray: 3 3; }
 .edge-attested .edge-line { stroke-dasharray: none; stroke-width: 2; }
 .diagram-table { margin-top: 0.5rem; }
+
+/* Security page: status legend, register, threat models, controls matrix. */
+dl.legend { display: grid; grid-template-columns: minmax(0, 1fr); margin: 1rem 0 0; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
+dl.legend dt { margin: 0; padding: 0.5rem 0 0; }
+dl.legend dd { margin: 0; padding: 0 0 0.5rem; font-size: 0.9375rem; line-height: 1.45; }
+@media (min-width: 40rem) {
+  dl.legend { grid-template-columns: 10rem minmax(0, 1fr); column-gap: 1rem; }
+  dl.legend dt, dl.legend dd { padding-block: 0.5rem; }
+}
+@media (min-width: 64rem) {
+  dl.legend { grid-template-columns: 10rem minmax(0, 1fr) 10rem minmax(0, 1fr); column-gap: 1.5rem; }
+}
+#register h3 { margin: 1.5rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--rule-strong); }
+#register .claims { margin-top: 0.5rem; border-top: 0; }
+#register .claims > li:first-child { border-top: 0; }
+ul.threats { list-style: none; margin: 1rem 0 0; padding: 0; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
+ul.threats > li { padding: 0.5rem 0; border-top: 1px solid var(--rule); }
+ul.threats > li:first-child { border-top: 0; }
+ul.threats .project-name { font-weight: 600; margin-right: 0.5rem; }
+
+.matrix { table-layout: fixed; width: 100%; }
+.matrix th, .matrix td { padding: 0.25rem 0; }
+.matrix thead th { position: sticky; top: 0; background: var(--bg); }
+.matrix thead th:first-child, .matrix tbody th { width: 7rem; padding-right: 0.5rem; overflow-wrap: anywhere; }
+.matrix thead th:not(:first-child), .matrix td { width: 1.5rem; text-align: center; }
+.matrix tbody tr:nth-child(5n) th, .matrix tbody tr:nth-child(5n) td { border-bottom: 1px solid var(--rule-strong); }
+.matrix td > [aria-hidden] { display: none; }
+.matrix td::before, .matrix td::after { content: none; }
+.matrix td.ctl-yes::before { content: ''; display: inline-block; box-sizing: content-box; width: .35em; height: .7em; border-right: .15em solid var(--ink); border-bottom: .15em solid var(--ink); transform: rotate(45deg); vertical-align: .1em; }
+.matrix td.ctl-no { position: relative; }
+.matrix td.ctl-no::before, .matrix td.ctl-no::after { content: ''; position: absolute; left: 50%; top: 50%; width: .8em; height: 0; margin-left: -.4em; border-top: .15em solid var(--muted); }
+.matrix td.ctl-no::before { transform: rotate(45deg); }
+.matrix td.ctl-no::after { transform: rotate(-45deg); }
+.matrix td.ctl-na::before { content: ''; display: inline-block; width: .6em; height: 0; border-top: 1px solid var(--rule-strong); vertical-align: .3em; }
+@media (max-width: 48rem) {
+  .matrix thead th:not(:first-child) { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; max-block-size: 11rem; text-align: left; vertical-align: bottom; }
+}

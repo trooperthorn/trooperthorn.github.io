@@ -44,7 +44,7 @@ def definitions_html() -> str:
         for key, (label, symbol, text) in STATUS_INFO.items()
     )
     heading = "Each status defines what a claim does and does not guarantee"
-    return section("statuses", heading, f"<dl>{items}</dl>")
+    return section("statuses", heading, f'<dl class="legend">{items}</dl>')
 
 
 def register_html(ctx: Context) -> str:
@@ -75,24 +75,25 @@ def threat_models(ctx: Context) -> list[tuple[Project, dict[str, Any]]]:
 
 def threat_html(ctx: Context) -> str:
     items = "".join(
-        f"<li>{esc(project['title'])}: "
+        f'<li><span class="project-name">{esc(project["title"])}</span> '
         f"{link(blob_url(ctx, project, doc['path']), esc(doc['label']))}</li>"
         for project, doc in threat_models(ctx)
     )
-    inner = f"<ul>{items}</ul>" if items else "<p>No threat models are published yet.</p>"
+    empty = "<p>No threat models are published yet.</p>"
+    inner = f'<ul class="threats">{items}</ul>' if items else empty
     heading = "Threat models are linked from the projects that publish them"
     return section("threat-models", heading, inner)
 
 
 def matrix_cell(value: object) -> str:
     if value is True:
-        symbol, word = "✓", "Yes"
+        symbol, word, cls = "✓", "Yes", "ctl-yes"
     elif value is False:
-        symbol, word = "✗", "No"
+        symbol, word, cls = "✗", "No", "ctl-no"
     else:
-        symbol, word = "–", "Not applicable"
+        symbol, word, cls = "–", "Not applicable", "ctl-na"
     hidden = f'<span class="visually-hidden">{word}</span>'
-    return f'<td><span aria-hidden="true">{symbol}</span>{hidden}</td>'
+    return f'<td class="{cls}"><span aria-hidden="true">{symbol}</span>{hidden}</td>'
 
 
 def matrix_html(ctx: Context) -> str:
@@ -116,14 +117,19 @@ def matrix_html(ctx: Context) -> str:
 
 
 def security_page(ctx: Context) -> str:
-    figure = f'<div class="security-diagram">{diagram_html(ctx, "all")}</div>'
+    figure = (
+        '<section class="security-diagram" aria-label="Trust boundary diagram">\n'
+        f'{diagram_html(ctx, "all")}\n</section>'
+    )
     intro = (
         '<section aria-labelledby="top">\n<h1 id="top">Security claims and their evidence</h1>\n'
         "<p>Each claim has one status. A claim is marked Enforced only when a code path and a "
         "named test both resolve at the pinned commit; everything else says what it is not.</p>\n"
-        f"{figure}\n</section>"
+        "</section>"
     )
-    parts = [intro, definitions_html(), register_html(ctx), threat_html(ctx), matrix_html(ctx)]
+    parts = [
+        intro, definitions_html(), figure, register_html(ctx), threat_html(ctx), matrix_html(ctx),
+    ]  # fmt: skip
     description = "Security claims for each project, with their status, code, tests and controls."
     return page(
         ctx, "Security claims and evidence", esc(description), "/security.html", "\n".join(parts)
