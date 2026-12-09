@@ -969,6 +969,23 @@ class HomeLayoutTest(SiteCase):
             index,
         )
 
+    def test_same_as_only_inside_person_scope(self):
+        index = self.with_github_and_focus()
+        hero_end = index.index("</section>", index.index('class="hero"'))
+        contact = index[index.index('id="contact"'):]
+        self.assertEqual(index[:hero_end].count('itemprop="sameAs"'), 2)
+        self.assertNotIn("sameAs", index[hero_end:])
+        self.assertIn('rel="me"', contact)
+        self.assertEqual(contact.count('rel="me"'), 2)
+
+    def test_no_script_elements_anywhere(self):
+        self.with_github_and_focus()
+        self.assertEqual(check.run_post(self.root, strict=True), [])
+        for path in self.html_files():
+            text = path.read_text(encoding="utf-8").lower()
+            self.assertNotIn("<script", text, path.name)
+            self.assertNotIn("application/ld+json", text, path.name)
+
     def test_no_rel_me_link_in_head(self):
         index = self.with_github_and_focus()
         head = index[: index.index("</head>")]

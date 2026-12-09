@@ -6,6 +6,7 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
+from sitelib import markup
 from sitelib.problems import Problem
 
 RULE = "SCHEMA"
@@ -293,7 +294,19 @@ def _tier_errors(project: dict[str, Any]) -> list[str]:
 
 
 def _site_errors(site: dict[str, Any]) -> list[str]:
-    return _missing_headings(site.get("headings"), SITE_HEADING_KEYS, "site.toml")
+    errors = _missing_headings(site.get("headings"), SITE_HEADING_KEYS, "site.toml")
+    contact = site.get("contact")
+    github = contact.get("github") if isinstance(contact, dict) else None
+    if isinstance(github, str) and not (
+        github.startswith("https://")
+        and markup.link_allowed(github)
+        and not any(ch.isspace() or ord(ch) < 32 for ch in github)
+    ):
+        errors.append(
+            "contact.github must be an allowed https GitHub profile URL "
+            "with a trailing slash, such as https://github.com/<handle>/"
+        )
+    return errors
 
 
 def _read_toml(path: Path, rel: str, problems: list[Problem]) -> dict[str, Any] | None:

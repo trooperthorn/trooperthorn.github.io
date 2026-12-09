@@ -364,18 +364,21 @@ def fact_lines(ctx: Context) -> list[str]:
     return [line for line in lines if line]
 
 
-def contact_links(ctx: Context) -> list[str]:
+def contact_links(ctx: Context, same_as: bool = True) -> list[str]:
+    """Contact anchors; sameAs is only valid inside the Person scope, so the contact
+    section (outside it) passes same_as=False and keeps rel="me" only."""
+    prop = ' itemprop="sameAs"' if same_as else ""
     contact = ctx.site["contact"]
     linkedin, email = contact["linkedin"], contact["email"]
     if linkedin.startswith("https://www.linkedin.com/"):
-        first = f'<a class="button" href="{esc(linkedin)}" rel="me" itemprop="sameAs">LinkedIn</a>'
+        first = f'<a class="button" href="{esc(linkedin)}" rel="me"{prop}>LinkedIn</a>'
     else:
         first = f"LinkedIn: {esc(linkedin)}"
     second = f'<a href="mailto:{esc(email)}">{esc(email)}</a>' if "@" in email else esc(email)
     items = [first, second]
     github = safe_url(contact.get("github"))
     if github:
-        items.append(f'<a href="{esc(github)}" rel="me" itemprop="sameAs">GitHub</a>')
+        items.append(f'<a href="{esc(github)}" rel="me"{prop}>GitHub</a>')
     return items
 
 
@@ -548,7 +551,7 @@ def about_html(ctx: Context) -> str:
 
 
 def contact_html(ctx: Context) -> str:
-    items = "".join(f"<li>{item}</li>" for item in contact_links(ctx))
+    items = "".join(f"<li>{item}</li>" for item in contact_links(ctx, same_as=False))
     return section("contact", ctx.site_heading("contact", "Contact"), f"<ul>{items}</ul>")
 
 

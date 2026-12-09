@@ -248,6 +248,16 @@ class HeadingsSchemaTest(ContentCase):
         self.assertEqual(problems, [])
         self.assertEqual(data["site"]["contact"]["github"], "https://github.com/trooperthorn/")
 
+    def test_contact_github_without_trailing_slash_is_a_schema_problem(self):
+        self.edit(
+            "content/site.toml",
+            'in/example"' + chr(10),
+            'in/example"' + chr(10) + 'github = "https://github.com/trooperthorn"' + chr(10),
+        )
+        _, problems = load_content(self.root)
+        self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
+        self.assertIn("contact.github", problems[0].message)
+
     def test_headings_are_prose_fields(self):
         data, _ = load_content(self.root)
         fields = {(f, p) for f, p, _ in prose_fields(data["site"], data["projects"])}
