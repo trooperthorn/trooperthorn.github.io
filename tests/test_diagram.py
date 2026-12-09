@@ -150,9 +150,7 @@ class SvgTest(unittest.TestCase):
         self.assertIn('viewBox="0 0 600 440"', diagram.render_svg(mdl, "wide"))
         narrow = diagram.render_svg(mdl, "narrow")
         self.assertRegex(narrow, r'viewBox="0 0 360 \d+"')
-        self.assertEqual(
-            re.search(r'viewBox="0 0 (\d+) (\d+)"', narrow).group(1), "360"
-        )
+        self.assertEqual(re.search(r'viewBox="0 0 (\d+) (\d+)"', narrow).group(1), "360")
 
     def test_accessible_name_and_role(self):
         for variant in ("wide", "narrow"):
@@ -186,7 +184,7 @@ class SvgTest(unittest.TestCase):
         self.assertNotIn("<script", html_text)
 
     def test_labels_are_escaped(self):
-        items = {"a": project(transports=[{"kind": "lan_tcp", "to": "<b>&\"x\"</b>"}])}
+        items = {"a": project(transports=[{"kind": "lan_tcp", "to": '<b>&"x"</b>'}])}
         html_text = diagram.diagram_html(diagram.model(items, facts(), "featured"))
         self.assertNotIn("<b>", html_text)
         self.assertIn("&lt;b&gt;", html_text)
@@ -215,7 +213,8 @@ class SvgTest(unittest.TestCase):
                 tuple(float(v) for v in m)
                 for m in re.findall(
                     r'class="dg-box" x="([\d.-]+)" y="([\d.-]+)" '
-                    r'width="([\d.-]+)" height="([\d.-]+)"', svg
+                    r'width="([\d.-]+)" height="([\d.-]+)"',
+                    svg,
                 )
             ]
             num = r"([\d.-]+)"
@@ -303,6 +302,18 @@ class ReachSummaryTest(unittest.TestCase):
         self.assertEqual(self.reach("internal"), "")
         self.assertEqual(self.reach(), "")
         self.assertEqual(diagram.reach_summary(project()), "")
+
+    def test_aux_transports_are_left_out(self):
+        transports = [
+            {"kind": "serial", "to": "x"},
+            {"kind": "lan_tcp", "to": "x", "aux": True},
+            {"kind": "cloud_https", "to": "x", "aux": True},
+        ]
+        self.assertEqual(diagram.reach_summary(project(transports=transports)), "devices (serial)")
+        transports[0]["aux"] = True
+        self.assertEqual(diagram.reach_summary(project(transports=transports)), "")
+        transports[1]["aux"] = False
+        self.assertEqual(diagram.reach_summary(project(transports=transports)), "LAN (TCP)")
 
 
 if __name__ == "__main__":

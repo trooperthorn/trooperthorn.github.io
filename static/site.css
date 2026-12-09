@@ -176,7 +176,7 @@ th { font-weight: 600; }
 .facts .mark { color: var(--muted); font-size: 0.875em; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
 a.button { display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem; border: 1px solid var(--ink); background: none; color: var(--ink); text-decoration: none; }
-a.button:hover, a.button:focus-visible { background: var(--ink); color: var(--bg); }
+a.button:hover, a.button:focus { background: var(--ink); color: var(--bg); }
 .hero-diagram { margin-top: 0.75rem; min-width: 0; }
 @media (min-width: 40rem) {
   .hero .role { font-size: 1.25rem; }

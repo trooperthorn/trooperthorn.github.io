@@ -722,10 +722,12 @@ the summary does not carry:
   with `ul.meta` as a 16rem rail of hairline-separated items, below it the items are inline
   with a U+00B7 drawn by `li + li::before`. `diagram.reach_summary(project)` builds the
   text "Reaches: devices (serial), LAN (TCP), vendor cloud (HTTPS)" from the declared
-  transports, grouped by zone in diagram order (devices, LAN, vendor cloud; the host
-  zone is omitted, so internal-only transports give no line), with kind words serial,
+  non-aux transports, grouped by zone in diagram order (devices, LAN, vendor cloud; the
+  host zone is omitted, so internal-only transports give no line; aux transports are
+  optional or companion-only paths and are never listed, so a project that declares no
+  network path is not shown as reaching one), with kind words serial,
   Bluetooth LE, TCP, UDP and HTTPS. Group tables keep the stack behaviour, with a 15rem
-  project column from 40rem up and a condensed Details column.
+  project column from 40.0625rem up (clear of the 40rem stacking query) and a condensed Details column.
 
 ### `tools/drift.py`
 

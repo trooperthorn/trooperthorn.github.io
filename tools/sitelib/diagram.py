@@ -139,15 +139,14 @@ REACH_WORDS = {
 def reach_summary(project: Project) -> str:
     """Where a project's declared transports reach, by zone in diagram order.
 
-    Internal transports and unknown kinds are left out; empty means nothing to show.
+    Internal transports, unknown kinds and aux transports (optional, off by default or
+    companion-only paths) are left out; empty means nothing to show.
     """
-    kinds = {str(t.get("kind")) for t in project.get("transports", [])}
+    kinds = {str(t.get("kind")) for t in project.get("transports", []) if t.get("aux") is not True}
     parts = []
     for zone, _ in ZONES:
         words = [
-            REACH_WORDS[kind]
-            for kind in REACH_WORDS
-            if kind in kinds and KIND_ZONE[kind] == zone
+            REACH_WORDS[kind] for kind in REACH_WORDS if kind in kinds and KIND_ZONE[kind] == zone
         ]
         if words:
             parts.append(f"{REACH_ZONES[zone]} ({', '.join(words)})")
@@ -166,9 +165,7 @@ def add_transports(builder: Builder, items: list[tuple[str, Project]]) -> None:
             builder.edge(kind, src, dst, label, [slug], transport.get("aux") is True)
 
 
-def add_delivery(
-    builder: Builder, items: list[tuple[str, Project]], facts: dict[str, Any]
-) -> None:
+def add_delivery(builder: Builder, items: list[tuple[str, Project]], facts: dict[str, Any]) -> None:
     hacs = [slug for slug, p in items if is_hacs(facts, p)]
     attested = [slug for slug, p in items if is_attested(facts, p)]
     if hacs:

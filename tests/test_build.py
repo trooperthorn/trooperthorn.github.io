@@ -233,8 +233,14 @@ class ContentTest(SiteCase):
         self.assertIn(">Threat model</a>", threats)
 
     def test_status_html_uses_fallback_glyph_and_class_for_every_status(self):
-        glyphs = {"enforced": "■", "best_effort": "◧", "cosmetic": "□",
-                  "advisory": "▲", "intent": "◇", "unverified": "○"}
+        glyphs = {
+            "enforced": "■",
+            "best_effort": "◧",
+            "cosmetic": "□",
+            "advisory": "▲",
+            "intent": "◇",
+            "unverified": "○",
+        }
         self.assertEqual(set(glyphs), set(render.STATUS_INFO))
         for key, glyph in glyphs.items():
             html = render.status_html(key)
@@ -335,8 +341,23 @@ class HomeLayoutTest(SiteCase):
     def test_featured_row_lists_reaches_in_zone_order_with_kind_words(self):
         self.build_ok()
         row = self.featured_row()
-        self.assertIn('<p class="reaches">Reaches: devices (serial), vendor cloud (HTTPS)</p>', row)
+        self.assertIn('<p class="reaches">Reaches: devices (serial)</p>', row)
         self.assertLess(row.index("reaches"), row.index('<ul class="meta">'))
+
+    def test_featured_row_orders_zones_and_kind_words(self):
+        extra = (
+            '[[transports]]\nkind = "cloud_https"\nto = "Cloud"\n\n'
+            '[[transports]]\nkind = "lan_udp"\nto = "Hub"\n\n'
+            '[[transports]]\nkind = "lan_tcp"\nto = "Hub"\n\n'
+        )
+        self.edit(
+            "content/projects/demo-panel.toml",
+            '[[transports]]\nkind = "serial"',
+            extra + '[[transports]]\nkind = "serial"',
+        )
+        self.build_ok()
+        want = "Reaches: devices (serial), LAN (TCP, UDP), vendor cloud (HTTPS)"
+        self.assertIn(f'<p class="reaches">{want}</p>', self.featured_row())
 
     def test_featured_row_without_transports_has_no_reaches_line(self):
         path = self.root / "content" / "projects" / "demo-panel.toml"
@@ -344,6 +365,12 @@ class HomeLayoutTest(SiteCase):
         start = text.index("[[transports]]")
         end = text.index("[[docs]]")
         path.write_text(text[:start] + text[end:], encoding="utf-8", newline="\n")
+        self.build_ok()
+        self.assertNotIn("Reaches", self.read("index.html"))
+
+    def test_featured_row_with_only_aux_transports_has_no_reaches_line(self):
+        old = 'kind = "serial"'
+        self.edit("content/projects/demo-panel.toml", old, old + "\naux = true")
         self.build_ok()
         self.assertNotIn("Reaches", self.read("index.html"))
 
@@ -624,7 +651,6 @@ class LinkTest(SiteCase):
                 external = value.startswith(("https://", "mailto:"))
                 local = value.startswith(("/", "#")) and not value.startswith("//")
                 self.assertTrue(external or local, f"{path.name}: <{tag}> {value}")
-
 
     def test_decision_links_path_and_anchor_at_pinned_sha(self):
         self.build_ok()
