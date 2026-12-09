@@ -129,7 +129,7 @@ The file stem is the slug (lower-case letters, digits, dashes).
 | `title` | string | yes | Display name. |
 | `kind` | enum | yes | `integration`, `app`, `card`, `analysis`, `docs`. |
 | `origin` | enum | yes | `original`, `fork` (GitHub fork with a parent), `rework` (derived from code without a GitHub parent, for example a copy of a core integration). |
-| `upstream_ref` | string | for `rework` | Plain text naming what it was derived from, for example "Home Assistant core `cast` at 2026.9.2". |
+| `upstream_ref` | string | for `rework` | Prose naming what it was derived from, for example "Home Assistant core `cast` at 2026.9.2". |
 | `tier` | enum | yes | `featured`, `table`, `footnote`. |
 | `order` | int | yes | Sort order within its tier. |
 | `group` | enum | for `table` | `integrations`, `apps`, `cards`, `forks`, `analysis`. |
@@ -241,7 +241,7 @@ here; private repositories are never named anywhere in the site repository.
 
 ## Tokens and prose markup
 
-Prose fields (`summary`, `problem`, `why`, `built`, `known_limits`, claim
+Prose fields (`summary`, `problem`, `why`, `built`, `known_limits`, `upstream_ref`, claim
 `text`, `scope`, `verify`, and every `[copy]` string) may contain:
 
 - `{n:<repo>.<dotted.path>}`: a number from `facts.json` under
@@ -818,8 +818,8 @@ stylesheets, favicon.
   1.5rem below 64rem so it fits 328px; from 64rem the name column is 12rem and the control
   columns share the rest), has a sticky header and a strong rule every fifth row. Every
   cell is `vertical-align: middle` and each mark is drawn centred on its cell
-  (absolutely positioned at 50% and 50%), so marks line up in a row. 64rem is a
-  matrix-only breakpoint (`max-width: 63.999rem` below it): the control column headers
+  (absolutely positioned at 50% and 50%), so marks line up in a row. Below 64rem
+  (`max-width: 63.999rem`, the main layout breakpoint) the control column headers
   stay vertical because the longest single word (`SECURITY.md`) does not fit a control
   column between 48rem and 64rem; from 64rem the headers are horizontal, wrap only at
   spaces (`overflow-wrap: normal`, `word-break: normal`, `hyphens: manual`).
@@ -845,7 +845,7 @@ projects in scope (featured only on the index; all shown on `security.html`).
   separates LAN from Vendor cloud.
 - Node zone by transport kind: `serial` and `ble` to Devices, `internal` to the
   host, `lan_tcp` and `lan_udp` to LAN, `cloud_https` to Vendor cloud. Card
-  projects attach to the Browser node. Nodes are evenly spaced within a zone in
+  projects attach to the Browser node. Nodes are stacked from the top of their zone in
   project `order`; nothing is placed by hand.
 - Edge style by kind (CSS classes): `serial` heavy line with tick marks, `ble`
   dotted, `lan_tcp` thin solid, `lan_udp` long dash, `cloud_https` double line,

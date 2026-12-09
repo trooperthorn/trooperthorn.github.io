@@ -208,6 +208,7 @@ a.button:hover, a.button:focus { background: var(--ink); color: var(--bg); }
 .claims > li { padding: 0.75rem 0; border-top: 1px solid var(--rule); }
 .claims > li:first-child { border-top: 0; }
 main ul.claims { max-width: none; }
+.hero ~ section ul.claims { max-width: 68ch; }
 .claims > li.claim { position: relative; }
 .claims .claim-text, .claims .note, .claims .evidence-scope, .claims .evidence-rail { margin: 0; }
 .claims .note { margin-top: 0.25rem; color: var(--muted); }
@@ -349,7 +350,7 @@ ul.threats .project-name { font-weight: 600; margin-right: 0.5rem; }
 
 .matrix { table-layout: fixed; width: 100%; }
 .matrix th, .matrix td { padding: 0.25rem 0; vertical-align: middle; }
-.matrix thead th { position: sticky; top: 0; background: var(--bg); }
+.matrix thead th { position: sticky; top: 0; z-index: 1; background: var(--bg); }
 .matrix thead th:first-child, .matrix tbody th { width: 7rem; padding-right: 0.5rem; overflow-wrap: anywhere; }
 .matrix thead th:not(:first-child), .matrix td { width: 1.5rem; text-align: center; }
 .matrix tbody tr:nth-child(5n) th, .matrix tbody tr:nth-child(5n) td { border-bottom: 1px solid var(--rule-strong); }
