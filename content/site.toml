@@ -25,7 +25,7 @@ how_i_build = "Much of this code was drafted by AI coding agents working inside 
 about = [
   "I am a solutions architect who has spent my career on identity: smart card and certificate authentication, PKI design, and the authentication and authorization frameworks built on them, and the Zero Trust and security architecture work that depends on them.",
   "That background shapes how I write software. I reason in NIST SP 800-53 control families and in the evaluated-configuration discipline of Common Criteria and DISA requirements, so I label each control by what it actually enforces, keep audit trails tamper-evident, and write down what I could not verify.",
-  "Home Assistant is where I practise that in the open. It runs alarm panels, locks, water valves and cameras, which makes it a real security boundary inside a house, and most of its integrations are written by volunteers without a threat model. The projects here are my attempt to bring one.",
+  "Home Assistant is where I practise that in the open. It runs alarm panels, locks, water valves and cameras, which makes it a real security boundary inside a house, and the projects here treat it as one.",
 ]
 method = [
   "Every number on this site is computed from the public default branch of each repository by the collector in this site's source, and written to `facts.json`, which is published with the pages. Nothing is read from my own machine, so unpublished work never counts.",
@@ -36,11 +36,11 @@ method = [
 ]
 
 [headings]
-work = "Each featured project says what it does and how many tests it has"
+work = "These projects show where I drew a trust boundary and what the code refuses"
 claims = "A test backs each security claim shown here"
-how = "Agents draft much of the code inside a process I designed"
-everything = "These projects are grouped by kind, with what each one does"
-about = "My identity and PKI background shapes how I write Home Assistant code"
+how = "I govern agent-drafted code with written acceptance criteria, independent rebuilds and an adversarial audit"
+everything = "Every other shown project is listed by kind with what it does"
+about = "I design identity, PKI and certificate authentication for government, defense and regulated industries"
 contact = "You can reach me by email, on LinkedIn or on GitHub"
 
 [[career]]

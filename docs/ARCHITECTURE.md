@@ -166,7 +166,8 @@ values are `SCHEMA` problems, and so are a link and an em dash in a heading. A
 `featured` or promoted (`promote`) project must have `problem`, `built`, `claims`,
 `limits` and `evidence`, plus `decisions` when it lists decisions, and `site.toml` must
 have all six; a missing required heading is a `SCHEMA` problem. A heading is a
-sentence-case statement of the point of its section, at most about 70 characters,
+sentence-case statement of the point of its section, at most about 70 characters (the home
+page statements approved in D10 run to about 105; the real-content test caps them at 110),
 with no digits (counts and versions belong in the section body), no question mark and
 no marketing words; the `claims` heading must be true of the claim statuses on that page. It is
 prose: it may hold `code`, is rendered through the prose markup, and is checked by the
@@ -861,19 +862,21 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
 
 - **Header nav and shell**: `render.nav_html(path)` takes the page path and marks the
   link whose href equals it with `aria-current="page"`. Only `/security.html` and
-  `/method.html` match; the index, project pages and 404 mark none, because Work, About
-  and Contact are in-page anchors. The shell is a 72rem centred container with inline
+  `/method.html` match; the index, project pages and 404 mark none, because Experience,
+  Work and Contact are in-page anchors. The nav order is Experience (`/#about`), Work,
+  Security, Method, Contact. The shell is a 72rem centred container with inline
   padding of 2rem (1.5rem under 64rem, 1rem under 40rem), a header bar at least 3.5rem
   tall with a `--rule-strong` bottom border, nav links with 44px touch targets that are
   underlined only on hover, focus or when current, and a footer with a top border and
   muted underlined links.
 
-- **index.html**: header bar (name; Work, Security, Method, About, Contact);
+- **index.html**: header bar (name; Experience, Work, Security, Method, Contact);
   first screen with H1 name, role line, pitch, three fact lines (one career sentence
   marked self-reported, the supply-chain line and the test-function line), a LinkedIn button and an Email
-  link, and the hero diagram; Selected work (featured rows); five ranked
-  enforced claims linking to `security.html`; How I build; Everything else
-  table; About; Contact; footer ("Facts collected <date> from public default
+  link, and the hero diagram; About (the Experience section: the D10 statement heading,
+  paragraphs and career); Selected work (featured rows); five ranked
+  enforced claims linking to `security.html`; How I build (the AI disclosure, word for
+  word); Everything else table; Contact (with the print note); footer ("Facts collected <date> from public default
   branches", Method, facts.json, site source).
   The career sentence is computed by `render.career_line`: the career entry with the
   earliest `from`, and the year of `facts.json` `collected_at` minus that year floored to
@@ -1110,9 +1113,11 @@ Implemented in `sitelib/diagram.py`:
   `--status-*` set to `#000`, so a dark-mode reader prints black on white; `@page` sets
   margins `15mm 16mm 16mm` and no size. Body is 9.5pt/1.38 Plex Sans, code 8.5pt Plex
   Mono, links black and not underlined.
-  - The index prints as a two-page resume: the nav, skip link, hero diagram, `#claims`,
+  - The index prints as a resume: the nav, skip link, hero diagram, `#claims`,
     `#how`, `#everything`, `#contact` and the second footer line are hidden; the hero,
-    Selected work rows (`break-inside: avoid`) and About with career stay.
+    About (Experience) with career and the Work rows (`break-inside: avoid`) stay, in that
+    order. `.print-hide` is `display: none` in print; the contact section carries
+    `<p class="note print-hide">` saying the page prints as a resume.
   - `main a[href^="http"]` prints its address after the text in 8pt mono; root-relative
     links inside `main section` and `main article` print
     `https://trooperthorn.github.io` plus the path; `mailto:` links, the brand and the

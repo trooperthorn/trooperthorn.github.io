@@ -362,7 +362,7 @@ class RealContentHeadingsTest(unittest.TestCase):
                     self.assertNotIn("?", text)
                     self.assertNotIn("](", text)
                     self.assertNotIn("http", text)
-                    self.assertLessEqual(len(text), 80, text)
+                    self.assertLessEqual(len(text), 110, text)
 
     def test_rendered_h2_text_has_no_digits_em_dash_or_question_mark(self):
         with tempfile.TemporaryDirectory() as tmp:

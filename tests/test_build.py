@@ -1122,6 +1122,60 @@ class HomeLayoutTest(SiteCase):
                        "healthcare", "enterprise"):
             self.assertIn(sector, pitch)
 
+    def test_index_section_order(self):
+        self.build_ok()
+        index = self.read("index.html")
+        ids = re.findall(r'<section id="([a-z]+)"', index)
+        self.assertEqual(ids, ["about", "work", "claims", "how", "everything", "contact"])
+        self.assertLess(index.index('class="hero"'), index.index('<section id="about"'))
+
+    def test_nav_labels_and_targets(self):
+        self.build_ok()
+        index = self.read("index.html")
+        header = index.split("</header>")[0]
+        nav = re.findall(r'<li><a href="([^"]*)"[^>]*>([^<]*)</a></li>', header)
+        self.assertEqual(
+            nav,
+            [("/#about", "Experience"), ("/#work", "Work"), ("/security.html", "Security"),
+             ("/method.html", "Method"), ("/#contact", "Contact")],
+        )  # fmt: skip
+
+    def test_how_section_text_unchanged(self):
+        out = Path(self._tmp.name) / "real-dist"
+        self.assertEqual(run_build(REPO, "--out", str(out)), (0, []))
+        index = (out / "index.html").read_text(encoding="utf-8")
+        how = index.split('<section id="how"')[1].split("</section>")[0]
+        paragraph = html.unescape(re.search(r"<p>(.*?)</p>", how, re.S).group(1))
+        disclosure = self.real_site()["copy"]["how_i_build"]
+        self.assertTrue(paragraph.startswith(disclosure), paragraph)
+        self.assertEqual(
+            paragraph[len(disclosure):].strip(),
+            '<a href="/method.html#authorship">Authorship totals</a>',
+        )
+
+    def test_authorship_link_still_on_index(self):
+        out = Path(self._tmp.name) / "real-dist"
+        self.assertEqual(run_build(REPO, "--out", str(out)), (0, []))
+        index = (out / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<a href="/method.html#authorship">Authorship totals</a>', index)
+
+    def test_print_resume_line_present_without_two_page(self):
+        self.build_ok()
+        index = self.read("index.html")
+        line = '<p class="note print-hide">This page prints as a resume from your browser.</p>'
+        contact = index.split('<section id="contact"')[1].split("</section>")[0]
+        self.assertIn(line, contact)
+        self.assertNotRegex(index.lower(), r"two[- ]page")
+
+    def test_about_paragraphs_no_generalisation_about_other_integrations(self):
+        about = [p for p in self.real_site()["copy"]["about"]]
+        self.assertTrue(about[2].startswith("Home Assistant is where I practise that in the open."))
+        self.assertNotIn("volunteers", " ".join(about))
+        out = Path(self._tmp.name) / "real-dist"
+        self.assertEqual(run_build(REPO, "--out", str(out)), (0, []))
+        index = (out / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("volunteers", index)
+
     def test_about_does_not_repeat_army_rollout(self):
         out = Path(self._tmp.name) / "real-dist"
         self.assertEqual(run_build(REPO, "--out", str(out)), (0, []))

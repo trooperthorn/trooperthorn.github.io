@@ -74,6 +74,18 @@ class PrintCssTest(unittest.TestCase):
                 if re.search(r"#(claims|how|everything|contact)\b", selector):
                     self.assertTrue(selector.strip().startswith(".hero ~ "), selector)
 
+    def test_print_hides_resume_line(self):
+        css = assets._COMMENT.sub("", PRINT)
+        self.assertRegex(css, r"(?m)^\.print-hide\s*\{\s*display:\s*none\s*;?\s*\}")
+
+    def test_print_section_rules_keep_hero_about_work_only(self):
+        css = assets._COMMENT.sub("", PRINT)
+        hidden = set()
+        for sel in re.findall(r"([^{}]+)\{[^}]*display:\s*none[^}]*\}", css):
+            hidden.update(re.findall(r"\.hero ~ #([a-z]+)", sel))
+        self.assertEqual(hidden, {"claims", "how", "everything", "contact"})
+        self.assertFalse(hidden & {"about", "work"})
+
     def test_diagram_details_print_open(self):
         css = assets._COMMENT.sub("", PRINT)
         hidden = re.findall(r"([^{}]*)\{[^}]*display:\s*none[^}]*\}", css)

@@ -66,12 +66,13 @@ KIND_LABELS = {
     "analysis": "Analysis", "docs": "Documentation",
 }  # fmt: skip
 NAV = (
+    ("Experience", "/#about"),
     ("Work", "/#work"),
     ("Security", "/security.html"),
     ("Method", "/method.html"),
-    ("About", "/#about"),
     ("Contact", "/#contact"),
 )
+PRINT_NOTE = '<p class="note print-hide">This page prints as a resume from your browser.</p>'
 TOP_CLAIMS = 5
 THREAT_MODEL = "threat model"
 
@@ -574,14 +575,15 @@ def about_html(ctx: Context) -> str:
 
 def contact_html(ctx: Context) -> str:
     items = "".join(f"<li>{item}</li>" for item in contact_links(ctx, same_as=False))
-    return section("contact", ctx.site_heading("contact", "Contact"), f"<ul>{items}</ul>")
+    inner = f"<ul>{items}</ul>\n{PRINT_NOTE}"
+    return section("contact", ctx.site_heading("contact", "Contact"), inner)
 
 
 def index_page(ctx: Context) -> str:
     person = ctx.site["person"]
     parts = [
-        hero_html(ctx), work_html(ctx), top_claims_html(ctx), how_html(ctx),
-        everything_html(ctx), about_html(ctx), contact_html(ctx),
+        hero_html(ctx), about_html(ctx), work_html(ctx), top_claims_html(ctx), how_html(ctx),
+        everything_html(ctx), contact_html(ctx),
     ]  # fmt: skip
     copy = ctx.site["copy"]
     description = copy.get("home_description") or (
