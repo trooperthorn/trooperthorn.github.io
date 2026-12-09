@@ -117,6 +117,10 @@ method = ["paragraph", "..."]  # method.html intro
 [headings]                     # statement headings, all six required
 work = "..."                   # keys: work, claims, how, everything, about, contact
 
+[verification]                 # optional; search console tokens (meta tag method)
+google = "..."                 # optional; letters, digits, dash, underscore only
+bing = "..."                   # optional; same character set
+
 [[career]]                     # self-reported; the only place number words and
 role = "..."                   # bare numbers are allowed outside tokens
 org = "..."
@@ -237,7 +241,18 @@ yield more than one problem (a misspelled `why` is an unknown key and a missing
 `why`). Path fields (`docs`, `decisions`, claim `code` and `test`, `promote.when_paths`,
 `image`) must be relative with forward slashes, no `..` segment and no drive
 letter. `content.prose_fields(site, projects)` yields `(file, field_path, text)`
-for every prose field; `[[career]]` is not prose.
+for every prose field; `[[career]]` and `[verification]` are not prose.
+
+`[verification]` is an optional top-level table (not under `[copy]`, so token digits
+never reach the `BARE-NUMBER` scan) with the optional keys `google` and `bing`. Each is
+a string matching `[A-Za-z0-9_-]+`; an unknown key or any other character is a `SCHEMA`
+problem. `content/site.toml` has no such table yet. To add a token: in Google Search
+Console add the URL-prefix property for `person.site_url`, choose the HTML tag
+verification method, copy only the `content` value of the
+`google-site-verification` meta into `google`; for Bing Webmaster Tools copy the
+`content` value of the `msvalidate.01` meta into `bing` (or import the verified Google
+property). Use the meta tag method only: a verification HTML file in `dist` would fail
+`HTML-BASICS`. Then rebuild and deploy; the tags appear on `index.html` only.
 
 ### `content/excluded.toml`
 
@@ -826,7 +841,10 @@ exists in the build, `og:image` (absolute, `person.site_url` plus `/static/og-ca
 `twitter:card` `summary_large_image` and `twitter:image:alt`; when the PNG is absent only
 `twitter:card` `summary` is written, so the preview is text only. The alt text is the
 optional `[copy]` key `share_alt`, falling back to `<name>, <role>`; it has no digits.
-Then the stylesheets,
+Then, on `index.html` only and only for the keys set in `[verification]`,
+`<meta name="google-site-verification">` and `<meta name="msvalidate.01">` (the
+`$verification` placeholder, from `render.verification_html`, which sits after
+`$social`; values pass through `esc()`). Then the stylesheets,
 a same-origin `<link rel="preload" as="font" type="font/woff2" crossorigin>` for
 `/static/fonts/IBMPlexSansVar-Roman-Latin1.woff2` (the body font; `crossorigin` is
 required for font preloads, and `font-src 'self'` covers it), then the icons: the SVG favicon,

@@ -61,6 +61,13 @@ class BaseTest(PreCase):
         self.edit("content/site.toml", 'note = "Self-reported."', 'note = "Ran 450 servers."')
         self.assertEqual(run(self.root), (0, []))
 
+    def test_verification_token_with_digits_is_not_a_bare_number(self):
+        path = self.root / "content" / "site.toml"
+        text = path.read_text(encoding="utf-8")
+        body = '\n[verification]\ngoogle = "42"\nbing = "ab42-cd_42"\n'
+        path.write_text(text + body, encoding="utf-8", newline="\n")
+        self.assertEqual(run(self.root), (0, []))
+
     def test_missing_facts_file_is_reported_once_as_schema(self):
         (self.root / "data" / "facts.json").unlink()
         lines = self.assert_only("SCHEMA")

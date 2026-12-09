@@ -206,6 +206,63 @@ class OutputTest(SiteCase):
             ],
         )  # fmt: skip
 
+    def set_verification(self, body: str) -> None:
+        path = self.root / "content" / "site.toml"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text + "\n[verification]\n" + body, encoding="utf-8", newline="\n")
+
+    def test_google_verification_only_on_index(self):
+        self.set_verification('google = "g-token_42"\n')
+        self.build_ok()
+        for path in self.html_files():
+            rel = path.relative_to(self.dist).as_posix()
+            expected = "g-token_42" if rel == "index.html" else None
+            self.assertEqual(self.meta(rel, "name", "google-site-verification"), expected, rel)
+        self.assertIsNone(self.meta("index.html", "name", "msvalidate.01"))
+
+    def test_bing_verification_only_on_index(self):
+        self.set_verification('bing = "B1NG-token_42"\n')
+        self.build_ok()
+        for path in self.html_files():
+            rel = path.relative_to(self.dist).as_posix()
+            expected = "B1NG-token_42" if rel == "index.html" else None
+            self.assertEqual(self.meta(rel, "name", "msvalidate.01"), expected, rel)
+        self.assertIsNone(self.meta("index.html", "name", "google-site-verification"))
+
+    def test_no_verification_meta_when_unset(self):
+        self.build_ok()
+        for path in self.html_files():
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("google-site-verification", text, path.name)
+            self.assertNotIn("msvalidate", text, path.name)
+
+    def head_keys(self, rel: str) -> list[str]:
+        keys = []
+        for tag, attrs in self.head_of(rel):
+            label = "charset" if "charset" in attrs else ""
+            for name in ("http-equiv", "name", "property", "rel"):
+                label = label or attrs.get(name, "")
+            keys.append(f"{tag}:{label}")
+        return keys
+
+    def test_verification_meta_position_in_head(self):
+        self.set_verification('google = "g42"\nbing = "b42"\n')
+        self.build_ok()
+        keys = self.head_keys("index.html")
+        google = keys.index("meta:google-site-verification")
+        self.assertEqual(keys[google - 1], "meta:twitter:image:alt")
+        self.assertEqual(keys[google + 1], "meta:msvalidate.01")
+        self.assertEqual(keys[google + 2], "link:stylesheet")
+        self.assertLess(keys.index("meta:twitter:card"), google)
+
+    def test_head_first_three_tags_unchanged_with_verification(self):
+        self.set_verification('google = "g42"\nbing = "b42"\n')
+        self.build_ok()
+        self.assertEqual(
+            self.head_keys("index.html")[:3],
+            ["meta:charset", "meta:Content-Security-Policy", "meta:referrer"],
+        )
+
     def meta(self, rel: str, key: str, name: str) -> str | None:
         return self.head_value(self.head_of(rel), "meta", key, name, "content")
 

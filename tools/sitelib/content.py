@@ -32,9 +32,10 @@ SLUG_RE = re.compile(r"[a-z0-9-]+")
 LINK_RE = re.compile(r"\[[^\]]*\]\([^)]*\)")
 REPO_RE = re.compile(r"[A-Za-z0-9._-]+")
 DRIVE_RE = re.compile(r"^[A-Za-z]:")
+TOKEN_RE = re.compile(r"[A-Za-z0-9_-]+")
 
 # A kind is a name ("str", "int", "bool", "strlist", "path", "pathlist", "rank", "heading",
-# "headinglist"),
+# "headinglist", "token"),
 # ("enum", set), ("table", spec) or ("tables", spec). A spec maps key to (kind, required).
 Spec = dict[str, tuple[Any, bool]]
 
@@ -146,6 +147,10 @@ SITE_SPEC: Spec = {
         True,
     ),
     "headings": (("table", _SITE_HEADINGS), False),
+    "verification": (
+        ("table", {"google": ("token", False), "bing": ("token", False)}),
+        False,
+    ),
     "career": (
         (
             "tables",
@@ -204,6 +209,9 @@ def _check_value(value: Any, kind: Any, where: str) -> list[str]:
         if "\u2014" in value:
             return [f"{where} must not contain an em dash"]
         return [f"{where} must not contain a link"] if LINK_RE.search(value) else []
+    if kind == "token":
+        ok = isinstance(value, str) and TOKEN_RE.fullmatch(value)
+        return [] if ok else [f"{where} must be a token of letters, digits, dashes, underscores"]
     if kind == "int":
         return [] if _is_int(value) else [f"{where} must be an integer"]
     if kind == "rank":

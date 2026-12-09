@@ -256,6 +256,17 @@ def social_html(ctx: Context) -> str:
     )
 
 
+def verification_html(ctx: Context) -> str:
+    """Search Console and Bing verification metas for the keys set in [verification]."""
+    values = ctx.site.get("verification") or {}
+    tags = (("google", "google-site-verification"), ("bing", "msvalidate.01"))
+    return "".join(
+        f'<meta name="{name}" content="{esc(values[key])}">\n'
+        for key, name in tags
+        if key in values
+    )
+
+
 def page(
     ctx: Context,
     title: str,
@@ -265,6 +276,7 @@ def page(
     *,
     indexable: bool = True,
     main_attrs: str = "",
+    verification: str = "",
 ) -> str:
     """Wrap a body in the base template. title and description are already escaped.
 
@@ -272,6 +284,9 @@ def page(
 
     An indexable page gets a canonical link and og:url, both the page's absolute URL. A page
     that is not indexable (the 404) gets a noindex robots meta and neither tag.
+
+    verification is a block of meta tags placed after the share card and before the
+    stylesheets; only the home page passes one.
     """
     person = ctx.site["person"]
     url = esc(person["site_url"].rstrip("/") + path)
@@ -291,6 +306,7 @@ def page(
         og_url=og_url,
         og_type="website",
         social=social_html(ctx),
+        verification=verification,
         icon_sizes=icons.FAVICON_SIZES,
         name=esc(person["name"]),
         nav=nav_html(path),
@@ -570,6 +586,7 @@ def index_page(ctx: Context) -> str:
     return page(
         ctx, esc(title), esc(description), "/", "\n".join(p for p in parts if p),
         main_attrs=' itemscope itemtype="https://schema.org/ProfilePage"',
+        verification=verification_html(ctx),
     )  # fmt: skip
 
 

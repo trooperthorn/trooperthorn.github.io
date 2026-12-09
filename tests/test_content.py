@@ -248,6 +248,35 @@ class HeadingsSchemaTest(ContentCase):
         self.assertEqual(problems, [])
         self.assertEqual(data["site"]["contact"]["github"], "https://github.com/trooperthorn/")
 
+    def add_verification(self, body: str) -> None:
+        path = self.root / "content" / "site.toml"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text + "\n[verification]\n" + body, encoding="utf-8", newline="\n")
+
+    def test_verification_table_optional(self):
+        _, problems = load_content(self.root)
+        self.assertEqual(problems, [])
+        self.add_verification('google = "abc_DEF-42"\nbing = "0123ABCD"\n')
+        data, problems = load_content(self.root)
+        self.assertEqual(problems, [])
+        self.assertEqual(data["site"]["verification"]["google"], "abc_DEF-42")
+
+    def test_verification_rejects_unknown_key(self):
+        self.add_verification('yandex = "abc"\n')
+        _, problems = load_content(self.root)
+        self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
+        self.assertIn("verification", problems[0].message)
+        self.assertIn("yandex", problems[0].message)
+
+    def test_verification_rejects_bad_token_chars(self):
+        for bad in ("a b", "a<b>", "a.b", "a/b", "a=b", ""):
+            with self.subTest(bad=bad):
+                self.setUp()
+                self.add_verification(f'google = "{bad}"\n')
+                _, problems = load_content(self.root)
+                self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
+                self.assertIn("verification.google", problems[0].message)
+
     def test_contact_github_without_trailing_slash_is_a_schema_problem(self):
         self.edit(
             "content/site.toml",
