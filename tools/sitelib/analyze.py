@@ -381,7 +381,9 @@ def coverage_gate(root: Path) -> int | None:
 USES_LINE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^\s'\"]+)")
 SHA_REF = re.compile(r"@[0-9a-f]{40}$")
 GRYPE_FAIL_ON = re.compile(r"\bgrype\b[^\n]*(?:--fail-on|\s-f)\b")
-ATTEST = re.compile(r"attest-build-provenance|actions/attest|gh attestation|\battest\b")
+ATTEST = re.compile(
+    r"actions/attest-build-provenance@|actions/attest@|gh\s+attestation\s+verify"
+)
 
 
 def _workflow_files(root: Path) -> list[Path]:

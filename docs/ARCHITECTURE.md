@@ -426,7 +426,9 @@ Field rules:
   `null` when there are no workflows. `codeql` means a `codeql-action/analyze`
   step. `grype_gate` means `anchore/scan-action` or `grype` with a fail-on
   severity. `sbom` and `attestation` come from release workflow steps
-  (`anchore/sbom-action` or `spdx`; `attest-build-provenance` or `attest`).
+  (`anchore/sbom-action` or `spdx`). `attestation` counts only a `uses:` of
+  `actions/attest-build-provenance@` or `actions/attest@`, or a `gh attestation verify`
+  command; `actions/attest-sbom` and the bare word "attest" do not count.
   `analyze.workflows(root)` lists the sorted `.yml` and `.yaml` file names, and
   `analyze.controls(root)` returns the eight booleans (comments are stripped before
   matching; local `./` and `docker://` references are excluded from the pin check).
@@ -973,8 +975,8 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   or verifies build provenance." The numbers are the `actions_sha_pinned`, `shown_repos`
   and `attestation` aggregates, each a count of shown repositories with facts whose
   control is true (repositories without workflows are not counted as pinned; the
-  `attestation` pattern also matches `gh attestation` verify steps, hence "attests or
-  verifies"). The line is omitted unless all three aggregates are integers.
+  `attestation` pattern counts build-provenance attest steps and `gh attestation verify`
+  steps, hence "attests or verifies"). The line is omitted unless all three aggregates are integers.
   `copy.claims_intro`, when set, is the lead paragraph of the home claims section.
 - **projects/<slug>.html**: header (title, origin, status, repo link, release,
   pinned short SHA, collection date, fork ahead/behind and diffstat or the

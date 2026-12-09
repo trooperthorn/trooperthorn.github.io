@@ -278,6 +278,32 @@ class ControlsTest(TreeCase):
         self.put(".github/workflows/a.yml", _wf("./.github/actions/x") + _wf("docker://alpine:3"))
         self.assertIs(analyze.controls(self.root)["actions_sha_pinned"], True)
 
+    def _attestation(self, body: str):
+        self.put(".github/workflows/a.yml", body)
+        return analyze.controls(self.root)["attestation"]
+
+    def test_attest_build_provenance_counts(self):
+        wf = _wf("actions/attest-build-provenance@v2")
+        self.assertIs(self._attestation(wf), True)
+
+    def test_actions_attest_counts(self):
+        self.assertIs(self._attestation(_wf("actions/attest@v1")), True)
+
+    def test_gh_attestation_verify_counts(self):
+        wf = "steps:\n  - run: gh attestation verify SHA256SUMS --repo o/r\n"
+        self.assertIs(self._attestation(wf), True)
+
+    def test_attest_sbom_alone_does_not_count(self):
+        self.assertIs(self._attestation(_wf("actions/attest-sbom@v1")), False)
+
+    def test_bare_attest_word_does_not_count(self):
+        wf = "steps:\n  - name: attest the build\n    run: echo attest\n"
+        self.assertIs(self._attestation(wf), False)
+
+    def test_commented_attest_step_does_not_count(self):
+        wf = "steps:\n  # - uses: actions/attest-build-provenance@v2\n  - run: echo hi\n"
+        self.assertIs(self._attestation(wf), False)
+
     def test_each_control_detected_and_absent(self):
         self.put(".github/workflows/a.yml", _wf("actions/checkout@v4"))
         empty = analyze.controls(self.root)
