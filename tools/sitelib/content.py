@@ -266,11 +266,12 @@ def _tier_errors(project: dict[str, Any]) -> list[str]:
         errors.extend(
             f"tier 'featured' requires {key}" for key in FEATURED_REQUIRED if key not in present
         )
-    if project.get("tier") == "featured":
+    if project.get("tier") == "featured" or "promote" in project:
         keys = list(FEATURED_HEADINGS)
         if project.get("decisions"):
             keys.insert(keys.index("evidence"), "decisions")
-        errors.extend(_missing_headings(project.get("headings"), keys, "tier 'featured'"))
+        label = "featured or promoted project"
+        errors.extend(_missing_headings(project.get("headings"), keys, label))
     return errors
 
 

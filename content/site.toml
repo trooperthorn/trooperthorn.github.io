@@ -29,10 +29,10 @@ method = [
 ]
 
 [headings]
-work = "Each featured project says what it protects and how it is checked"
+work = "Each featured project says what it does and how many tests it has"
 claims = "A test backs each security claim shown here"
 how = "Agents draft much of the code inside a process I designed"
-everything = "Every other public project is listed here by kind, with what it does"
+everything = "These projects are grouped by kind, with what each one does"
 about = "My identity and PKI background shapes how I write Home Assistant code"
 contact = "You can reach me by email or on LinkedIn"
 

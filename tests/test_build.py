@@ -49,6 +49,13 @@ why = "It proves promotion works."
 built = ["A thing."]
 known_limits = ["Nothing is shipped yet."]
 
+[headings]
+problem = "A second example shows how promotion works"
+built = "I built a small panel that waits for its documents"
+claims = "Each claim names its code"
+limits = "Nothing is shipped yet"
+evidence = "Every count here is read from the repository"
+
 [promote]
 when_paths = ["docs/security.md", "docs/threat-model.md"]
 replaces = "demo-panel"
@@ -506,6 +513,20 @@ class PromoteTest(SiteCase):
         self.assertIn('href="/projects/demo-new.html"', index)
         self.assertIn("<caption>Integrations</caption>", index)
         self.assertEqual(check.run_post(self.root), [])
+        page = self.read("projects/demo-new.html")
+        self.assertIn('<h2 id="problem-h">A second example shows how promotion works</h2>', page)
+
+    def test_promoted_project_without_headings_fails_the_build(self):
+        self.add_new_project({"docs/security.md": True, "docs/threat-model.md": True})
+        self.edit(
+            "content/projects/demo-new.toml",
+            'problem = "A second example shows how promotion works"\n',
+            "",
+        )
+        code, lines = run_build(self.root)
+        self.assertEqual(code, 1)
+        self.assertTrue(lines[0].startswith("SCHEMA content/projects/demo-new.toml"), lines)
+        self.assertIn("headings.problem", lines[0])
 
     def test_nothing_changes_when_a_path_is_missing(self):
         self.add_new_project({"docs/security.md": True, "docs/threat-model.md": False})

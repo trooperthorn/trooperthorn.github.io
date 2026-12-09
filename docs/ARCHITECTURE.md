@@ -151,17 +151,17 @@ The file stem is the slug (lower-case letters, digits, dashes).
 `limits`, `decisions` and `evidence`; `[headings]` in `site.toml` takes `work`,
 `claims`, `how`, `everything`, `about` and `contact`. Unknown keys and non-string
 values are `SCHEMA` problems, and so are a link and an em dash in a heading. A
-`featured` project must have `problem`, `built`, `claims`, `limits` and `evidence`,
+`featured` or promoted (`promote`) project must have `problem`, `built`, `claims`,
+`limits` and `evidence`,
 plus `decisions` when it lists decisions, and `site.toml` must have all six; a missing
-required heading is a `SCHEMA` problem. A project that is only promoted (`promote`) is
-not checked for them, so it falls back to the section label until it is featured; the
-current promotable project carries its headings already. A heading is a sentence-case
+required heading is a `SCHEMA` problem. A heading is a sentence-case
 statement of the point of its section, at most about 70 characters, with no digits
 (counts and versions belong in the section body), no question mark and no marketing
 words; the `claims` heading must be true of the claim statuses on that page. It is
 prose: it may hold `code`, is rendered through the prose markup, and is checked by the
 bare-number and em dash rules like any prose field. A section uses its content heading
-when present, otherwise its current label (a safety net for promoted projects only).
+when present, otherwise its current label (a safety net that schema-valid content never
+reaches).
 Section ids and `<h2>` ids do not change. The fixed headings (security and method
 pages, and the project Screenshots, Credit and Read the code sections) are
 sentence-case statements written in `render_policy.py` and `render_project.py`; the

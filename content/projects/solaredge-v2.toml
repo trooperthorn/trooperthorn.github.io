@@ -24,7 +24,7 @@ known_limits = [
 ]
 
 [headings]
-problem = "The old SolarEdge API is ending and the new one needs OAuth and credits"
+problem = "The old SolarEdge API stops responding and the new one needs OAuth and credits"
 built = "I built a client that keeps secrets out of URLs and runs beside core"
 claims = "Credential and auth checks are enforced; the TLS claim is unverified"
 limits = "Stored credentials are readable in-process and the live API is unchecked"

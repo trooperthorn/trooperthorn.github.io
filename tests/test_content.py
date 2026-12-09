@@ -280,10 +280,6 @@ class ProseFieldsTolerantTest(ContentCase):
         self.assertEqual(list(prose_fields(site, projects)), expected)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class RealContentHeadingsTest(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[1]
 
@@ -309,3 +305,7 @@ class RealContentHeadingsTest(unittest.TestCase):
                     self.assertNotIn("](", text)
                     self.assertNotIn("http", text)
                     self.assertLessEqual(len(text), 80, text)
+
+
+if __name__ == "__main__":
+    unittest.main()
