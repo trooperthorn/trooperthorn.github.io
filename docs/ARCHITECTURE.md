@@ -103,6 +103,8 @@ email = "__SET_ME__"
 disclosure = "process"         # process | summary | off
 
 [copy]
+home_title = "..."             # optional; home <title>, og:title (default: name, role)
+home_description = "..."       # optional; home meta description (default: built-in line)
 pitch = "..."                  # first-screen paragraph
 how_i_build = "..."            # AI and process paragraph
 about = ["paragraph", "..."]
@@ -786,8 +788,10 @@ Every page `<head>` begins with:
 CSP and referrer tags are the first two after it.) Then `<meta name="color-scheme"
 content="light dark">` (paired with `color-scheme: light dark` in the light `:root`
 block of `site.css`, and `color-scheme: light` in the single `:root` block of
-`print.css`), viewport, title, meta
-description, the indexing tag, Open Graph `og:title`, `og:description`, `og:url`,
+`print.css`), viewport, title (every page except the home page ends with
+` | ` and the owner's name, added once in `render.page`; the home page uses
+`copy.home_title` when set; `og:title` repeats it), meta
+description (the home page uses `copy.home_description` when set), the indexing tag, Open Graph `og:title`, `og:description`, `og:url`,
 `og:type`, `og:site_name` (the person's name), `og:locale` (`en_US`), stylesheets,
 a same-origin `<link rel="preload" as="font" type="font/woff2" crossorigin>` for
 `/static/fonts/IBMPlexSansVar-Roman-Latin1.woff2` (the body font; `crossorigin` is

@@ -128,6 +128,8 @@ SITE_SPEC: Spec = {
                 "how_i_build": ("str", True),
                 "about": ("strlist", True),
                 "method": ("strlist", True),
+                "home_title": ("heading", False),
+                "home_description": ("heading", False),
             },
         ),
         True,

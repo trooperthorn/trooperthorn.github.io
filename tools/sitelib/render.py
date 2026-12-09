@@ -240,11 +240,16 @@ def page(
 ) -> str:
     """Wrap a body in the base template. title and description are already escaped.
 
+    Every title except the home page's ends with " | " and the owner's name, added here once.
+
     An indexable page gets a canonical link and og:url, both the page's absolute URL. A page
     that is not indexable (the 404) gets a noindex robots meta and neither tag.
     """
     person = ctx.site["person"]
     url = esc(person["site_url"].rstrip("/") + path)
+    owner = esc(person["name"])
+    if path != "/" and not title.endswith(owner):
+        title = f"{title} | {owner}"
     if indexable:
         indexing = f'<link rel="canonical" href="{url}">\n'
         og_url = f'<meta property="og:url" content="{url}">\n'
@@ -475,11 +480,12 @@ def index_page(ctx: Context) -> str:
         hero_html(ctx), work_html(ctx), top_claims_html(ctx), how_html(ctx),
         everything_html(ctx), about_html(ctx), contact_html(ctx),
     ]  # fmt: skip
-    description = (
+    copy = ctx.site["copy"]
+    description = copy.get("home_description") or (
         f"{person['name']}, {person['role']}: Home Assistant integrations, apps and cards, "
         "with the evidence behind every security claim."
     )
-    title = f"{person['name']}, {person['role']}"
+    title = copy.get("home_title") or f"{person['name']}, {person['role']}"
     return page(ctx, esc(title), esc(description), "/", "\n".join(p for p in parts if p))
 
 

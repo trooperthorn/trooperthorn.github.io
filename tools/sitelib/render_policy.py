@@ -138,7 +138,11 @@ def security_page(ctx: Context) -> str:
     ]  # fmt: skip
     description = "Security claims for each project, with their status, code, tests and controls."
     return page(
-        ctx, "Security claims and evidence", esc(description), "/security.html", "\n".join(parts)
+        ctx,
+        "Security claims, tests and controls",
+        esc(description),
+        "/security.html",
+        "\n".join(parts),
     )
 
 
@@ -245,4 +249,10 @@ def method_page(ctx: Context) -> str:
         intro, collection_html(ctx), authorship_html(ctx), selection_html(ctx), verify_html(ctx),
     ]  # fmt: skip
     description = "How the facts on this site are collected, counted and verified."
-    return page(ctx, "Method", esc(description), "/method.html", "\n".join(p for p in parts if p))
+    return page(
+        ctx,
+        "How the facts on this site are collected",
+        esc(description),
+        "/method.html",
+        "\n".join(p for p in parts if p),
+    )

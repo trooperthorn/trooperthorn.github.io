@@ -329,6 +329,6 @@ def project_page(ctx: Context, slug: str, project: Project) -> str:
     ]
     file = content.project_file(slug)
     description = plain(ctx, project["summary"], file)
-    title = esc(f"{project['title']} | {ctx.site['person']['name']}")
+    title = esc(project["title"])
     path = f"/projects/{slug}.html"
     return page(ctx, title, description, path, "\n".join(p for p in parts if p))

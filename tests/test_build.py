@@ -365,6 +365,65 @@ class OutputTest(SiteCase):
         self.assertEqual(assets.check_contrast(REPO), [])
 
 
+class TitleTest(SiteCase):
+    def title_of(self, rel: str) -> str:
+        match = re.search(r"<title>(.*?)</title>", self.read(rel), re.S)
+        self.assertIsNotNone(match, rel)
+        return html.unescape(match.group(1))
+
+    def meta(self, rel: str, key: str, value: str) -> str:
+        match = re.search(rf'<meta {key}="{re.escape(value)}" content="([^"]*)">', self.read(rel))
+        self.assertIsNotNone(match, f"{rel} {value}")
+        return html.unescape(match.group(1))
+
+    def test_home_title_and_description_come_from_copy(self):
+        title, description = "Pat Example: Identity and PKI", "Identity work, stated plainly."
+        self.edit(
+            "content/site.toml",
+            "[copy]\n",
+            f'[copy]\nhome_title = "{title}"\nhome_description = "{description}"\n',
+        )
+        self.build_ok()
+        self.assertEqual(self.title_of("index.html"), title)
+        self.assertEqual(self.meta("index.html", "name", "description"), description)
+        self.assertEqual(self.meta("index.html", "property", "og:description"), description)
+
+    def test_home_title_falls_back_when_copy_key_absent(self):
+        self.build_ok()
+        site = self.root / "content" / "site.toml"
+        self.assertNotIn("home_title", site.read_text(encoding="utf-8"))
+        self.assertEqual(self.title_of("index.html"), "Pat Example, Solutions Architect")
+        self.assertIn("Home Assistant", self.meta("index.html", "name", "description"))
+
+    def test_every_non_home_title_ends_with_owner_name(self):
+        self.build_ok()
+        for path in self.html_files():
+            rel = path.relative_to(self.dist).as_posix()
+            if rel != "index.html":
+                self.assertTrue(self.title_of(rel).endswith(" | Pat Example"), rel)
+
+    def test_owner_name_never_doubled_in_titles(self):
+        self.build_ok()
+        for path in self.html_files():
+            rel = path.relative_to(self.dist).as_posix()
+            self.assertEqual(self.title_of(rel).count("Pat Example"), 1, rel)
+
+    def test_home_description_at_most_160_chars(self):
+        self.assertLessEqual(len(self.real_site()["copy"]["home_description"]), 160)
+
+    def test_og_title_matches_title(self):
+        self.build_ok()
+        for path in self.html_files():
+            rel = path.relative_to(self.dist).as_posix()
+            self.assertEqual(self.meta(rel, "property", "og:title"), self.title_of(rel), rel)
+
+    def real_site(self) -> dict:
+        import tomllib
+
+        with (REPO / "content" / "site.toml").open("rb") as handle:
+            return tomllib.load(handle)
+
+
 class ContentTest(SiteCase):
     def test_featured_projects_get_pages_and_table_projects_do_not(self):
         self.build_ok()

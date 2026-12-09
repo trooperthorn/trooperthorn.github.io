@@ -91,6 +91,17 @@ class RuleFixtureTest(PreCase):
         lines = self.assert_only("BARE-NUMBER")
         self.assertIn("117", lines[0])
 
+    def test_home_description_is_scanned_for_bare_numbers(self):
+        self.edit("content/site.toml", "[copy]\n", '[copy]\nhome_description = "Ran 42 checks."\n')
+        lines = self.assert_only("BARE-NUMBER")
+        self.assertIn("42", lines[0])
+        self.assertIn("copy.home_description", lines[0])
+
+    def test_home_title_em_dash_rejected(self):
+        self.edit("content/site.toml", "[copy]\n", '[copy]\nhome_title = "Pat \u2014 Engineer"\n')
+        lines = self.assert_only("SCHEMA")
+        self.assertIn("em dash", lines[0])
+
     def test_malformed_token(self):
         self.edit(DEMO, "{n:ha_int_demo.tests.functions}", "{n:ha_int_demo.tests.functions }")
         lines = self.assert_only("TOKEN")
