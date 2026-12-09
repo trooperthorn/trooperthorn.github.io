@@ -191,10 +191,72 @@ class OutputTest(SiteCase):
             keys,
             [
                 "meta:charset", "meta:Content-Security-Policy", "meta:referrer", "meta:viewport",
-                "title:", "meta:description", "meta:og:title", "meta:og:description",
-                "meta:og:url", "meta:og:type", "link:stylesheet", "link:stylesheet", "link:icon",
+                "title:", "meta:description", "link:canonical", "meta:og:title",
+                "meta:og:description", "meta:og:url", "meta:og:type", "meta:og:site_name",
+                "meta:og:locale", "link:stylesheet", "link:stylesheet", "link:icon",
             ],
         )  # fmt: skip
+
+    def head_of(self, rel: str) -> list:
+        return htmlrules.parse_page(self.read(rel)).head_tags
+
+    @staticmethod
+    def head_value(tags: list, tag: str, key: str, name: str, attr: str) -> str | None:
+        for found, attrs in tags:
+            if found == tag and attrs.get(key) == name:
+                return attrs.get(attr)
+        return None
+
+    def test_canonical_matches_og_url_on_every_page_but_404(self):
+        self.build_ok()
+        checked = 0
+        for path in self.html_files():
+            rel = path.relative_to(self.dist).as_posix()
+            if rel == "404.html":
+                continue
+            tags = self.head_of(rel)
+            canonical = self.head_value(tags, "link", "rel", "canonical", "href")
+            og_url = self.head_value(tags, "meta", "property", "og:url", "content")
+            self.assertTrue(canonical, rel)
+            self.assertEqual(canonical, og_url, rel)
+            checked += 1
+        self.assertGreater(checked, 3)
+
+    def test_canonical_matches_sitemap_loc(self):
+        self.build_ok()
+        canonicals = []
+        for path in self.html_files():
+            rel = path.relative_to(self.dist).as_posix()
+            if rel != "404.html":
+                tags = self.head_of(rel)
+                canonicals.append(self.head_value(tags, "link", "rel", "canonical", "href"))
+        self.assertEqual(sorted(canonicals), sorted(self.sitemap_locs()))
+
+    def test_og_site_name_and_locale_on_every_page(self):
+        self.build_ok()
+        for path in self.html_files():
+            rel = path.relative_to(self.dist).as_posix()
+            tags = self.head_of(rel)
+            site_name = self.head_value(tags, "meta", "property", "og:site_name", "content")
+            locale = self.head_value(tags, "meta", "property", "og:locale", "content")
+            self.assertEqual(site_name, "Pat Example", rel)
+            self.assertEqual(locale, "en_US", rel)
+
+    def test_404_is_noindex_without_canonical_or_og_url(self):
+        self.build_ok()
+        tags = self.head_of("404.html")
+        self.assertEqual(self.head_value(tags, "meta", "name", "robots", "content"), "noindex")
+        self.assertIsNone(self.head_value(tags, "link", "rel", "canonical", "href"))
+        self.assertIsNone(self.head_value(tags, "meta", "property", "og:url", "content"))
+        home = self.head_of("index.html")
+        self.assertIsNone(self.head_value(home, "meta", "name", "robots", "content"))
+
+    def test_404_lists_featured_projects(self):
+        self.build_ok()
+        collector = LinkCollector()
+        collector.feed(self.read("404.html"))
+        hrefs = [value for _, value in collector.links]
+        self.assertIn("/projects/demo-panel.html", hrefs)
 
     def test_robots_txt_names_sitemap(self):
         self.build_ok()

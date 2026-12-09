@@ -777,8 +777,13 @@ Every page `<head>` begins with:
 
 (`charset` must come first per the HTML specification; the CSP rule checks the
 CSP and referrer tags are the first two after it.) Then viewport, title, meta
-description, Open Graph `og:title`, `og:description`, `og:url`, `og:type`,
-stylesheets, favicon.
+description, the indexing tag, Open Graph `og:title`, `og:description`, `og:url`,
+`og:type`, `og:site_name` (the person's name), `og:locale` (`en_US`), stylesheets,
+favicon. The indexing tag is `<link rel="canonical">` on every page but the 404; its
+href equals `og:url` and the sitemap `<loc>` (`render.page` builds both from
+`person.site_url` plus the page path). The 404 is rendered with `indexable=False`: it
+carries `<meta name="robots" content="noindex">` instead, has no canonical and no
+`og:url`, and lists the featured project links so a lost reader can continue.
 
 - **Header nav and shell**: `render.nav_html(path)` takes the page path and marks the
   link whose href equals it with `aria-current="page"`. Only `/security.html` and

@@ -229,13 +229,33 @@ def footer_html(ctx: Context) -> str:
     )
 
 
-def page(ctx: Context, title: str, description: str, path: str, body: str) -> str:
-    """Wrap a body in the base template. title and description are already escaped."""
+def page(
+    ctx: Context,
+    title: str,
+    description: str,
+    path: str,
+    body: str,
+    *,
+    indexable: bool = True,
+) -> str:
+    """Wrap a body in the base template. title and description are already escaped.
+
+    An indexable page gets a canonical link and og:url, both the page's absolute URL. A page
+    that is not indexable (the 404) gets a noindex robots meta and neither tag.
+    """
     person = ctx.site["person"]
+    url = esc(person["site_url"].rstrip("/") + path)
+    if indexable:
+        indexing = f'<link rel="canonical" href="{url}">\n'
+        og_url = f'<meta property="og:url" content="{url}">\n'
+    else:
+        indexing = '<meta name="robots" content="noindex">\n'
+        og_url = ""
     return ctx.template.substitute(
         title=title,
         description=description,
-        url=esc(person["site_url"].rstrip("/") + path),
+        indexing=indexing,
+        og_url=og_url,
         og_type="website",
         name=esc(person["name"]),
         nav=nav_html(path),
@@ -461,4 +481,15 @@ def not_found_page(ctx: Context) -> str:
         '<a href="/security.html">security page</a> or the <a href="/method.html">method</a>.'
         "</p>\n</section>"
     )
-    return page(ctx, "Page not found", "This page does not exist.", "/404.html", body)
+    items = "\n".join(
+        f'<li><a href="{project_href(slug)}">{esc(project["title"])}</a></li>'
+        for slug, project in ordered(ctx.projects, "featured")
+    )
+    if items:
+        body += (
+            '\n<section aria-labelledby="featured-h">\n<h2 id="featured-h">Featured projects</h2>\n'
+            f"<ul>\n{items}\n</ul>\n</section>"
+        )
+    return page(
+        ctx, "Page not found", "This page does not exist.", "/404.html", body, indexable=False
+    )
