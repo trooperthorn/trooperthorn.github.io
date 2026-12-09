@@ -758,6 +758,19 @@ the summary does not carry:
   `<header>` wraps the breadcrumb, `h1` and summary in `<div class="head-text">`, so
   from 64rem the scope `dl` rail sits at the top beside one column with no gaps.
   `li.claim:target` is outlined.
+- Section kickers and the contents strip. `render.section()` takes an optional fixed
+  label and emits `<p class="kicker">` immediately before the H2 (`render.kicker_html`,
+  escaped with `esc()`); a kicker is a paragraph, never a heading, so the outline is
+  unchanged. Home labels: Experience (`#about`), Selected work (`#work`), Security
+  claims (`#claims`), Process (`#how`), Contact (`#contact`). Project page labels:
+  Problem, Built, Claims, Known limits, Evidence, Decisions, Code, on whichever of those
+  sections exist (images and credit have none). `.kicker` is mono, 0.75rem, uppercase
+  and muted. `render.toc_html(sections)` builds `<nav class="toc" aria-label="On this
+  page">` from the rendered sections that carry an id (it reads each section's `id` and
+  H2 text, so it can only link what exists), placed after the intro on `method.html`
+  and `security.html` and after the header on project pages. It is absent from the home
+  page and the projects index, and `print.css` hides `.toc`. The `.hero` and
+  `section.security-diagram` get no kicker and no sidehead grid.
 - Content or facts that fail to load, a missing template, a prose problem (`TOKEN`,
   `LINK`) or a `PROMOTE` problem fails the build and leaves no `dist/`. A pre-existing
   output folder is deleted and replaced only when it is a folder that is empty or holds

@@ -329,11 +329,34 @@ def page(
     )
 
 
-def section(ident: str, heading: str, inner: str) -> str:
+def kicker_html(label: str) -> str:
+    """A fixed short label above a heading. A paragraph, never a heading."""
+    return f'<p class="kicker">{esc(label)}</p>\n' if label else ""
+
+
+def section(ident: str, heading: str, inner: str, kicker: str = "") -> str:
     return (
         f'<section id="{ident}" aria-labelledby="{ident}-h">\n'
-        f'<h2 id="{ident}-h">{heading}</h2>\n{inner}\n</section>'
+        f'{kicker_html(kicker)}<h2 id="{ident}-h">{heading}</h2>\n{inner}\n</section>'
     )
+
+
+TOC_ENTRY = re.compile(
+    r'<section id="([^"]+)" aria-labelledby="[^"]+">\n(?:<p class="kicker">[^<]*</p>\n)?'
+    r'<h2 id="[^"]+">(.*?)</h2>'
+)
+
+
+def toc_html(parts: list[str]) -> str:
+    """A contents strip linking each rendered section that has an id; empty when none."""
+    items = []
+    for part in parts:
+        for ident, heading in TOC_ENTRY.findall(part):
+            text = re.sub(r"<[^>]+>", "", heading)
+            items.append(f'<li><a href="#{ident}">{text}</a></li>')
+    if not items:
+        return ""
+    return f'<nav class="toc" aria-label="On this page">\n<ul>{"".join(items)}</ul>\n</nav>'
 
 
 # ----- index ---------------------------------------------------------------------------
@@ -475,7 +498,8 @@ def work_html(ctx: Context) -> str:
     rows = "\n".join(featured_row(ctx, s, p) for s, p in ordered(ctx.projects, "featured"))
     heading = ctx.site_heading("work", "Selected work")
     link_all = '<p><a href="/projects/">All shown projects, grouped by kind</a></p>'
-    return section("work", heading, (rows or "<p>No featured projects yet.</p>") + "\n" + link_all)
+    body = (rows or "<p>No featured projects yet.</p>") + "\n" + link_all
+    return section("work", heading, body, "Selected work")
 
 
 def ranked_claims(ctx: Context) -> list[tuple[str, Project, dict[str, Any]]]:
@@ -505,7 +529,8 @@ def top_claims_html(ctx: Context) -> str:
     lead = f"<p>{ctx.prose(intro, 'content/site.toml')}</p>" if intro else ""
     inner = f'{lead}<ul class="claims">{"".join(items)}</ul>'
     return section(
-        "claims", ctx.site_heading("claims", "Security claims that a test backs"), inner
+        "claims", ctx.site_heading("claims", "Security claims that a test backs"), inner,
+        "Security claims",
     )
 
 
@@ -516,7 +541,7 @@ def how_html(ctx: Context) -> str:
     more = ""
     if ctx.site["ai"]["disclosure"] == "process":
         more = ' <a href="/method.html#authorship">Authorship totals</a>'
-    return section("how", ctx.site_heading("how", "How I build"), f"<p>{text}{more}</p>")
+    return section("how", ctx.site_heading("how", "How I build"), f"<p>{text}{more}</p>", "Process")
 
 
 def table_row(ctx: Context, slug: str, project: Project) -> str:
@@ -618,13 +643,13 @@ def about_html(ctx: Context) -> str:
     )
     heading = ctx.site_heading("about", "About")
     parts = [expertise_html(ctx.site), paragraphs, career_html(ctx.site)]
-    return section("about", heading, "\n".join(part for part in parts if part))
+    return section("about", heading, "\n".join(p for p in parts if p), "Experience")
 
 
 def contact_html(ctx: Context) -> str:
     links = " ".join(contact_links(ctx, same_as=False))
     inner = f'<p class="actions">{links}</p>\n{PRINT_NOTE}'
-    return section("contact", ctx.site_heading("contact", "Contact"), inner)
+    return section("contact", ctx.site_heading("contact", "Contact"), inner, "Contact")
 
 
 def index_page(ctx: Context) -> str:

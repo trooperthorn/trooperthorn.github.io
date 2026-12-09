@@ -74,6 +74,23 @@ class PrintCssTest(unittest.TestCase):
                 if re.search(r"#(claims|how|everything|contact)\b", selector):
                     self.assertTrue(selector.strip().startswith(".hero ~ "), selector)
 
+    def test_print_hides_toc(self):
+        css = assets._COMMENT.sub("", PRINT)
+        hidden = re.findall(r"([^{}]*)\{[^}]*display:\s*none[^}]*\}", css)
+        self.assertTrue(
+            any(".toc" in [s.strip() for s in sel.split(",")] for sel in hidden), hidden
+        )
+
+    def test_kicker_is_mono_uppercase(self):
+        css = assets._COMMENT.sub("", CSS)
+        match = re.search(r"(?m)^\.kicker\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(match)
+        body = match.group(1)
+        self.assertRegex(body, r"font-family:\s*var\(--mono\)")
+        self.assertRegex(body, r"font-size:\s*0\.75rem")
+        self.assertRegex(body, r"text-transform:\s*uppercase")
+        self.assertRegex(body, r"color:\s*var\(--muted\)")
+
     def test_print_hides_resume_line(self):
         css = assets._COMMENT.sub("", PRINT)
         self.assertRegex(css, r"(?m)^\.print-hide\s*\{\s*display:\s*none\s*;?\s*\}")

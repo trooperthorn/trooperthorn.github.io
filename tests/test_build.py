@@ -1558,6 +1558,73 @@ class BrandRoleTest(SiteCase):
         self.assertNotIn(f'<span class="brand-role">Role {XSS}', page)
 
 
+class KickerTocTest(SiteCase):
+    INDEX_KICKERS = {
+        "about": "Experience", "work": "Selected work", "claims": "Security claims",
+        "how": "Process", "contact": "Contact",
+    }
+
+    def test_kicker_precedes_each_index_h2(self):
+        self.build_ok()
+        index = self.read("index.html")
+        for ident, label in self.INDEX_KICKERS.items():
+            self.assertIn(
+                f'<section id="{ident}" aria-labelledby="{ident}-h">\n'
+                f'<p class="kicker">{label}</p>\n<h2 id="{ident}-h">',
+                index,
+                ident,
+            )
+
+    def test_kickers_are_not_headings(self):
+        self.build_ok()
+        for page in self.html_files():
+            text = page.read_text(encoding="utf-8")
+            for kicker in re.findall(r'<p class="kicker">[^<]*</p>', text):
+                self.assertNotRegex(kicker, r"<h[1-6]")
+            self.assertNotRegex(text, r'<h[1-6][^>]*class="kicker"')
+            self.assertNotIn('role="heading"', text)
+
+    def test_project_kickers_precede_their_headings(self):
+        self.build_ok()
+        page = self.read("projects/demo-panel.html")
+        for ident, label in (
+            ("problem", "Problem"), ("built", "Built"), ("claims", "Claims"),
+            ("limits", "Known limits"), ("evidence", "Evidence"), ("code", "Code"),
+        ):
+            self.assertIn(f'<p class="kicker">{label}</p>\n<h2 id="{ident}-h">', page, ident)
+
+    def toc_pages(self) -> list[str]:
+        return ["method.html", "security.html"] + [
+            p.relative_to(self.dist).as_posix()
+            for p in sorted((self.dist / "projects").glob("*.html"))
+            if p.name != "index.html"
+        ]
+
+    def test_toc_links_resolve_to_section_ids(self):
+        self.build_ok()
+        for rel in self.toc_pages():
+            text = self.read(rel)
+            toc = re.findall(r'<nav class="toc" aria-label="On this page">(.*?)</nav>', text, re.S)
+            self.assertEqual(len(toc), 1, rel)
+            hrefs = re.findall(r'href="#([^"]+)"', toc[0])
+            self.assertTrue(hrefs, rel)
+            for ident in hrefs:
+                self.assertIn(f'<section id="{ident}"', text, f"{rel} #{ident}")
+
+    def test_toc_lists_only_rendered_sections(self):
+        self.build_ok()
+        text = self.read("method.html")
+        toc = text.split('<nav class="toc"', 1)[1].split("</nav>", 1)[0]
+        listed = re.findall(r'href="#([^"]+)"', toc)
+        rendered = re.findall(r'<section id="([^"]+)"', text)
+        self.assertEqual(listed, rendered)
+
+    def test_toc_absent_on_index(self):
+        self.build_ok()
+        self.assertNotIn('class="toc"', self.read("index.html"))
+        self.assertNotIn('class="toc"', self.read("projects/index.html"))
+
+
 class EscapingTest(SiteCase):
     def test_script_in_content_and_facts_is_escaped_in_every_page(self):
         self.edit("content/site.toml", 'name = "Pat Example"', f'name = "Pat {XSS}"')

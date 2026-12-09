@@ -13,6 +13,7 @@ from sitelib.render import (
     collected_date,
     esc,
     is_count,
+    kicker_html,
     link,
     num,
     page,
@@ -21,6 +22,7 @@ from sitelib.render import (
     repo_url,
     section,
     status_html,
+    toc_html,
 )
 
 EVIDENCE_HEADING = "Every count comes from the repository at the pinned commit"
@@ -157,13 +159,15 @@ def project_heading(ctx: Context, slug: str, project: Project, key: str, default
     return ctx.heading(project.get("headings"), key, default, content.project_file(slug))
 
 
-def text_section(ctx: Context, slug: str, heading: str, items: list[str] | str, ident: str) -> str:
+def text_section(
+    ctx: Context, slug: str, heading: str, items: list[str] | str, ident: str, kicker: str = ""
+) -> str:
     file = content.project_file(slug)
     if isinstance(items, str):
         inner = f"<p>{ctx.prose(items, file)}</p>"
     else:
         inner = "<ul>" + "".join(f"<li>{ctx.prose(i, file)}</li>" for i in items) + "</ul>"
-    return section(ident, heading, inner)
+    return section(ident, heading, inner, kicker)
 
 
 def claims_section(ctx: Context, slug: str, project: Project) -> str:
@@ -173,7 +177,7 @@ def claims_section(ctx: Context, slug: str, project: Project) -> str:
     items = "\n".join(claim_item(ctx, slug, project, c) for c in claims)
     inner = f'<ul class="claims">\n{items}\n</ul>'
     heading = project_heading(ctx, slug, project, "claims", "Security claims")
-    return section("claims", heading, inner)
+    return section("claims", heading, inner, "Claims")
 
 
 def tests_line(facts: dict[str, Any]) -> str:
@@ -254,7 +258,7 @@ def evidence_html(ctx: Context, slug: str, project: Project) -> str:
     items = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
     return (
         f'<section id="evidence" aria-labelledby="evidence-h">\n'
-        f'<h2 id="evidence-h">{heading}</h2>\n'
+        f'{kicker_html("Evidence")}<h2 id="evidence-h">{heading}</h2>\n'
         f'<dl class="spec">{items}</dl>\n{command}\n</section>'
     )
 
@@ -267,7 +271,7 @@ def decisions_html(ctx: Context, slug: str, project: Project) -> str:
     if not items:
         return ""
     heading = project_heading(ctx, slug, project, "decisions", "Decisions")
-    return section("decisions", heading, f"<ul>{items}</ul>")
+    return section("decisions", heading, f"<ul>{items}</ul>", "Decisions")
 
 
 def images_html(project: Project) -> str:
@@ -301,25 +305,24 @@ def read_code_html(ctx: Context, project: Project) -> str:
         f"<li>{link(blob_url(ctx, project, d['path']), esc(d['label']))}</li>"
         for d in project.get("docs", [])
     ]
-    return section("code", CODE_HEADING, "<ul>" + "".join(items) + "</ul>")
+    return section("code", CODE_HEADING, "<ul>" + "".join(items) + "</ul>", "Code")
 
 
 def project_page(ctx: Context, slug: str, project: Project) -> str:
     """The full page for one featured project."""
-    parts = [
-        header_html(ctx, slug, project),
+    sections = [
         text_section(
             ctx, slug, project_heading(ctx, slug, project, "problem", "The problem"),
-            project["problem"], "problem",
+            project["problem"], "problem", "Problem",
         ),
         text_section(
             ctx, slug, project_heading(ctx, slug, project, "built", "What I built"),
-            project["built"], "built",
+            project["built"], "built", "Built",
         ),
         claims_section(ctx, slug, project),
         text_section(
             ctx, slug, project_heading(ctx, slug, project, "limits", "Known limits"),
-            project["known_limits"], "limits",
+            project["known_limits"], "limits", "Known limits",
         ),
         evidence_html(ctx, slug, project),
         decisions_html(ctx, slug, project),
@@ -327,6 +330,7 @@ def project_page(ctx: Context, slug: str, project: Project) -> str:
         credit_html(ctx, project),
         read_code_html(ctx, project),
     ]
+    parts = [header_html(ctx, slug, project), toc_html(sections), *sections]
     file = content.project_file(slug)
     description = plain(ctx, project["summary"], file)
     title = esc(project["title"])

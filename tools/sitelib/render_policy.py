@@ -22,6 +22,7 @@ from sitelib.render import (
     repo_url,
     section,
     shown,
+    toc_html,
 )
 from sitelib.render_project import as_dict, claim_item
 
@@ -234,10 +235,11 @@ def security_page(ctx: Context) -> str:
         "named test both resolve at the pinned commit; everything else says what it is not.</p>\n"
         "</section>"
     )
-    parts = [
-        intro, definitions_html(), figure, register_html(ctx), threat_html(ctx), matrix_html(ctx),
+    sections = [
+        definitions_html(), figure, register_html(ctx), threat_html(ctx), matrix_html(ctx),
         disclosure_html(ctx),
     ]  # fmt: skip
+    parts = [intro, toc_html(sections), *sections]
     description = "Security claims for each project, with their status, code, tests and controls."
     return page(
         ctx,
@@ -411,10 +413,11 @@ def method_page(ctx: Context) -> str:
         f"<p>{ctx.prose(t, 'content/site.toml')}</p>" for t in ctx.site["copy"]["method"]
     )
     intro = f'<section aria-labelledby="top">\n<h1 id="top">Method</h1>\n{paragraphs}\n</section>'
-    parts = [
-        intro, collection_html(ctx), authorship_html(ctx), selection_html(ctx), verify_html(ctx),
+    sections = [
+        collection_html(ctx), authorship_html(ctx), selection_html(ctx), verify_html(ctx),
         posture_html(),
     ]  # fmt: skip
+    parts = [intro, toc_html(sections), *sections]
     description = "How the facts on this site are collected, counted and verified."
     return page(
         ctx,
