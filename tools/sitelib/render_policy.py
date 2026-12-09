@@ -3,7 +3,7 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sitelib import markup
+from sitelib import htmlrules, markup
 from sitelib.render import (
     CONTROL_FAMILIES,
     MATRIX_COLUMNS,
@@ -292,13 +292,76 @@ def verify_html(ctx: Context) -> str:
         "built on GitHub-hosted runners. It does not prove that the prose is true; the claims "
         "register covers that.</p>"
     )
-    limits = (
-        "<p>GitHub Pages sends no custom response headers, so the Content Security Policy is "
-        "set with a meta tag and the <code>frame-ancestors</code> directive cannot be used.</p>"
-    )
-    inner = f"{text}\n<pre><code>{esc(commands)}</code></pre>\n{limits}"
+    inner = f"{text}\n<pre><code>{esc(commands)}</code></pre>"
     heading = "Anyone can verify the published files against a signed hash list"
     return section("verify", heading, inner)
+
+
+POSTURE_HEADING = (
+    "The build enforces the page policy, and GitHub Pages limits what a static site can send"
+)
+
+
+def posture_list(title: str, items: list[str]) -> str:
+    lis = "".join(f"<li>{item}</li>" for item in items)
+    return f"<h3>{title}</h3>\n<ul>{lis}</ul>"
+
+
+def posture_html() -> str:
+    csp = esc(htmlrules.CSP_VALUE)
+    referrer = esc(htmlrules.REFERRER_VALUE)
+    intro = (
+        f"<p>Every page carries its Content Security Policy in a meta tag: <code>{csp}</code>. "
+        f"The referrer policy is <code>{referrer}</code>. Both come from the same constants the "
+        "post-build gate checks, so this page cannot describe a policy the build does not "
+        "enforce.</p>\n"
+        "<p>The directive <code>default-src 'none'</code> blocks scripts, connections, frames, "
+        "objects, workers and manifests, because no later directive allows them. Styles, images "
+        "and fonts are allowed only from this site. The directives <code>base-uri</code> and "
+        "<code>form-action</code> are set explicitly because <code>default-src</code> does not "
+        "cover them.</p>"
+    )
+    checks = posture_list(
+        "What every build checks",
+        [
+            "<code>NO-SCRIPT</code> fails the build if a page has a script element, an event "
+            "handler attribute, a style attribute or a cross-origin source.",
+            "<code>CSP</code> fails the build if a page's policy or referrer meta tag differs "
+            "from the values above.",
+            "<code>FONT-HASH</code> fails the build if a font file does not match its recorded "
+            "hash.",
+            "<code>OG-IMAGE</code> fails the build if a share image does not match its recorded "
+            "hash or the share card size.",
+            "<code>INTERNAL-LINK</code> fails the build if an internal link or source does not "
+            "resolve to a file in the output.",
+            "The continuous integration workflow builds the site a second time and compares "
+            "the two outputs byte for byte. The deploy workflow does not repeat that step.",
+        ],
+    )
+    workflows = posture_list(
+        "What every workflow follows",
+        [
+            "Every action is pinned to a full commit hash.",
+            "Top-level permissions are empty, and each job grants only what it needs.",
+            "Checkout does not persist credentials.",
+            "Dependabot proposes updates for the pinned actions.",
+        ],
+    )
+    limits = posture_list(
+        "What GitHub Pages does not let this site do",
+        [
+            "Pages sends no <code>Content-Security-Policy</code> header, so the policy is a "
+            "meta tag. The directives <code>frame-ancestors</code>, <code>report-uri</code> "
+            "and <code>sandbox</code> only work in a header, so they are unavailable and "
+            "another site can frame these pages.",
+            "Pages sends no <code>Strict-Transport-Security</code> header for this site. "
+            "Plain http requests get a permanent redirect to https.",
+            "Pages sends no <code>X-Content-Type-Options</code> or "
+            "<code>Permissions-Policy</code> header.",
+            "Pages sends <code>Access-Control-Allow-Origin: *</code> on every response.",
+        ],
+    )
+    return section("site-posture", POSTURE_HEADING, "\n".join([intro, checks, workflows, limits]))
 
 
 def collection_html(ctx: Context) -> str:
@@ -317,6 +380,7 @@ def method_page(ctx: Context) -> str:
     intro = f'<section aria-labelledby="top">\n<h1 id="top">Method</h1>\n{paragraphs}\n</section>'
     parts = [
         intro, collection_html(ctx), authorship_html(ctx), selection_html(ctx), verify_html(ctx),
+        posture_html(),
     ]  # fmt: skip
     description = "How the facts on this site are collected, counted and verified."
     return page(

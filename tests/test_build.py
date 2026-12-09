@@ -1037,6 +1037,59 @@ class ContentTest(SiteCase):
         self.assertIn("Commit authorship is counted by author name pattern", page)
         self.assertIn('id="authorship-h"', page)
 
+    def posture_section(self) -> str:
+        page = self.read("method.html")
+        match = re.search(r'<section id="site-posture".*?</section>', page, re.S)
+        self.assertIsNotNone(match)
+        return match.group(0)
+
+    def posture_codes(self) -> list[str]:
+        found = re.findall(r"<code>(.*?)</code>", self.posture_section())
+        return [html.unescape(c) for c in found]
+
+    def test_site_posture_has_the_fixed_heading(self):
+        self.build_ok()
+        self.assertIn(
+            '<h2 id="site-posture-h">The build enforces the page policy, and GitHub Pages '
+            "limits what a static site can send</h2>",
+            self.posture_section(),
+        )
+
+    def test_site_posture_csp_matches_gate_constant(self):
+        self.build_ok()
+        codes = self.posture_codes()
+        self.assertIn(htmlrules.CSP_VALUE, codes)
+
+    def test_site_posture_referrer_matches_gate_constant(self):
+        self.build_ok()
+        codes = self.posture_codes()
+        self.assertIn(htmlrules.REFERRER_VALUE, codes)
+
+    def test_site_posture_states_no_hsts_header(self):
+        self.build_ok()
+        text = self.posture_section()
+        self.assertIn("Pages sends no <code>Strict-Transport-Security</code> header", text)
+        self.assertIn("permanent redirect to https", text)
+
+    def test_site_posture_never_mentions_preload(self):
+        self.build_ok()
+        self.assertNotIn("preload", self.posture_section().lower())
+
+    def test_frame_ancestors_said_once_on_method_page(self):
+        self.build_ok()
+        self.assertEqual(self.read("method.html").count("frame-ancestors"), 1)
+
+    def test_site_posture_names_only_existing_gates(self):
+        self.build_ok()
+        pattern = r"What every build checks</h3>\n<ul>(.*?)</ul>"
+        items = re.search(pattern, self.posture_section(), re.S)
+        self.assertIsNotNone(items)
+        names = re.findall(r"<li><code>([A-Z]+(?:-[A-Z]+)*)</code>", items.group(1))
+        self.assertGreaterEqual(len(names), 5)
+        source = "\n".join(p.read_text(encoding="utf-8") for p in (REPO / "tools").rglob("*.py"))
+        for name in names:
+            self.assertIn(f'"{name}"', source, name)
+
     def test_ai_disclosure_off_hides_process_and_authorship(self):
         self.edit("content/site.toml", 'disclosure = "process"', 'disclosure = "off"')
         self.build_ok()

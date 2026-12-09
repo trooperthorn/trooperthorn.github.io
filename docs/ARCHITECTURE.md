@@ -977,8 +977,19 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   attestation stops the recipe before anything is fetched or written. Two sentences say to run it in an empty
   folder with a signed-in `gh` CLI and that a pass proves the bytes came from
   deploy.yml on main on GitHub-hosted runners, not that the prose is true.
-  States GitHub Pages limits: no response headers, so no
-  `frame-ancestors`.
+  Ends with a `#site-posture` section (`render_policy.posture_html`, h2 "The build enforces the
+  page policy, and GitHub Pages limits what a static site can send"). Its prose is fixed in code and
+  has no digits. The CSP and referrer policy are rendered inside `<code>` from
+  `htmlrules.CSP_VALUE` and `htmlrules.REFERRER_VALUE`, so they cannot drift from the `CSP` gate.
+  It explains why `default-src 'none'` needs `base-uri` and `form-action` set explicitly, then three
+  lists: what every build checks (`NO-SCRIPT`, `CSP`, `FONT-HASH`, `OG-IMAGE`, `INTERNAL-LINK`, and
+  the byte-identical second build, which only `ci.yml` runs), what every workflow follows (the rules
+  `tests/test_workflows.py` enforces) and what GitHub Pages does not let the site do (no header
+  CSP, so `frame-ancestors`, `report-uri` and `sandbox` are unavailable; no HSTS header, plain http
+  gets a permanent redirect; no `X-Content-Type-Options` or `Permissions-Policy`;
+  `Access-Control-Allow-Origin: *` on every response). It never mentions HSTS preload. The old
+  `frame-ancestors` sentence in the verify section was absorbed into it; `frame-ancestors` appears
+  once on the page. The tests are in `tests/test_build.py` (`test_site_posture_*`).
 - **404.html**: root-absolute links only (Pages serves it at any depth).
 - **robots.txt and sitemap.xml**: `build.write_discovery(ctx, out)` runs after `write_pages`.
   `robots.txt` is `User-agent: *`, `Allow: /` and `Sitemap: <site_url>/sitemap.xml`. `sitemap.xml`
