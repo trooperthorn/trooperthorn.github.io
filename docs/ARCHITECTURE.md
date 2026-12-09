@@ -856,6 +856,8 @@ Implemented in `sitelib/diagram.py`:
 - Invariant: every transport is one model edge and one text-table row; every non-self
   transport is one `<g>` per SVG. Edges whose source and far end are the same node are
   not drawn (they keep their table row) and do not take part in edge spacing.
+- `print_table(model)` returns the print-only copy of the same table (see Print
+  stylesheet), and `diagram_html` places it after the `<details>`.
 - `text_table(model)` returns the `<details class="diagram-table">` element holding a
   `table.stack`: every cell, the row header included (`From`), has a `data-label`, and
   empty Note cells are hidden when stacked (`td:empty`). `line_key(model)` returns
@@ -912,9 +914,24 @@ Implemented in `sitelib/diagram.py`:
   (`overflow-wrap: anywhere`); tables either fit or stack as definition lists.
 - Accessibility: skip link, visible `:focus-visible`, one H1 per page, `lang`,
   reduced motion respected (there is no motion).
-- Print stylesheet: the index becomes a resume-style summary (name, role,
-  contact, featured rows, About), SVGs hidden, link URLs printed in full
-  (absolute URLs are present in `data-href` attributes for print).
+- Print stylesheet (`static/print.css`, `media="print"`): a `:root` block repeats the
+  light tokens of `site.css` (a test in `tests/test_css.py` keeps them equal) with every
+  `--status-*` set to `#000`, so a dark-mode reader prints black on white; `@page` sets
+  margins `15mm 16mm 16mm` and no size. Body is 9.5pt/1.38 Plex Sans, code 8.5pt Plex
+  Mono, links black and not underlined.
+  - The index prints as a two-page resume: the nav, skip link, hero diagram, `#claims`,
+    `#how`, `#everything`, `#contact` and the second footer line are hidden; the hero,
+    Selected work rows (`break-inside: avoid`) and About with career stay.
+  - `main a[href^="http"]` prints its address after the text in 8pt mono; root-relative
+    links inside `main section` and `main article` print
+    `https://trooperthorn.github.io` plus the path; `mailto:` links, the brand and the
+    breadcrumb print nothing extra.
+  - Project and security pages print as an evidence binder: one column, rails inline,
+    claims `break-inside: avoid`, and each Code and Test permalink in full at 7pt mono.
+    SVGs and the closed `<details>` text table are hidden. Because a closed `<details>`
+    does not print, `diagram.print_table` emits the same table in `<div
+    class="print-only">` (no ids, class `print-table`); `site.css` hides `.print-only`
+    and `print.css` shows it.
 
 ## Workflows
 

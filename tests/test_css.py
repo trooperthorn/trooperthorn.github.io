@@ -35,6 +35,34 @@ def media_blocks(css: str) -> list[tuple[str, str]]:
     return blocks
 
 
+PRINT = (Path(__file__).resolve().parent.parent / "static" / "print.css").read_text(
+    encoding="utf-8"
+)
+
+
+class PrintCssTest(unittest.TestCase):
+    def test_root_block_repeats_light_tokens_with_black_status(self):
+        css = assets._COMMENT.sub("", PRINT)
+        roots = re.findall(r":root\s*\{([^}]*)\}", css)
+        self.assertEqual(len(roots), 1)
+        found = assets._properties(css)
+        expected = {
+            name: "#000" if name.startswith("status-") else value for name, value in LIGHT.items()
+        }
+        self.assertEqual({k: found.get(k) for k in expected}, expected)
+
+    def test_page_rule_sets_margins_and_no_size(self):
+        css = assets._COMMENT.sub("", PRINT)
+        page = re.search(r"@page\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(page)
+        self.assertIn("margin: 15mm 16mm 16mm", page.group(1))
+        self.assertNotIn("size", page.group(1))
+
+    def test_print_only_is_hidden_on_screen_and_shown_in_print(self):
+        self.assertRegex(CSS, r"\.print-only\s*\{\s*display:\s*none")
+        self.assertRegex(PRINT, r"\.print-only\s*\{\s*display:\s*block")
+
+
 class SiteCssTest(unittest.TestCase):
     def setUp(self):
         stripped = assets._COMMENT.sub("", CSS)

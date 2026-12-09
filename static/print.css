@@ -1,4 +1,108 @@
-/* Print: a plain resume-style summary. Final print layout comes with the visual phase. */
-.site-header nav, .skip, .hero-diagram, footer nav { display: none; }
-body { color: #000000; background: #ffffff; }
-a { color: #000000; text-decoration: none; }
+/* Print: the home page is a two-page resume; project and security pages are an evidence
+   binder. This sheet loads with media=print, so the :root block below only affects paper.
+   It repeats the light tokens of site.css (a test keeps them equal) so a reader in dark
+   mode still prints black on white. Every status colour is black: the mark shapes and
+   words carry the status on paper. */
+:root {
+  --bg: #ffffff;
+  --ink: #141414;
+  --muted: #5c5c5c;
+  --link: #0a3d8f;
+  --boundary: #c8102e;
+  --rule-strong: #767676;
+  --rule: #dcdcdc;
+  --surface: #f4f4f4;
+  --status-enforced: #000;
+  --status-best_effort: #000;
+  --status-cosmetic: #000;
+  --status-advisory: #000;
+  --status-intent: #000;
+  --status-unverified: #000;
+}
+
+@page { margin: 15mm 16mm 16mm; }
+
+html { font-size: 9.5pt; }
+body {
+  margin: 0; color: #000; background: #fff;
+  font-family: var(--sans); font-size: 9.5pt; line-height: 1.38;
+  orphans: 3; widows: 3;
+}
+code, pre, dl.evidence dd { font-family: var(--mono); font-size: 8.5pt; }
+a, .site-footer a, .project-head .crumb a { color: #000; text-decoration: none; }
+h1, h2, h3 { color: #000; }
+h2, h3 { break-after: avoid; }
+thead th { position: static; }
+.muted, .meta, .row .summary, .row .reaches, .site-footer, th, dt, details summary { color: #000; }
+
+/* Chrome that has no use on paper. */
+.site-header nav, .skip, .hero-diagram, footer nav, .site-footer p + p { display: none; }
+.site-header { min-height: 0; border-bottom: 1px solid #000; padding-block: 0 4pt; }
+.site-footer { padding-block: 6pt 0; font-size: 8pt; border-top: 1px solid #000; }
+.site-header, main, .site-footer { max-width: none; padding-inline: 0; }
+main > section, main > article { padding: 8pt 0; border-top: 1px solid #000; }
+main p, main ul, main ol { max-width: none; }
+
+/* Link URLs. Root-relative links print an absolute address; the brand and the
+   breadcrumb sit outside main section and main article, so they print none. */
+main a[href^="http"]::after {
+  content: " " attr(href); font-family: var(--mono); font-size: 8pt; overflow-wrap: anywhere;
+}
+main section a[href^="/"]::after, main article a[href^="/"]::after {
+  content: " https://trooperthorn.github.io" attr(href);
+  font-family: var(--mono); font-size: 8pt; overflow-wrap: anywhere;
+}
+main a[href^="mailto:"]::after { content: none; }
+.project-head .crumb a::after { content: none; }
+a.button::after { content: none; }
+
+/* Home page: a two-page resume. */
+#claims, #how, #everything, #contact { display: none; }
+.hero h1 { font-size: 20pt; margin: 0 0 2pt; }
+.hero .role { font-size: 11pt; margin: 0 0 4pt; }
+.hero .pitch { font-size: 10pt; line-height: 1.38; margin: 0 0 4pt; }
+.hero { display: block; }
+.facts { margin: 0 0 4pt; border-color: #000; }
+.facts > li { padding: 2pt 0; border-color: #000; }
+.actions { display: block; margin: 0; }
+a.button { display: inline; min-height: 0; padding: 0; border: 0; color: #000; }
+.row { display: block; padding: 5pt 0; border-color: #000; break-inside: avoid; }
+.row h3 { font-size: 10.5pt; margin: 0 0 2pt; }
+.row .why, .row .summary { font-size: 9.5pt; margin: 0 0 2pt; }
+.row .meta { display: block; font-size: 9.5pt; margin: 0; }
+.row .meta li { display: inline; padding: 0; border: 0; }
+.row .meta li + li::before { content: "\00B7"; margin-inline: 0.4em; }
+h2 { font-size: 12pt; margin: 0 0 4pt; }
+
+/* Project and security pages: one column, rails inline, evidence in full. */
+.project-head { display: block; }
+dl.scope, dl.spec, dl.legend {
+  display: block; margin: 4pt 0 0; border-color: #000;
+}
+dl.scope dt, dl.spec dt, dl.legend dt { padding: 2pt 0 0; border: 0; font-weight: 600; }
+dl.scope dd, dl.spec dd, dl.legend dd { padding: 0 0 2pt; font-size: 9.5pt; }
+.claims, .claims > li { border-color: #000; }
+.claims > li, .claims > li.claim { display: block; padding: 4pt 0; break-inside: avoid; }
+.claims > li.claim { padding-left: 0; }
+.claims .claim-text .status { position: static; }
+.claims .evidence-scope { font-size: 8.5pt; margin-top: 2pt; }
+dl.evidence { display: block; margin: 2pt 0 0; font-size: 7pt; line-height: 1.3; }
+dl.evidence dt { display: inline; font-size: 7pt; font-weight: 600; }
+dl.evidence dd {
+  display: block; margin: 0 0 1pt; font-size: 7pt; overflow-wrap: anywhere;
+}
+dl.evidence dd a::after { font-size: 7pt; }
+.status { color: #000; }
+.status::before { border-color: #000; }
+.status-advisory::before { border-color: transparent transparent #000; }
+.matrix thead th { writing-mode: horizontal-tb; transform: none; max-block-size: none; white-space: normal; }
+pre { border-color: #000; background: none; font-size: 8.5pt; }
+table { font-size: 8.5pt; }
+tr { break-inside: avoid; }
+.diagram, .dg-key { display: none; }
+.print-only { display: block; }
+.diagram-table { display: none; }
+.print-only table { width: 100%; table-layout: auto; }
+.print-only th, .print-only td { padding: 2pt 4pt; overflow-wrap: anywhere; }
+.print-only caption { text-align: left; font-size: 8.5pt; padding-bottom: 2pt; }
+.print-only tbody th, .print-only tbody td { border-bottom: 1px solid #000; }

@@ -460,8 +460,8 @@ def edge_row(edge: Edge, nodes: dict[str, Node]) -> str:
     )
 
 
-def text_table(mdl: Model) -> str:
-    """A <details> element with a table that lists every edge in words."""
+def edge_table(mdl: Model, css_class: str) -> str:
+    """A table with a row for every edge, in words."""
     nodes = {n["id"]: n for n in mdl["nodes"]}
     rows = "\n".join(edge_row(edge, nodes) for edge in mdl["edges"])
     head = "".join(
@@ -470,11 +470,26 @@ def text_table(mdl: Model) -> str:
     )
     body = rows or '<tr><td colspan="7" data-label="Note">No connections are declared.</td></tr>'
     return (
-        '<details class="diagram-table">\n<summary>Text version of the diagram</summary>\n'
-        '<table class="stack">\n<caption>Every connection in the diagram. The trust boundary '
-        "lies between the LAN and the vendor cloud.</caption>\n"
-        f"<thead><tr>{head}</tr></thead>\n<tbody>\n{body}\n</tbody>\n</table>\n</details>"
+        f'<table class="{css_class}">\n<caption>Every connection in the diagram. The trust '
+        "boundary lies between the LAN and the vendor cloud.</caption>\n"
+        f"<thead><tr>{head}</tr></thead>\n<tbody>\n{body}\n</tbody>\n</table>"
     )
+
+
+def text_table(mdl: Model) -> str:
+    """A <details> element with a table that lists every edge in words."""
+    return (
+        '<details class="diagram-table">\n<summary>Text version of the diagram</summary>\n'
+        f"{edge_table(mdl, 'stack')}\n</details>"
+    )
+
+
+def print_table(mdl: Model) -> str:
+    """The same table outside <details>, hidden on screen and shown in print.
+
+    A closed <details> does not print, so print.css shows this copy instead. It has no ids.
+    """
+    return f'<div class="print-only">\n{edge_table(mdl, "print-table")}\n</div>'
 
 
 def line_key(mdl: Model) -> str:
@@ -493,8 +508,11 @@ def line_key(mdl: Model) -> str:
 
 
 def diagram_html(mdl: Model) -> str:
-    """Both SVG variants, a line key and the text table in one figure, ready to embed."""
-    parts = [render_svg(mdl, "wide"), render_svg(mdl, "narrow"), line_key(mdl), text_table(mdl)]
+    """Both SVG variants, a line key, the text table and its print copy in one figure."""
+    parts = [
+        render_svg(mdl, "wide"), render_svg(mdl, "narrow"), line_key(mdl),
+        text_table(mdl), print_table(mdl),
+    ]  # fmt: skip
     body = "\n".join(p for p in parts if p)
     caption = f"<figcaption>{esc(CAPTION)}</figcaption>"
     return f'<figure class="diagram-figure">\n{body}\n{caption}\n</figure>'

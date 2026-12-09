@@ -321,6 +321,18 @@ class PageTest(unittest.TestCase):
             self.assertIn('class="diagram-table"', text, name)
             self.assertEqual(text.count("edge edge-serial"), 3, name)  # wide, narrow, key
 
+    def test_print_only_copy_of_the_table_is_on_index_and_security(self):
+        for name in ("index.html", "security.html"):
+            text = (self.dist / name).read_text(encoding="utf-8")
+            wrapper = re.search(r'<div class="print-only">(.*?)</div>', text, re.S)
+            self.assertIsNotNone(wrapper, name)
+            copy = wrapper.group(1)
+            self.assertIn("<table", copy, name)
+            self.assertNotIn("<details", copy, name)
+            self.assertNotIn(" id=", copy, name)
+            shown = re.search(r'<details class="diagram-table">.*?</details>', text, re.S)
+            self.assertEqual(copy.count("<tr>"), shown.group(0).count("<tr>"), name)
+
     def test_no_two_elements_on_a_page_share_an_id(self):
         for path in self.dist.rglob("*.html"):
             found = ids_of(path.read_text(encoding="utf-8"))
