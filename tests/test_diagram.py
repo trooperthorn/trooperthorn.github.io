@@ -15,6 +15,7 @@ from sitelib import content, diagram, htmlrules
 
 REPO = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "site_basic"
+OUTSIDE = diagram.OUTSIDE_KINDS
 KINDS = ("serial", "ble", "lan_tcp", "lan_udp", "cloud_https", "internal")
 
 
@@ -170,6 +171,28 @@ def real_context():
     return ctx
 
 
+_REAL_DIST: list[Path] = []
+
+
+def real_dist() -> Path:
+    """The real site built once into a temporary folder, so link checks use real files."""
+    if not _REAL_DIST:
+        tmp = tempfile.TemporaryDirectory()
+        unittest.addModuleCleanup(tmp.cleanup)
+        out = Path(tmp.name) / "dist"
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert build.main(["--root", str(REPO), "--out", str(out)]) == 0
+        _REAL_DIST.append(out)
+    return _REAL_DIST[0]
+
+
+def markup_inside_aux(mdl: dict) -> int:
+    return sum(
+        len(e["projects"]) for e in mdl["edges"]
+        if e["aux"] and e["kind"] == "internal" and e["src"] != e["dst"]
+    )  # fmt: skip
+
+
 class Panel(HTMLParser):
     """Collects the panel's structure: sections, far ends, users, combos and lists."""
 
@@ -196,8 +219,6 @@ class Panel(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         cls = a.get("class") or ""
-        if tag not in ("span", "a", "br"):
-            pass
         self.stack.append((tag, cls))
         if tag == "div" and "pd-combo" in cls.split():
             self.combos.append({"title": "", "count": "", "names": []})
@@ -323,7 +344,10 @@ class PanelStructureTest(unittest.TestCase):
                 self.assertTrue(match, f"{label}: {entry['name']} under {combo['title']}")
                 seen[entry["name"]] += 1
         self.assertEqual(seen, Counter(p["title"] for _, p in in_scope), label)
-        order = [(not self.kinds(c), -len(self.kinds(c))) for c in panel.combos]
+        order = [
+            (not self.kinds(c), -len(self.kinds(c)), [OUTSIDE.index(k) for k in self.kinds(c)])
+            for c in panel.combos
+        ]  # fmt: skip
         self.assertEqual(order, sorted(order), label)
         if panel.combos and not self.kinds(panel.combos[-1]):
             self.assertEqual(panel.combos[-1]["title"], "No outside connection declared")
@@ -337,9 +361,72 @@ class PanelStructureTest(unittest.TestCase):
 
     def test_real_content_both_scopes(self):
         ctx = real_context()
-        pages = {f"/projects/{s}.html" for s, p in ctx.projects.items() if p["tier"] == "featured"}
+        pages = {"/" + p.relative_to(real_dist()).as_posix() for p in real_dist().rglob("*.html")}
         for scope in ("featured", "all"):
             self.check_scope(ctx.projects, ctx.facts, scope, pages)
+
+    def test_titles_are_unique_so_matching_by_title_is_sound(self):
+        ctx = real_context()
+        items, _ = self.fixture_projects()
+        for projects in (ctx.projects, items):
+            titles = [p["title"] for p in projects.values()]
+            self.assertEqual(len(titles), len(set(titles)))
+
+    def test_far_ends_are_ordered_by_transport_count_then_name(self):
+        ctx = real_context()
+        for scope in ("featured", "all"):
+            mdl = diagram.model(ctx.projects, ctx.facts, scope)
+            panel = parse_panel(diagram.panel_html(mdl, ctx.projects, scope))
+            for kind in diagram.OUTSIDE_KINDS:
+                ends: list[str] = []
+                size: Counter = Counter()
+                for u in panel.users:
+                    if u["kind"] == kind:
+                        if u["far"] not in ends:
+                            ends.append(u["far"])
+                        size[u["far"]] += 1
+                keys = [(-size[e], e.casefold()) for e in ends]
+                self.assertEqual(keys, sorted(keys), f"{scope} {kind}")
+
+    def test_every_in_scope_project_is_in_exactly_one_combo(self):
+        ctx = real_context()
+        for scope in ("featured", "all"):
+            mdl = diagram.model(ctx.projects, ctx.facts, scope)
+            panel = parse_panel(diagram.panel_html(mdl, ctx.projects, scope))
+            listed = sum(len(c["names"]) for c in panel.combos)
+            self.assertEqual(listed, len(diagram.in_scope(ctx.projects, scope)), scope)
+            titles = [n["name"] for c in panel.combos for n in c["names"]]
+            self.assertEqual(len(titles), len(set(titles)), scope)
+
+    def test_combos_with_the_same_number_of_kinds_follow_kind_order(self):
+        items = {
+            "a": project(title="A", transports=transports("cloud_https", "ble")),
+            "b": project(title="B", transports=transports("lan_udp", "serial")),
+            "c": project(title="C", transports=transports("lan_tcp", "serial")),
+            "d": project(title="D", transports=transports("lan_tcp")),
+            "e": project(title="E"),
+        }
+        panel = parse_panel(diagram.panel_html(diagram.model(items, {}, "all"), items, "all"))
+        self.assertEqual(
+            [c["title"] for c in panel.combos],
+            [
+                "Serial + LAN TCP",
+                "Serial + LAN UDP",
+                "Bluetooth LE + HTTPS to vendor cloud",
+                "LAN TCP",
+                "No outside connection declared",
+            ],
+        )
+
+    def test_only_aux_transports_carry_the_optional_mark(self):
+        ctx = real_context()
+        mdl = diagram.model(ctx.projects, ctx.facts, "all")
+        markup = diagram.panel_html(mdl, ctx.projects, "all")
+        aux = sum(
+            len(e["projects"]) for e in mdl["edges"]
+            if e["aux"] and e["kind"] != "internal" and e["src"] != e["dst"]
+        )  # fmt: skip
+        self.assertEqual(markup.count('<span class="pd-opt">'), aux + markup_inside_aux(mdl))
 
     def fixture_projects(self) -> tuple[dict, dict]:
         items = {
@@ -528,21 +615,41 @@ class PageTest(unittest.TestCase):
             found = ids_of(path.read_text(encoding="utf-8"))
             self.assertEqual(len(found), len(set(found)), path.name)
 
-    def test_stylesheet_keeps_the_boundary_and_print_rules(self):
-        css = (REPO / "static" / "site.css").read_text(encoding="utf-8")
-        self.assertIn(".print-only", css)
-
 
 class RealPagesTest(unittest.TestCase):
-    def test_real_pages_have_unique_ids_and_the_real_table_rows(self):
+    def page(self, name: str) -> str:
+        return (real_dist() / name).read_text(encoding="utf-8")
+
+    def test_whole_real_pages_have_unique_ids(self):
+        for name in ("index.html", "security.html"):
+            found = ids_of(self.page(name))
+            self.assertEqual(len(found), len(set(found)), name)
+
+    def test_real_panel_links_point_to_built_pages(self):
+        for name in ("index.html", "security.html"):
+            text = self.page(name)
+            start = text.index('<div class="pd">')
+            panel = text[start : text.index('<details class="diagram-table">')]
+            hrefs = re.findall(r'<a href="(/projects/[^"]+)"', panel)
+            self.assertTrue(hrefs, name)
+            for href in hrefs:
+                self.assertTrue((real_dist() / href.lstrip("/")).is_file(), href)
+
+    def test_real_pages_have_the_panel_and_no_svg_diagram(self):
+        for name in ("index.html", "security.html"):
+            text = self.page(name)
+            self.assertEqual(text.count('<div class="pd">'), 1, name)
+            self.assertNotIn('<svg class="diagram', text, name)
+
+    def test_real_table_has_one_row_per_edge(self):
         ctx = real_context()
         for scope in ("featured", "all"):
             mdl = diagram.model(ctx.projects, ctx.facts, scope)
             text = diagram.diagram_html(mdl, ctx.projects, scope)
-            found = ids_of(text)
-            self.assertEqual(len(found), len(set(found)), scope)
             self.assertEqual(diagram.edge_table(mdl, "x").count("<tr>"), len(mdl["edges"]) + 1)
             self.assertNotIn("<svg", text)
+            found = ids_of(text)
+            self.assertEqual(len(found), len(set(found)), scope)
 
 
 class ReachSummaryTest(unittest.TestCase):

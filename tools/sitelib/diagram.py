@@ -353,7 +353,7 @@ def combo_kinds(project: Project) -> tuple[str, ...]:
     return tuple(k for k in OUTSIDE_KINDS if k in declared)
 
 
-def combo_html(kinds: tuple[str, ...], items: list[tuple[str, Project]], prefix: str) -> str:
+def combo_html(kinds: tuple[str, ...], items: list[tuple[str, Project]]) -> str:
     projects = dict(items)
     title = " + ".join(KIND_WORDS[k] for k in kinds) if kinds else NO_COMBO_TITLE
     samples = "".join(line_sample(k) for k in kinds)
@@ -373,7 +373,7 @@ def combo_html(kinds: tuple[str, ...], items: list[tuple[str, Project]], prefix:
     )
 
 
-def combos_html(items: list[tuple[str, Project]], prefix: str) -> str:
+def combos_html(items: list[tuple[str, Project]]) -> str:
     groups: dict[tuple[str, ...], list[tuple[str, Project]]] = {}
     for slug, project in items:
         groups.setdefault(combo_kinds(project), []).append((slug, project))
@@ -381,7 +381,7 @@ def combos_html(items: list[tuple[str, Project]], prefix: str) -> str:
         groups,
         key=lambda ks: (not ks, -len(ks), [OUTSIDE_KINDS.index(k) for k in ks]),
     )
-    return "".join(combo_html(ks, groups[ks], prefix) for ks in order)
+    return "".join(combo_html(ks, groups[ks]) for ks in order)
 
 
 def host_section(
@@ -400,7 +400,7 @@ def host_section(
         )
         parts.append(f'<ul class="pd-delivery">{rows}</ul>')
     parts.append('<h4 class="pd-sub">Projects, grouped by the connections they make</h4>')
-    parts.append(f'<div class="pd-combos">{combos_html(items, prefix)}</div>')
+    parts.append(f'<div class="pd-combos">{combos_html(items)}</div>')
     if internal:
         parts.append(
             f'<details class="pd-inside"><summary>Inside the host ({edge_users(internal)} '
