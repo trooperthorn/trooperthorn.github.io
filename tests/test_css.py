@@ -492,7 +492,11 @@ class ShellCssTest(unittest.TestCase):
             self.assertRegex(block, rf"main\s*\{{\s*padding-inline:\s*{gutter}")
 
     def test_print_hides_footer_meta_list(self):
-        self.assertRegex(self.print_css, r"\.site-footer ul\.meta[^{}]*\{\s*display:\s*none")
+        # The links are hidden on paper; the "Facts collected" date (the first item) prints.
+        self.assertRegex(
+            self.print_css, r"\.site-footer ul\.meta li \+ li[^{}]*\{\s*display:\s*none"
+        )
+        self.assertNotRegex(self.print_css, r"\.site-footer ul\.meta\s*[,{]")
         self.assertNotIn(".site-footer p + p", self.print_css)
 
     def test_footer_flex_at_40rem(self):
@@ -529,7 +533,15 @@ class ShellCssTest(unittest.TestCase):
             r'nav a\[aria-current="page"\]\s*\{[^}]*border-bottom-color:\s*var\(--ink\)',
         )
         self.assertRegex(block, r"nav a\s*\{[^}]*border-bottom:\s*2px solid transparent")
-        self.assertRegex(block, r"nav ul\s*\{[^}]*justify-content:\s*space-between")
+        # Labels keep a column gap on phones; with gap 0 they ran together at 360px.
+        self.assertRegex(block, r"nav ul\s*\{[^}]*gap:\s*0 1rem")
+
+    def test_forced_colors_hide_idle_nav_borders(self):
+        css = assets._COMMENT.sub("", CSS)
+        block = css[css.index("@media (forced-colors: active) {\n  nav a"):]
+        self.assertRegex(
+            block, r'nav a:not\(\[aria-current="page"\]\)\s*\{[^}]*border-bottom-color:\s*Canvas'
+        )
 
     def test_brand_role_hidden_on_phones_and_print(self):
         self.assertRegex(self.at("(max-width: 40rem)"), r"\.brand-role\s*\{\s*display:\s*none")

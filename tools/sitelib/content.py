@@ -118,9 +118,9 @@ SITE_SPEC: Spec = {
         (
             "table",
             {
-                "name": ("str", True),
+                "name": ("plain", True),
                 "handle": ("str", True),
-                "role": ("str", True),
+                "role": ("plain", True),
                 "site_url": ("str", True),
                 "site_repo": ("reponame", True),
                 "field": ("plain", False),

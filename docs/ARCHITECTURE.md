@@ -426,7 +426,7 @@ Field rules:
   `null` when there are no workflows. `codeql` means a `codeql-action/analyze`
   step. `grype_gate` means `anchore/scan-action` or `grype` with a fail-on
   severity. `sbom` and `attestation` come from release workflow steps
-  (`anchore/sbom-action` or `spdx`). `attestation` counts only a `uses:` of
+  (`anchore/sbom-action` or `spdx`). `attestation` counts only a `uses:` line whose action is
   `actions/attest-build-provenance@` or `actions/attest@`, or a `gh attestation verify`
   command; `actions/attest-sbom` and the bare word "attest" do not count.
   `analyze.workflows(root)` lists the sorted `.yml` and `.yaml` file names, and
@@ -929,7 +929,8 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   link whose href equals it with `aria-current="page"`. Only `/projects/`, `/security.html` and
   `/method.html` match; the index, project pages and 404 mark none, because Experience,
   Work and Contact are in-page anchors. The nav order is Experience (`/#about`), Work,
-  Projects (`/projects/`), Security, Method, Contact. The shell is a 72rem centred container with inline
+  Projects (`/projects/`), Security, Method, Contact. The header and footer share the
+  68rem content column (see Page shell); `main` is a 72rem centred container with inline
   padding of 2rem (1.5rem under 64rem, 1rem under 40rem), a header bar at least 3.5rem
   tall with a `--rule-strong` bottom border, nav links with 44px touch targets that are
   underlined only on hover, focus or when current, and a footer with a top border and
@@ -944,7 +945,8 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   `hacs-red-team` and `solarwinds` project pages when those are shown, then "Threat models
   on the security page" to `/security.html#threat-models`); five ranked
   enforced claims linking to `security.html`, each link reading "Evidence for <project
-  title>: <control area title>" so no two link texts on the index match; How I build (the AI disclosure, word for
+  title>: <control area title>" so no two evidence links share a text (other repeated
+  texts on the index always point to the same address); How I build (the AI disclosure, word for
   word); Contact (the links as one inline `<p class="actions">`, keeping `rel="me"`, with the
   print note); footer (`<p class="colophon">` with the name and role, then `<ul class="meta">`:
   "Facts collected <date> from public default branches", Method, "Verify this site"

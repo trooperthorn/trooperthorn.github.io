@@ -6,6 +6,7 @@ tier = "table"
 order = 10
 group = "apps"
 summary = "Runs a full-screen Home Assistant dashboard on Home Assistant OS by starting Chromium inside the Cage Wayland compositor, under a custom AppArmor profile, without host networking, and with the browser running as an unprivileged user."
+description = "A Home Assistant OS app that runs a full-screen dashboard in Chromium inside the Cage Wayland compositor, under its own AppArmor profile, as a non-root user."
 problem = "A wall-mounted touchscreen needs a full-screen browser that starts with the host, recovers from crashes and sends touch input to the right display. Earlier versions of this app got there with full device access, host networking and a browser running as root, which left a compromised dashboard page close to the host. The current version runs with Protection mode on: setup runs as root and the compositor as uid 1000 under the app's AppArmor profile, and the browser runs as uid 1000 under a separate child profile."
 why = "It shows a Home Assistant OS kiosk running under its own AppArmor profile, without host networking and with a non-root browser, with CI loading that profile and running the browser under it."
 built = [

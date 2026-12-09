@@ -32,7 +32,7 @@ method = [
   { term = "Test counts", text = "Tests are counted by reading source, not by running it: Python test functions found with the `ast` module in the files pytest would collect, and JavaScript and TypeScript `it()` and `test()` calls found by pattern in test files. For forks, the tests the fork added are the count at its head minus the count where it diverged from upstream. These are counts of test functions, not pass results; the CI history in each repository is the record of passing." },
   { term = "Authorship", text = "Commit authorship is classified by author name into my own commits, AI coding agents, bots, upstream authors and others. For forks, commits inherited from upstream count as upstream." },
   { term = "Statuses", text = "Security claims carry one of six statuses. Enforced means a code path refuses or performs the action and a named test asserts it, both at the pinned commit. Anything weaker is labelled as weaker." },
-  { term = "Selection", text = "Selection: every public repository I own is either shown here or listed in the site's exclusion file with a reason, and the build fails if one is missing." },
+  { term = "Selection", text = "Every public repository I own is either shown here or listed in the site's exclusion file with a reason, and the build fails if one is missing." },
 ]
 
 [headings]
@@ -49,6 +49,9 @@ domains = ["Identity and access management", "PKI design", "Smart card and certi
 frameworks = ["NIST SP 800-53", "Common Criteria", "DISA requirements"]
 sectors = ["Government agencies", "Defense contractors", "Financial services", "Healthcare", "Enterprise"]
 talks = ["Zero Trust", "cybersecurity", "identity and access management", "security architecture", "incident response"]
+
+[security]
+private_reporting = true
 
 [[career]]
 role = "Senior Solutions Architect"

@@ -381,9 +381,19 @@ def coverage_gate(root: Path) -> int | None:
 USES_LINE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^\s'\"]+)")
 SHA_REF = re.compile(r"@[0-9a-f]{40}$")
 GRYPE_FAIL_ON = re.compile(r"\bgrype\b[^\n]*(?:--fail-on|\s-f)\b")
-ATTEST = re.compile(
-    r"actions/attest-build-provenance@|actions/attest@|gh\s+attestation\s+verify"
-)
+ATTEST_USES = ("actions/attest-build-provenance@", "actions/attest@")
+GH_ATTEST_VERIFY = re.compile(r"\bgh\s+attestation\s+verify\b")
+
+
+def _attests(text: str) -> bool:
+    """True when a workflow uses a provenance attest action or runs gh attestation verify."""
+    for line in text.splitlines():
+        match = USES_LINE.match(line)
+        if match and match.group(1).startswith(ATTEST_USES):
+            return True
+        if GH_ATTEST_VERIFY.search(line):
+            return True
+    return False
 
 
 def _workflow_files(root: Path) -> list[Path]:
@@ -438,7 +448,7 @@ def controls(root: Path) -> dict[str, bool | None]:
         "bandit": re.search(r"\bbandit\b", joined) is not None,
         "grype_gate": any(_grype_gate(t) for t in texts),
         "sbom": "anchore/sbom-action" in joined or "spdx" in joined.lower(),
-        "attestation": ATTEST.search(joined) is not None,
+        "attestation": any(_attests(t) for t in texts),
         "security_md": _file_exists(root, ("SECURITY.md", ".github/SECURITY.md")),
     }
 

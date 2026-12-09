@@ -37,7 +37,7 @@ thead th, .matrix thead th { position: static; }
 .muted, .meta, .row .summary, .row .reaches, .site-footer, th, dt, details summary { color: #000; }
 
 /* Chrome that has no use on paper. */
-.site-header nav, .brand-role, .skip, .hero-diagram, footer nav, .site-footer ul.meta, .toc { display: none; }
+.site-header nav, .brand-role, .skip, .hero-diagram, footer nav, .site-footer ul.meta li + li, .toc { display: none; }
 .site-header { min-height: 0; border-bottom: 1px solid #000; padding-block: 0 4pt; }
 .site-footer { padding-block: 6pt 0; font-size: 8pt; border-top: 1px solid #000; }
 .site-header, main, .site-footer { max-width: none; padding-inline: 0; margin-inline: 0; }

@@ -198,7 +198,8 @@ def check_description_length(site: Any, projects: Any) -> list[Problem]:
     """Report any effective meta description over MAX_DESCRIPTION characters.
 
     Covers copy.home_description when set, the /projects/ description the renderer builds,
-    and each featured project's description, or its summary when it has none (the length
+    and each featured or promotable project's description, or its summary when it has
+    none (the length
     of the source text, before any token is resolved).
     """
     problems: list[Problem] = []
@@ -217,7 +218,7 @@ def check_description_length(site: Any, projects: Any) -> list[Problem]:
         problems += _description_problems("content/site.toml", "projects page", text)
     for slug in sorted(clean):
         project = clean[slug]
-        if project.get("tier") != "featured":
+        if project.get("tier") != "featured" and "promote" not in project:
             continue
         key = "description" if project.get("description") else "summary"
         problems += _description_problems(

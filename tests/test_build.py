@@ -1159,7 +1159,7 @@ class ContentTest(SiteCase):
 
     def test_site_posture_names_only_existing_gates(self):
         self.build_ok()
-        pattern = r"What every build checks</h3>\n<ul>(.*?)</ul>"
+        pattern = r"What the gates and continuous integration check</h3>\n<ul>(.*?)</ul>"
         items = re.search(pattern, self.posture_section(), re.S)
         self.assertIsNotNone(items)
         names = re.findall(r"<li><code>([A-Z]+(?:-[A-Z]+)*)</code>", items.group(1))

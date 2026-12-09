@@ -150,7 +150,7 @@ nav a[aria-current="page"] { font-weight: 600; }
   .site-header { gap: 0; }
   .brand { padding-block: 0.25rem; }
   .site-header nav { flex: 1 0 100%; }
-  nav ul { justify-content: space-between; gap: 0; }
+  nav ul { justify-content: flex-start; gap: 0 1rem; }
   nav a { border-bottom: 2px solid transparent; }
   nav a[aria-current="page"] { border-bottom-color: var(--ink); text-decoration: none; }
 }
@@ -391,6 +391,7 @@ dl.spec dd ul.assets { list-style: none; margin: 0; padding: 0; font-family: var
   .pd-boundary span { top: 3.5rem; left: -0.65rem; padding: 0.5rem 0; }
 }
 @media (forced-colors: active) {
+  nav a:not([aria-current="page"]) { border-bottom-color: Canvas; }
   .pd-line { forced-color-adjust: none; border-top-color: CanvasText; }
   .pd-boundary { forced-color-adjust: none; color: CanvasText; border-color: CanvasText; }
   .pd-devices::after, .pd-lan::before, .pd-cloud::before { forced-color-adjust: none; border-color: CanvasText; }
@@ -399,6 +400,7 @@ dl.spec dd ul.assets { list-style: none; margin: 0; padding: 0; font-family: var
 /* Long security.html sections skip layout until they near the viewport. */
 #register, #controls, .security-diagram .diagram-table {
   content-visibility: auto; contain-intrinsic-size: auto 80rem;
+  padding-inline: 0.25rem; margin-inline: -0.25rem;
 }
 .diagram-table table.stack th[scope="row"] { width: auto; }
 @media (max-width: 40rem) { .diagram-table table.stack td:empty { display: none; } }

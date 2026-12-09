@@ -151,6 +151,17 @@ class RuleFixtureTest(PreCase):
         self.assertEqual(len(lines), 1)
         self.assertIn("demo-panel.toml", lines[0])
 
+    def test_promotable_table_project_summary_is_checked(self):
+        # A table project with a promote block can take a featured slot and get a page.
+        long = "word " * 33
+        projects = {
+            "kiosk": {"tier": "table", "summary": long, "promote": {"when_paths": ["README.md"]}},
+            "plain": {"tier": "table", "summary": long},
+        }
+        problems = prerules.check_description_length({}, projects)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("kiosk", problems[0].file)
+
     def test_description_at_160_passes(self):
         self.edit(DEMO, self.SUMMARY, self.SUMMARY + f'description = "{"a" * 160}"\n')
         self.assertEqual(run(self.root), (0, []))

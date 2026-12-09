@@ -50,7 +50,10 @@ REASON_TEXT = {
     "reference-clone": (
         "Is a copy of another project's source with upstream history only, so it is not shown here."
     ),
-    "non-ha": "Is not a Home Assistant integration, app or card, and is not shown here.",
+    "non-ha": (
+        "Is a standalone tool or service rather than a Home Assistant integration, app or "
+        "card, so it is not shown here."
+    ),
     "self": "Is the repository of this site, which does not list itself as a project.",
     "upstream-mirror": (
         "Is a fork with no commits of its own on its default branch, so it is not shown here."
@@ -360,7 +363,7 @@ def posture_html() -> str:
         "cover them.</p>"
     )
     checks = posture_list(
-        "What every build checks",
+        "What the gates and continuous integration check",
         [
             "<code>NO-SCRIPT</code> fails the build if a page has a script element, an event "
             "handler attribute, a style attribute or a cross-origin source.",
@@ -380,7 +383,7 @@ def posture_html() -> str:
         "What every workflow follows",
         [
             "Every action is pinned to a full commit hash.",
-            "Top-level permissions are empty, and each job grants only what it needs.",
+            "Top-level permissions are empty, and every job states its own permissions.",
             "Checkout does not persist credentials.",
             "Dependabot proposes updates for the pinned actions.",
         ],

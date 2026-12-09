@@ -300,6 +300,15 @@ class ControlsTest(TreeCase):
         wf = "steps:\n  - name: attest the build\n    run: echo attest\n"
         self.assertIs(self._attestation(wf), False)
 
+    def test_attest_mention_outside_uses_does_not_count(self):
+        for wf in (
+            "steps:\n  - run: echo actions/attest@v1\n",
+            "steps:\n  - name: actions/attest-build-provenance@v2\n    run: echo hi\n",
+            "steps:\n  - uses: someorg/actions/attest@v1\n",
+        ):
+            with self.subTest(wf=wf):
+                self.assertIs(self._attestation(wf), False)
+
     def test_commented_attest_step_does_not_count(self):
         wf = "steps:\n  # - uses: actions/attest-build-provenance@v2\n  - run: echo hi\n"
         self.assertIs(self._attestation(wf), False)
