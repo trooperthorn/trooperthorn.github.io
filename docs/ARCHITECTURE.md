@@ -282,6 +282,13 @@ Reasons: `scaffold`, `not-ready`, `untested`, `unverified`, `sanitize`,
 `self`, `upstream-mirror`, `docs-only`. Only public repositories may appear
 here; private repositories are never named anywhere in the site repository.
 
+On the method page the Excluded repositories table shows, for each entry, a plain
+sentence from `REASON_TEXT` in `render_policy.py` followed by the reason code in
+`<code>`. `REASON_TEXT` has exactly one sentence per reason in `content.EXCLUDE_REASONS`
+(a test enforces equal key sets); each sentence has no digits and no em dash and must
+be true of every repository that carries the reason. Adding a reason means adding its
+sentence.
+
 ## Tokens and prose markup
 
 Prose fields (`summary`, `problem`, `why`, `built`, `known_limits`, `upstream_ref`, claim

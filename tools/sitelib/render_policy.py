@@ -25,6 +25,34 @@ from sitelib.render import (
 )
 from sitelib.render_project import as_dict, claim_item
 
+# One plain sentence per exclusion reason; keys must equal content.EXCLUDE_REASONS.
+# Each sentence is true of every repository that carries the reason in excluded.toml.
+REASON_TEXT = {
+    "scaffold": "Is a placeholder with no working code of its own, so it is not shown here.",
+    "not-ready": "Is still in progress, so it is not shown here until it is ready.",
+    "untested": "Is not yet covered by enough testing to show it works, so it is not shown here.",
+    "unverified": (
+        "Has not been checked on the hardware or running installation it is meant for, "
+        "so it is not shown here."
+    ),
+    "sanitize": "Still needs a cleanup of files it should not publish, so it is not shown here.",
+    "auth-bypass": (
+        "Publishes its web UI on a direct host port that does not go through Home Assistant "
+        "sign-in, so it is not shown here."
+    ),
+    "trivial-fork": "Is a fork with only small changes of its own, so it is not shown here.",
+    "library-fork": (
+        "Is a fork of a software library rather than a project of its own, so it is not shown here."
+    ),
+    "reference-clone": (
+        "Is a copy of another project's source with upstream history only, so it is not shown here."
+    ),
+    "non-ha": "Is not a Home Assistant project, so it is not shown here.",
+    "self": "Is the repository of this site, which does not list itself as a project.",
+    "upstream-mirror": "Is a fork with no commits of its own, so it is not shown here.",
+    "docs-only": "Holds documentation and examples with no code, so it is not shown here.",
+}
+
 AUTHORSHIP_ROWS = (
     ("total", "All commits"),
     ("owner", "By the owner"),
@@ -249,7 +277,8 @@ def selection_html(ctx: Context) -> str:
         f"or listed here as excluded ({num(len(ctx.excluded))}) with a reason.</p>"
     )
     rows = "".join(
-        f'<tr><th scope="row"><code>{esc(e["name"])}</code></th><td>{esc(e["reason"])}</td></tr>'
+        f'<tr><th scope="row"><code>{esc(e["name"])}</code></th>'
+        f'<td>{esc(REASON_TEXT[e["reason"]])} <code>{esc(e["reason"])}</code></td></tr>'
         for e in sorted(ctx.excluded, key=lambda e: e["name"].lower())
     )
     table = (

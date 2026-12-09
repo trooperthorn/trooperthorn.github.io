@@ -16,7 +16,7 @@ from pathlib import Path
 
 import build
 import check
-from sitelib import assets, htmlrules, icons, promote, render
+from sitelib import assets, content, htmlrules, icons, promote, render, render_policy
 
 REPO = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "site_basic"
@@ -958,6 +958,33 @@ class ContentTest(SiteCase):
     def test_security_page_without_threat_models_says_so(self):
         self.build_ok()
         self.assertIn("No threat models are published yet.", self.read("security.html"))
+
+    def test_reason_text_covers_every_exclude_reason(self):
+        self.assertEqual(set(render_policy.REASON_TEXT), content.EXCLUDE_REASONS)
+
+    def test_reason_text_has_no_em_dash_or_digits(self):
+        for reason, sentence in render_policy.REASON_TEXT.items():
+            with self.subTest(reason=reason):
+                self.assertNotIn(chr(0x2014), sentence)
+                self.assertNotRegex(sentence, r"\d")
+                self.assertTrue(sentence.endswith("."))
+
+    def test_excluded_row_shows_sentence_and_code(self):
+        self.build_ok()
+        page = self.read("method.html")
+        sentence = render_policy.REASON_TEXT["scaffold"]
+        self.assertIn(
+            '<th scope="row"><code>ha_int_scratch</code></th>'
+            f"<td>{sentence} <code>scaffold</code></td>",
+            page,
+        )
+
+    def test_auth_bypass_sentence_exact(self):
+        self.assertEqual(
+            render_policy.REASON_TEXT["auth-bypass"],
+            "Publishes its web UI on a direct host port that does not go through Home Assistant "
+            "sign-in, so it is not shown here.",
+        )
 
     def test_verify_recipe_fetches_listed_files_before_checking(self):
         self.build_ok()
