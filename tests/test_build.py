@@ -254,6 +254,18 @@ class ContentTest(SiteCase):
             self.assertTrue(value.startswith(("/", "#", "https://")), value)
 
 
+class NavCurrentTest(SiteCase):
+    def test_only_security_and_method_mark_a_current_link(self):
+        self.build_ok()
+        marked = {"security.html": "Security", "method.html": "Method"}
+        for page in self.html_files():
+            rel = page.relative_to(self.dist).as_posix()
+            text = self.read(rel)
+            self.assertEqual(text.count("aria-current"), 1 if rel in marked else 0, rel)
+            if rel in marked:
+                self.assertIn(f'aria-current="page">{marked[rel]}</a>', text)
+
+
 class EscapingTest(SiteCase):
     def test_script_in_content_and_facts_is_escaped_in_every_page(self):
         self.edit("content/site.toml", 'name = "Pat Example"', f'name = "Pat {XSS}"')

@@ -202,8 +202,12 @@ def project_line(ctx: Context, project: Project) -> list[str]:
 # ----- page frame ----------------------------------------------------------------------
 
 
-def nav_html() -> str:
-    items = "".join(f'<li><a href="{href}">{label}</a></li>' for label, href in NAV)
+def nav_html(path: str = "") -> str:
+    """The primary nav; the link whose href equals the current page path is marked current."""
+    items = "".join(
+        f'<li><a href="{href}"{" aria-current=\"page\"" if href == path else ""}>{label}</a></li>'
+        for label, href in NAV
+    )
     return f"<ul>{items}</ul>"
 
 
@@ -226,7 +230,7 @@ def page(ctx: Context, title: str, description: str, path: str, body: str) -> st
         url=esc(person["site_url"].rstrip("/") + path),
         og_type="website",
         name=esc(person["name"]),
-        nav=nav_html(),
+        nav=nav_html(path),
         body=body,
         footer=footer_html(ctx),
     )

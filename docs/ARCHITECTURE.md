@@ -676,8 +676,8 @@ the summary does not carry:
 - The hero diagram (`sitelib/diagram.py`, see Hero diagram below) is embedded by
   `render.diagram_html(ctx, scope)`: the index hero uses scope `featured`, `security.html`
   uses `all` shown projects. `Context` has no diagram field.
-- `static/site.css` is a minimal stylesheet that defines the custom properties the
-  `CONTRAST` rule reads; final styling comes in the visual phase.
+- `static/site.css` defines the custom properties the `CONTRAST` rule reads and styles the
+  page shell; later visual slices style the remaining components.
 
 ### `tools/drift.py`
 
@@ -710,6 +710,15 @@ Every page `<head>` begins with:
 CSP and referrer tags are the first two after it.) Then viewport, title, meta
 description, Open Graph `og:title`, `og:description`, `og:url`, `og:type`,
 stylesheets, favicon.
+
+- **Header nav and shell**: `render.nav_html(path)` takes the page path and marks the
+  link whose href equals it with `aria-current="page"`. Only `/security.html` and
+  `/method.html` match; the index, project pages and 404 mark none, because Work, About
+  and Contact are in-page anchors. The shell is a 72rem centred container with inline
+  padding of 2rem (1.5rem under 64rem, 1rem under 40rem), a header bar at least 3.5rem
+  tall with a `--rule-strong` bottom border, nav links with 44px touch targets that are
+  underlined only on hover, focus or when current, and a footer with a top border and
+  muted underlined links.
 
 - **index.html**: header bar (name; Work, Security, Method, About, Contact);
   first screen with H1 name, role line, pitch, three fact lines (one career line

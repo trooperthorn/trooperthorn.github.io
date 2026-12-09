@@ -122,14 +122,25 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px soli
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-.site-header, main, .site-footer { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
-.site-header { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: baseline; padding-top: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule-strong); }
-.brand { font-weight: 600; color: var(--ink); text-decoration: none; }
-nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; list-style: none; margin: 0; padding: 0; }
+.site-header, main, .site-footer { max-width: 72rem; margin: 0 auto; padding-inline: 2rem; }
+@media (max-width: 63.999rem) {
+  .site-header, main, .site-footer { padding-inline: 1.5rem; }
+}
+@media (max-width: 40rem) {
+  .site-header, main, .site-footer { padding-inline: 1rem; }
+}
+.site-header { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: center; justify-content: space-between; min-height: 3.5rem; border-bottom: 1px solid var(--rule-strong); }
+.brand { font-weight: 600; color: var(--ink); text-decoration: none; padding-block: 0.5rem; }
+.site-header nav { font-size: 0.9375rem; }
+nav ul { display: flex; flex-wrap: wrap; gap: 0 1rem; list-style: none; margin: 0; padding: 0; }
+nav a { display: inline-block; padding-block: 0.75rem; min-height: 2.75rem; line-height: 1.25rem; text-decoration: none; }
+nav a:hover, nav a:focus-visible, nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+nav a[aria-current="page"] { font-weight: 600; }
 main > section, main > article { padding: 1.5rem 0; border-top: 1px solid var(--rule-strong); }
 main > section:first-child, main > article:first-child { border-top: 0; }
 main p, main ul, main ol { max-width: 68ch; }
-.site-footer { padding-top: 1.5rem; padding-bottom: 3rem; }
+.site-footer { padding-top: 1.5rem; padding-bottom: 3rem; border-top: 1px solid var(--rule-strong); }
+.site-footer a { color: var(--muted); text-decoration: underline; }
 .site-footer, th, dt, .meta, details summary { font-size: 0.8125rem; line-height: 1.4; font-stretch: 87.5%; color: var(--muted); }
 th { font-weight: 600; }
 
