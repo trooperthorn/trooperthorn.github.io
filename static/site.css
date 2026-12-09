@@ -249,6 +249,41 @@ table.stack td:last-child { font-size: 0.8125rem; line-height: 1.4; color: var(-
   table.stack th[scope="row"] { width: 15rem; }
 }
 
+/* Project pages: a cover-sheet rail for the scope list, a spec list for evidence. */
+.project-head .crumb { margin: 0 0 0.5rem; font-size: 0.875rem; line-height: 1.4; color: var(--muted); }
+.project-head .crumb a { color: var(--muted); }
+.project-head > h1 { margin: 0 0 0.5rem; }
+.project-head > p { margin-top: 0; }
+dl.scope, dl.spec {
+  display: grid; grid-template-columns: minmax(0, 1fr); margin: 1rem 0 0;
+  border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong);
+}
+dl.scope dt, dl.spec dt { margin: 0; padding: 0.5rem 0 0; border-top: 1px solid var(--rule); }
+dl.scope dd, dl.spec dd { margin: 0; padding: 0 0 0.5rem; font-size: 0.9375rem; line-height: 1.45; }
+dl.scope dt:first-of-type, dl.spec dt:first-of-type { border-top: 0; }
+dl.scope dd.derived { font-size: 0.875rem; }
+@media (min-width: 40.0625rem) {
+  dl.scope { grid-template-columns: 7rem minmax(0, 1fr); }
+  dl.spec { grid-template-columns: 10rem minmax(0, 1fr); }
+  dl.scope dt, dl.spec dt, dl.scope dd, dl.spec dd { padding-block: 0.5rem; border-top: 1px solid var(--rule); }
+  dl.scope dt:first-of-type, dl.spec dt:first-of-type,
+  dl.scope dt:first-of-type + dd, dl.spec dt:first-of-type + dd { border-top: 0; }
+  dl.scope dt, dl.spec dt { padding-right: 0.75rem; }
+}
+@media (min-width: 64rem) {
+  .project-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; align-items: start; }
+  .project-head > :not(dl) { grid-column: 1 / 9; }
+  .project-head > dl.scope { grid-column: 9 / 13; grid-row: 1 / span 3; margin-top: 0; }
+}
+.project-head ~ section ul:not(.claims):not(.assets) { list-style: disc; }
+.project-head ~ section li::marker { color: var(--muted); }
+dl.spec dd ul.assets { list-style: none; margin: 0; padding: 0; font-family: var(--mono); font-size: 0.875rem; line-height: 1.5; }
+#authorship table { width: auto; max-width: 100%; font-size: 0.875rem; }
+#authorship td { text-align: right; font-variant-numeric: tabular-nums; }
+#images figure { margin: 1rem 0; max-width: 68ch; }
+#images img { display: block; width: 100%; height: auto; }
+#images figcaption { margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); }
+
 /* Trust-boundary diagram: classes only, one variant per breakpoint. */
 .diagram { display: block; width: 100%; height: auto; max-width: 40rem; }
 .diagram-narrow { display: none; max-width: 22.5rem; }

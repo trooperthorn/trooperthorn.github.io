@@ -296,6 +296,30 @@ class ContentTest(SiteCase):
         self.assertIn(scope, row)
         self.assertNotIn("evidence-scope", self.read("projects/demo-panel.html"))
 
+    def test_project_header_values_are_code(self):
+        self.build_ok()
+        html = self.read("projects/demo-panel.html")
+        head = html.split('<header class="project-head"', 1)[1].split("</header>", 1)[0]
+        self.assertIn('<dl class="scope">', head)
+        sha = self.load_facts()["repos"]["ha_int_demo"]["sha"][:7]
+        self.assertRegex(head, r"<dt>Repository</dt><dd><a [^>]*><code>ha_int_demo</code></a></dd>")
+        self.assertRegex(head, r"<dt>Release</dt><dd><a [^>]*><code>[^<]+</code></a></dd>")
+        self.assertRegex(head, rf"<dt>Pinned commit</dt><dd><a [^>]*><code>{sha}</code></a></dd>")
+
+    def test_derived_from_renders_backticks_as_code(self):
+        self.edit(
+            "content/projects/demo-panel.toml",
+            'tier = "featured"\n',
+            'tier = "featured"\nupstream_ref = "Home Assistant core `cast` module"\n',
+        )
+        self.build_ok()
+        head = self.read("projects/demo-panel.html").split("</header>", 2)[1]
+        self.assertIn(
+            '<dt>Derived from</dt><dd class="derived">Home Assistant core <code>cast</code> module',
+            head,
+        )
+        self.assertNotIn("`", head)
+
     def test_security_page_without_threat_models_says_so(self):
         self.build_ok()
         self.assertIn("No threat models are published yet.", self.read("security.html"))

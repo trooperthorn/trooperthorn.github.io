@@ -784,6 +784,14 @@ stylesheets, favicon.
   coverage gate, controls, release assets, `gh attestation verify` command when
   attested, commit authorship), Decisions, reviewed images, Credit (license
   holders other than Sean), Read the code.
+  The header scope list is `<dl class="scope">`: Repository, Release and Pinned
+  commit values are wrapped in `<code>`, and the `upstream_ref` ("Derived from",
+  `<dd class="derived">`) passes through `ctx.prose`, so backticks become `<code>`.
+  From 64rem the head is a 12-column grid (title and summary in columns 1 to 8, the
+  scope list as a cover-sheet rail in columns 9 to 12); below 40rem each `dt` stacks
+  above its `dd`. Evidence is `<dl class="spec">` (`dt` 10rem) with release assets as
+  `<ul class="assets">`. Prose sections keep a 68ch column with muted disc markers,
+  and reviewed screenshots are full-width figures with a muted caption.
 - **security.html**: status definitions, the full diagram and its text table,
   the claims register grouped by control family, the threat-model index, and the
   controls matrix as an HTML table (symbol plus visually hidden text per cell).

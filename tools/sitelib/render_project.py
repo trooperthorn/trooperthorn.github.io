@@ -100,10 +100,10 @@ def release_line(ctx: Context, project: Project) -> str:
     if not isinstance(tag, str) or not tag:
         return "No release"
     url = f"{repo_url(ctx, project)}/releases/tag/{tag}"
-    return link(url, esc(tag))
+    return link(url, f"<code>{esc(tag)}</code>")
 
 
-def fork_line(ctx: Context, project: Project) -> tuple[str, str]:
+def fork_line(ctx: Context, slug: str, project: Project) -> tuple[str, str]:
     """The (label, html) pair describing what the project was derived from."""
     fork = as_dict(repo_facts(ctx, project).get("fork"))
     if fork:
@@ -115,7 +115,7 @@ def fork_line(ctx: Context, project: Project) -> tuple[str, str]:
         )
         return "Fork of", text
     if project.get("upstream_ref"):
-        return "Derived from", esc(project["upstream_ref"])
+        return "Derived from", ctx.prose(project["upstream_ref"], content.project_file(slug))
     return "", ""
 
 
@@ -123,23 +123,28 @@ def header_html(ctx: Context, slug: str, project: Project) -> str:
     facts = repo_facts(ctx, project)
     pairs = [
         ("Origin", esc(ORIGIN_LABELS.get(project["origin"], project["origin"]))),
-        ("Repository", link(repo_url(ctx, project), esc(project["repo"]))),
+        ("Repository", link(repo_url(ctx, project), f"<code>{esc(project['repo'])}</code>")),
         ("Release", release_line(ctx, project)),
     ]
     sha = facts.get("sha")
     if isinstance(sha, str) and sha:
-        pairs.append(
-            ("Pinned commit", link(f"{repo_url(ctx, project)}/commit/{sha}", esc(sha[:7])))
-        )
+        url = f"{repo_url(ctx, project)}/commit/{sha}"
+        pairs.append(("Pinned commit", link(url, f"<code>{esc(sha[:7])}</code>")))
     pairs.append(("Facts collected", esc(collected_date(ctx))))
-    label, text = fork_line(ctx, project)
+    label, text = fork_line(ctx, slug, project)
     if label:
         pairs.append((label, text))
-    items = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in pairs)
+    items = "".join(
+        f'<dt>{k}</dt><dd class="derived">{v}</dd>'
+        if k == "Derived from"
+        else f"<dt>{k}</dt><dd>{v}</dd>"
+        for k, v in pairs
+    )
     summary = ctx.prose(project["summary"], content.project_file(slug))
     return (
-        f'<header class="project-head">\n<p><a href="/#work">Selected work</a></p>\n'
-        f'<h1 id="top">{esc(project["title"])}</h1>\n<p>{summary}</p>\n<dl>{items}</dl>\n</header>'
+        f'<header class="project-head">\n<p class="crumb"><a href="/#work">Selected work</a></p>\n'
+        f'<h1 id="top">{esc(project["title"])}</h1>\n<p>{summary}</p>\n'
+        f'<dl class="scope">{items}</dl>\n</header>'
     )
 
 
@@ -221,7 +226,7 @@ def release_assets_html(facts: dict[str, Any], repo_ref: str) -> tuple[str, str]
         command = (
             f"<pre><code>gh attestation verify {esc(name)} --repo {esc(repo_ref)}</code></pre>"
         )
-    return f"<ul>{listing}</ul>", command
+    return f'<ul class="assets">{listing}</ul>', command
 
 
 def evidence_html(ctx: Context, slug: str, project: Project) -> str:
@@ -245,7 +250,7 @@ def evidence_html(ctx: Context, slug: str, project: Project) -> str:
     return (
         f'<section id="evidence" aria-labelledby="evidence-h">\n'
         f'<h2 id="evidence-h">{heading}</h2>\n'
-        f"<dl>{items}</dl>\n{command}\n</section>"
+        f'<dl class="spec">{items}</dl>\n{command}\n</section>'
     )
 
 
