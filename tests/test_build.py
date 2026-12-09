@@ -567,6 +567,57 @@ class TitleTest(SiteCase):
         with (REPO / "content" / "site.toml").open("rb") as handle:
             return tomllib.load(handle)
 
+    PANEL = "projects/demo-panel.html"
+    PANEL_TOML = "content/projects/demo-panel.toml"
+    PANEL_SUMMARY = 'summary = "Talks to a demo alarm panel over a serial line."\n'
+    PANEL_TITLE = 'page_title = "Demo Panel: alarm panel integration"\n'
+
+    def test_project_title_uses_page_title_with_suffix(self):
+        self.edit(self.PANEL_TOML, self.PANEL_SUMMARY, self.PANEL_SUMMARY + self.PANEL_TITLE)
+        self.build_ok()
+        self.assertEqual(
+            self.title_of(self.PANEL), "Demo Panel: alarm panel integration | Pat Example"
+        )
+
+    def test_project_meta_falls_back_to_summary(self):
+        self.build_ok()
+        self.assertEqual(self.title_of(self.PANEL), "Demo Panel | Pat Example")
+        summary = "Talks to a demo alarm panel over a serial line."
+        self.assertEqual(self.meta(self.PANEL, "name", "description"), summary)
+        self.assertEqual(self.meta(self.PANEL, "property", "og:description"), summary)
+
+    def test_project_description_replaces_summary_in_meta(self):
+        given = "A short <b>search</b> description."
+        line = f'description = "{given}"\n'
+        self.edit(self.PANEL_TOML, self.PANEL_SUMMARY, self.PANEL_SUMMARY + line)
+        self.build_ok()
+        self.assertEqual(self.meta(self.PANEL, "name", "description"), given)
+        self.assertEqual(self.meta(self.PANEL, "property", "og:description"), given)
+        self.assertNotIn("<b>search</b>", self.read(self.PANEL))
+
+    def test_all_featured_descriptions_within_limit(self):
+        import tomllib
+
+        featured = 0
+        for path in sorted((REPO / "content" / "projects").glob("*.toml")):
+            project = tomllib.loads(path.read_text(encoding="utf-8"))
+            if project.get("tier") != "featured":
+                continue
+            featured += 1
+            for key in ("page_title", "description"):
+                self.assertTrue(project.get(key), f"{path.name} lacks {key}")
+            self.assertLessEqual(len(project["description"]), 160, path.name)
+        self.assertGreater(featured, 0)
+
+    def test_og_title_matches_title_on_project_pages(self):
+        self.edit(self.PANEL_TOML, self.PANEL_SUMMARY, self.PANEL_SUMMARY + self.PANEL_TITLE)
+        self.build_ok()
+        pages = sorted((self.dist / "projects").glob("*.html"))
+        self.assertTrue(pages)
+        for path in pages:
+            rel = path.relative_to(self.dist).as_posix()
+            self.assertEqual(self.meta(rel, "property", "og:title"), self.title_of(rel), rel)
+
 
 class ContentTest(SiteCase):
     def test_featured_projects_get_pages_and_table_projects_do_not(self):

@@ -6,6 +6,8 @@ tier = "featured"
 order = 7
 
 summary = "A schema-grounded reference for the SWIS API of SolarWinds Orion (now sold as SolarWinds Observability Self-Hosted): the published platform 2026.2 schema as JSON, offline lookup and SWQL validation tools, guides that CI checks against that data, and client tools built on the same contract."
+page_title = "SolarWinds Orion SWIS guides, schema data and tools"
+description = "A schema-grounded reference for the SolarWinds Orion SWIS API: published schema data, offline lookup and SWQL validation tools, and checked guides."
 
 problem = "Automating SolarWinds Orion means calling its SWIS API, where entity names, property names and the positional order of verb arguments are easy to get subtly wrong, and a wrong name or a reordered argument often fails only on a live server, sometimes without an error. This repository extracts the schema SolarWinds publishes into data, checks the sample queries, and the entity names, counts and verb signatures that the guides write in forms its checkers recognize, against that data on each push, and lists what it cannot verify instead of guessing. The Home Assistant side is a separate integration, [ha_int_SWIS](https://github.com/trooperthorn/ha_int_SWIS), which uses the same SWIS REST API to show monitored nodes as Home Assistant devices."
 

@@ -151,7 +151,9 @@ The file stem is the slug (lower-case letters, digits, dashes).
 | Key | Type | Required | Meaning |
 |---|---|---|---|
 | `repo` | string | yes | Repository name under `trooperthorn`. |
-| `title` | string | yes | Display name. |
+| `title` | string | yes | Display name; the page's `h1`. |
+| `page_title` | plain | no | The project page's `<title>` and `og:title` (the owner's name is still added once); falls back to `title`. No em dash. |
+| `description` | plain | no | The project page's meta description and `og:description`, escaped as text; falls back to `summary`. At most 160 characters (`DESCRIPTION-LENGTH`). |
 | `kind` | enum | yes | `integration`, `app`, `card`, `analysis`, `docs`. |
 | `origin` | enum | yes | `original`, `fork` (GitHub fork with a parent), `rework` (derived from code without a GitHub parent, for example a copy of a core integration). |
 | `upstream_ref` | string | for `rework` | Prose naming what it was derived from, for example "Home Assistant core `cast` at 2026.9.2". |
@@ -652,6 +654,7 @@ Pre-build rules:
 | `CLAIM-ENFORCED` | An `enforced` claim has `code` and `test`, and both anchors resolved in `facts.json`. |
 | `CLAIM-SCOPE` | `advisory` and `intent` claims have `scope`; `unverified` claims have `verify`. |
 | `KNOWN-LIMITS` | Featured projects have non-empty `known_limits`. |
+| `DESCRIPTION-LENGTH` | No effective meta description is over 160 characters: `copy.home_description` when set, the `/projects/` description the renderer builds (`render.projects_index_description`), and each featured project's `description`, or its `summary` when it has none (measured on the source text, before tokens resolve). |
 | `COMPLETE` | Every repository in `facts.public_repos` is either shown or in `excluded.toml`; nothing is both; nothing in `excluded.toml` is absent from `public_repos`, except an entry with reason `self` whose name equals `person.site_repo` (the site's own repository before its first publish). |
 | `LINK` | No link targets an excluded repository, a path missing at the pinned SHA, a path with a hygiene finding, or a decision anchor that is not a heading; markup links use allowlisted hosts. |
 | `DIAGRAM` | For integrations with a manifest: a `cloud_*` iot_class needs a `cloud_https` transport; a `local_*` iot_class has no `cloud_https` transport unless `aux = true`; `serialx` or `pyserial` in requirements needs a `serial` transport; `bluetooth_adapters` in dependencies needs a `ble` transport. |
@@ -891,8 +894,9 @@ content="light dark">` (paired with `color-scheme: light dark` in the light `:ro
 block of `site.css`, and `color-scheme: light` in the single `:root` block of
 `print.css`), viewport, title (every page except the home page ends with
 ` | ` and the owner's name, added once in `render.page`; the home page uses
-`copy.home_title` when set; `og:title` repeats it), meta
-description (the home page uses `copy.home_description` when set), the indexing tag, Open Graph `og:title`, `og:description`, `og:url`,
+`copy.home_title` when set, a project page uses its `page_title` when set; `og:title`
+repeats it), meta description (the home page uses `copy.home_description` when set, a
+project page its `description` when set, else its `summary`), the indexing tag, Open Graph `og:title`, `og:description`, `og:url`,
 `og:type`, `og:site_name` (the person's name), `og:locale` (`en_US`), then the share
 card block from `render.social_html` (the `$social` placeholder): when `static/og-card.png`
 exists in the build, `og:image` (absolute, `person.site_url` plus `/static/og-card.png`),

@@ -6,6 +6,8 @@ tier = "featured"
 order = 1
 
 summary = "A Home Assistant integration that adds a security operations panel: account and session control, a hash-chained audit log, detections and risk scores, advisory vulnerability and code findings, and optional host firewall changes through a companion app."
+page_title = "HA SOC: security operations panel for Home Assistant"
+description = "A Home Assistant integration that adds account and session control, a hash-chained audit log, detections and risk scores, with its security notes."
 
 problem = "Home Assistant runs locks, cameras and alarm panels, yet the only lever it gives an owner over what an account can reach is whether that account is an administrator, and it keeps no audit trail that an owner could check for tampering. Several of the finer controls it appears to offer, such as hiding a dashboard, only change what a screen shows. HA SOC adds the missing security operations layer, and its security notes say which of its controls the server enforces and which only change the screen."
 

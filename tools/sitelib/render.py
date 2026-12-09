@@ -567,9 +567,13 @@ def group_table(ctx: Context, title: str, rows: list[tuple[str, Project]]) -> st
 
 def table_groups(ctx: Context) -> list[tuple[str, list[tuple[str, Project]]]]:
     """(group title, rows) for every group that has a table-tier project, in GROUP_TITLES order."""
+    return _table_groups(ctx.projects)
+
+
+def _table_groups(projects: dict[str, Project]) -> list[tuple[str, list[tuple[str, Project]]]]:
     found = []
     for group, title in GROUP_TITLES:
-        rows = [(s, p) for s, p in ordered(ctx.projects, "table") if p.get("group") == group]
+        rows = [(s, p) for s, p in ordered(projects, "table") if p.get("group") == group]
         if rows:
             found.append((title, rows))
     return found
@@ -685,16 +689,17 @@ def featured_list_html(ctx: Context, heading_id: str, heading: str) -> str:
     )
 
 
+def projects_index_description(name: str, projects: dict[str, Project]) -> str:
+    """The meta description of /projects/, unescaped; DESCRIPTION-LENGTH measures it."""
+    kinds = ", ".join(title.lower() for title, _rows in _table_groups(projects))
+    if kinds:
+        return f"Every project shown on {name}'s site, grouped by kind: {kinds}."
+    return f"Every project shown on {name}'s site."
+
+
 def projects_index_page(ctx: Context) -> str:
     """The full project table, served as /projects/ (dist/projects/index.html)."""
-    person = ctx.site["person"]
-    titles = [title.lower() for title, _rows in table_groups(ctx)]
-    kinds = ", ".join(titles)
-    description = (
-        f"Every project shown on {person['name']}'s site, grouped by kind: {kinds}."
-        if kinds
-        else f"Every project shown on {person['name']}'s site."
-    )
+    description = projects_index_description(ctx.site["person"]["name"], ctx.projects)
     intro = '<section aria-labelledby="top">\n<h1 id="top">All shown projects</h1>\n</section>'
     featured = featured_list_html(
         ctx,

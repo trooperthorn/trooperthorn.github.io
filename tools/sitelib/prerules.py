@@ -1,4 +1,5 @@
-"""Pre-build content rules: TOKEN, BARE-NUMBER, AUTHORSHIP, CLAIM-*, KNOWN-LIMITS.
+"""Pre-build content rules: TOKEN, BARE-NUMBER, AUTHORSHIP, CLAIM-*, KNOWN-LIMITS,
+DESCRIPTION-LENGTH.
 
 Each function takes already-loaded content (and facts where needed) and returns a list of
 Problem records. They tolerate schema-invalid data: wrong-typed values are skipped, because
@@ -8,7 +9,7 @@ SCHEMA reports them.
 import re
 from typing import Any
 
-from sitelib import content, markup, tokens
+from sitelib import content, markup, render, tokens
 from sitelib.problems import Problem
 
 UNITS = (
@@ -18,6 +19,7 @@ UNITS = (
 PREFIXES = ("port", "uid", "HTTP", "v")
 YEAR_RANGE = range(1990, 2100)
 SMALLEST_BARE = 10
+MAX_DESCRIPTION = 160
 
 _WORD_UNITS = "|".join(sorted((re.escape(u) for u in UNITS), key=len, reverse=True))
 _UNIT_AFTER = re.compile(rf"[ \-]?(?:(?:{_WORD_UNITS})(?![A-Za-z0-9_])|%)", re.IGNORECASE)
@@ -182,4 +184,43 @@ def check_known_limits(projects: Any) -> list[Problem]:
         if not any(isinstance(item, str) and item.strip() for item in limits or []):
             message = "featured project needs a non-empty known_limits"
             problems.append(Problem("KNOWN-LIMITS", content.project_file(slug), message))
+    return problems
+
+
+def _description_problems(file: str, field: str, text: object) -> list[Problem]:
+    if isinstance(text, str) and len(text) > MAX_DESCRIPTION:
+        message = f"{field}: description is {len(text)} characters; the limit is {MAX_DESCRIPTION}"
+        return [Problem("DESCRIPTION-LENGTH", file, message)]
+    return []
+
+
+def check_description_length(site: Any, projects: Any) -> list[Problem]:
+    """Report any effective meta description over MAX_DESCRIPTION characters.
+
+    Covers copy.home_description when set, the /projects/ description the renderer builds,
+    and each featured project's description, or its summary when it has none (the length
+    of the source text, before any token is resolved).
+    """
+    problems: list[Problem] = []
+    site = site if isinstance(site, dict) else {}
+    projects = projects if isinstance(projects, dict) else {}
+    copy = site.get("copy")
+    if isinstance(copy, dict):
+        problems += _description_problems(
+            "content/site.toml", "copy.home_description", copy.get("home_description")
+        )
+    person = site.get("person")
+    name = person.get("name") if isinstance(person, dict) else None
+    clean = {s: p for s, p in projects.items() if isinstance(p, dict)}
+    if isinstance(name, str):
+        text = render.projects_index_description(name, clean)
+        problems += _description_problems("content/site.toml", "projects page", text)
+    for slug in sorted(clean):
+        project = clean[slug]
+        if project.get("tier") != "featured":
+            continue
+        key = "description" if project.get("description") else "summary"
+        problems += _description_problems(
+            content.project_file(slug), f"{key} (meta description)", project.get(key)
+        )
     return problems

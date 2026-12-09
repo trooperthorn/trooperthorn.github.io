@@ -6,6 +6,8 @@ tier = "featured"
 order = 5
 
 summary = "A Home Assistant integration and an Android Device Owner app that apply device policy (single-app kiosk mode, camera and app-install blocks, and more) to wall tablets over the local network with no cloud service in the path."
+page_title = "Local MDM for Android tablets in Home Assistant"
+description = "Home Assistant integration and Android Device Owner app that apply device policy to wall tablets over the local network, with no cloud service."
 
 problem = "Wall-mounted Android tablets that run a home dashboard need the controls a company applies to its phones: one app only, camera off, no new installs. The hosted Android Management API needs no custom device-policy app, but it routes enrollment and every policy through a cloud service, which adds an outside dependency and delay to an action that should be local, such as locking the tablets down when the alarm arms. This project does the job on the LAN and shows, per policy, whether the tablet reports the setting applied."
 

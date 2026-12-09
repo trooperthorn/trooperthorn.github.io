@@ -143,6 +143,41 @@ class RuleFixtureTest(PreCase):
         self.assertIn("42", lines[0])
         self.assertIn("copy.claims_intro", lines[0])
 
+    SUMMARY = 'summary = "Talks to a demo alarm panel over a serial line."\n'
+
+    def test_description_over_160_reported(self):
+        self.edit(DEMO, self.SUMMARY, self.SUMMARY + f'description = "{"word " * 33}"\n')
+        lines = self.assert_only("DESCRIPTION-LENGTH")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("demo-panel.toml", lines[0])
+
+    def test_description_at_160_passes(self):
+        self.edit(DEMO, self.SUMMARY, self.SUMMARY + f'description = "{"a" * 160}"\n')
+        self.assertEqual(run(self.root), (0, []))
+
+    def test_long_summary_without_description_reported(self):
+        self.edit(DEMO, "Talks to a demo alarm panel over a serial line.", "Talks " + "to " * 60)
+        lines = self.assert_only("DESCRIPTION-LENGTH")
+        self.assertIn("summary", lines[0])
+
+    def test_long_home_description_reported(self):
+        long = "word " * 33
+        self.edit("content/site.toml", "[copy]\n", f'[copy]\nhome_description = "{long}"\n')
+        lines = self.assert_only("DESCRIPTION-LENGTH")
+        self.assertIn("copy.home_description", lines[0])
+
+    def test_project_description_scanned_for_bare_numbers(self):
+        self.edit(DEMO, self.SUMMARY, self.SUMMARY + 'description = "Ran 42 checks."\n')
+        lines = self.assert_only("BARE-NUMBER")
+        self.assertIn("42", lines[0])
+        self.assertIn("description", lines[0])
+
+    def test_page_title_scanned_for_em_dash(self):
+        self.edit(DEMO, self.SUMMARY, self.SUMMARY + 'page_title = "Demo \u2014 panel"\n')
+        lines = self.assert_only("SCHEMA")
+        self.assertIn("em dash", lines[0])
+        self.assertIn("page_title", lines[0])
+
     def test_home_title_em_dash_rejected(self):
         self.edit("content/site.toml", "[copy]\n", '[copy]\nhome_title = "Pat \u2014 Engineer"\n')
         lines = self.assert_only("SCHEMA")

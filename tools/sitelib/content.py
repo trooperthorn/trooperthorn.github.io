@@ -98,6 +98,8 @@ PROJECT_SPEC: Spec = {
     "order": ("int", True),
     "group": (("enum", GROUPS), False),
     "summary": ("str", True),
+    "page_title": ("plain", False),
+    "description": ("plain", False),
     "problem": ("str", False),
     "why": ("str", False),
     "built": ("strlist", False),
@@ -469,7 +471,10 @@ def _project_prose(slug: str, project: Any) -> Iterator[tuple[str, str, str]]:
     if not isinstance(project, dict):
         return
     file = project_file(slug)
-    for key in ("summary", "upstream_ref", "problem", "why", "built", "known_limits"):
+    for key in (
+        "summary", "page_title", "description", "upstream_ref", "problem", "why", "built",
+        "known_limits",
+    ):  # fmt: skip
         yield from _strings(file, key, project.get(key))
     headings = project.get("headings")
     if isinstance(headings, dict):

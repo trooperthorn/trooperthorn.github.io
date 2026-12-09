@@ -332,7 +332,10 @@ def project_page(ctx: Context, slug: str, project: Project) -> str:
     ]
     parts = [header_html(ctx, slug, project), toc_html(sections), *sections]
     file = content.project_file(slug)
-    description = plain(ctx, project["summary"], file)
-    title = esc(project["title"])
+    if project.get("description"):
+        description = esc(project["description"])
+    else:
+        description = plain(ctx, project["summary"], file)
+    title = esc(project.get("page_title") or project["title"])
     path = f"/projects/{slug}.html"
     return page(ctx, title, description, path, "\n".join(p for p in parts if p))

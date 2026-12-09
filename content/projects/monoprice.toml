@@ -6,6 +6,8 @@ tier = "featured"
 order = 6
 
 summary = "A Home Assistant integration that controls Monoprice 6-zone whole-house audio amplifiers, up to three chained units, over a serial `RS-232` link from a USB adapter or a serial-over-TCP bridge."
+page_title = "Monoprice 6-zone amplifier integration for Home Assistant"
+description = "Home Assistant integration for Monoprice 6-zone whole-house audio amplifiers over a serial link or a serial-over-TCP bridge."
 
 problem = "The amplifier speaks a small text protocol over a serial cable: it never reports changes on its own, the length of a reply depends on the command, and a link-speed change takes effect on receipt with no acknowledgement. Switch it to a speed the cabling cannot carry and it stops answering until its power is removed, and one misread reply can leave a frame behind that the next command reads as its own answer. This repository began as a GitHub fork of a small community integration that was itself a copy of the Home Assistant Core `monoprice` integration. It has since been rewritten under the `monoprice_custom` domain and relicensed under the Apache License 2.0 with a `NOTICE.md` that credits Home Assistant Core, pymonoprice and the parent project: it is {n:ha_int_monoprice_6chan.fork.ahead} commits ahead of its parent, with a diff from the fork point that adds {n:ha_int_monoprice_6chan.fork.shortstat.insertions} lines."
 
