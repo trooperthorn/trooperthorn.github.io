@@ -147,7 +147,8 @@ class ModelTest(unittest.TestCase):
 class SvgTest(unittest.TestCase):
     def test_wide_and_narrow_viewboxes(self):
         mdl = full_model()
-        self.assertIn('viewBox="0 0 600 440"', diagram.render_svg(mdl, "wide"))
+        wide = diagram.render_svg(mdl, "wide")
+        self.assertIn(f'viewBox="0 0 600 {diagram.wide_height(mdl)}"', wide)
         narrow = diagram.render_svg(mdl, "narrow")
         self.assertRegex(narrow, r'viewBox="0 0 360 \d+"')
         self.assertEqual(re.search(r'viewBox="0 0 (\d+) (\d+)"', narrow).group(1), "360")
@@ -249,6 +250,93 @@ class TextTableTest(unittest.TestCase):
         table = diagram.text_table(diagram.model(items, facts(), "featured"))
         self.assertIn("Not implied by the manifest", table)
         self.assertIn("No connections", diagram.text_table(diagram.model({}, {}, "featured")))
+
+
+def node_boxes(svg: str) -> list[tuple[str, float, float, float, float, list[tuple[float, str]]]]:
+    """(zone, x, y, w, h, [(text y, text)]) for every node group in an SVG."""
+    found = []
+    for zone, body in re.findall(r'<g id="[^"]*" class="dg-node dg-zone-(\w+)">(.*?)</g>', svg):
+        rect = re.search(r'x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"', body)
+        pairs = re.findall(r'<text[^>]* y="([\d.-]+)"[^>]*>([^<]*)<', body)
+        texts = [(float(y), t) for y, t in pairs]
+        x, y, w, h = (float(v) for v in rect.groups())
+        found.append((zone, x, y, w, h, texts))
+    return found
+
+
+def real_models() -> list[dict]:
+    ctx, problems = build.make_context(REPO)
+    assert ctx is not None, problems
+    return [diagram.model(ctx.projects, ctx.facts, scope) for scope in ("featured", "all")]
+
+
+def crowded_model() -> dict:
+    far = [{"kind": k, "to": f"{k} device number {i}"} for k in ("lan_tcp", "cloud_https")
+           for i in range(9)]  # fmt: skip
+    return diagram.model({"a": project(transports=far)}, facts(), "featured")
+
+
+class FitTest(unittest.TestCase):
+    def check_fit(self, mdl: dict, label: str) -> None:
+        for variant, width in (("wide", diagram.WIDE_LINE), ("narrow", diagram.NARROW_LINE)):
+            svg = diagram.render_svg(mdl, variant)
+            vb = re.search(r'viewBox="0 0 (\d+) (\d+)"', svg)
+            vw, vh = int(vb.group(1)), int(vb.group(2))
+            boxes = node_boxes(svg)
+            self.assertEqual(len(boxes), len(mdl["nodes"]), f"{label} {variant}")
+            for _zone, x, y, w, h, texts in boxes:
+                self.assertGreaterEqual(x, 0, f"{label} {variant}")
+                self.assertGreaterEqual(y, 0, f"{label} {variant}")
+                self.assertLessEqual(x + w, vw, f"{label} {variant}")
+                self.assertLessEqual(y + h, vh, f"{label} {variant}")
+                self.assertTrue(texts, f"{label} {variant}")
+                for text_y, text in texts:
+                    self.assertLessEqual(len(text), width)
+                    self.assertTrue(y < text_y < y + h, f"{label} {variant} {text}")
+            for i, (za, xa, ya, wa, ha, _) in enumerate(boxes):
+                for zb, xb, yb, wb, hb, _ in boxes[i + 1 :]:
+                    apart = xa + wa <= xb or xb + wb <= xa or ya + ha <= yb or yb + hb <= ya
+                    self.assertTrue(apart, f"{label} {variant}: {za} and {zb} boxes overlap")
+
+    def test_boxes_fit_and_never_overlap_on_the_real_content(self):
+        for scope, mdl in zip(("featured", "all"), real_models(), strict=True):
+            self.check_fit(mdl, scope)
+
+    def test_boxes_fit_when_a_zone_holds_more_nodes_than_the_old_height(self):
+        mdl = crowded_model()
+        zones = {z["id"]: len(z["nodes"]) for z in mdl["zones"]}
+        self.assertGreater(max(zones.values()), 8)
+        self.check_fit(mdl, "crowded")
+        self.assertGreater(diagram.wide_height(mdl), 440)
+
+    def test_wide_height_follows_the_tallest_zone(self):
+        small = diagram.wide_height(full_model())
+        self.assertLess(small, diagram.wide_height(crowded_model()))
+        again = diagram.render_svg(crowded_model(), "wide")
+        self.assertEqual(again, diagram.render_svg(crowded_model(), "wide"))
+
+    def test_real_content_keeps_one_group_per_transport(self):
+        for mdl in real_models():
+            drawn = len(diagram.drawn_edges(mdl))
+            for variant in ("wide", "narrow"):
+                svg = diagram.render_svg(mdl, variant)
+                self.assertEqual(len(re.findall(r'<g id="\w+-edge-', svg)), drawn)
+            self.assertEqual(diagram.edge_table(mdl, "x").count("<tr>"), len(mdl["edges"]) + 1)
+
+    def test_internal_edges_have_their_own_dash_pattern(self):
+        css = (REPO / "static" / "site.css").read_text(encoding="utf-8")
+
+        def dash(kind: str) -> str:
+            rules = re.findall(rf"\.edge-{kind} \.edge-line \{{([^}}]*)\}}", css)
+            found = [d for r in rules for d in re.findall(r"stroke-dasharray:\s*([^;]+);", r)]
+            return found[-1].strip() if found else "none"
+
+        self.assertNotEqual(dash("internal"), "none")
+        self.assertNotEqual(dash("internal"), dash("lan_tcp"))
+        self.assertNotEqual(dash("internal"), dash("ble"))
+        key = diagram.line_key(full_model())
+        self.assertIn("edge-internal", key)
+        self.assertIn("edge-lan_tcp", key)
 
 
 class FigureTest(unittest.TestCase):

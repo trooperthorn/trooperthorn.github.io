@@ -841,15 +841,22 @@ projects in scope (featured only on the index; all shown on `security.html`).
   project `order`; nothing is placed by hand.
 - Edge style by kind (CSS classes): `serial` heavy line with tick marks, `ble`
   dotted, `lan_tcp` thin solid, `lan_udp` long dash, `cloud_https` double line,
-  `internal` thin.
+  `internal` a dash-dot line (`6 3 1 3`, round caps) so it differs from `lan_tcp` and `ble`
+  without colour; the line key uses the same classes.
 - Code-delivery edges: "HACS: code, unsigned" from a GitHub node into Core; for
   apps whose release is attested, "App image: attested" into the app container.
-- Two variants from one model: wide (viewBox 600 by 440) and narrow (viewBox 360
+- Two variants from one model: wide (viewBox 600 wide; height computed, see below) and narrow (viewBox 360
   wide, zones stacked vertically, 14px labels). CSS shows one per breakpoint.
   Each has `role="img"`, a `<title>`, `aria-labelledby`, and IDs prefixed by
   variant so markers do not collide. A `<details>` text table lists every edge.
 
 Implemented in `sitelib/diagram.py`:
+
+- Wide height rule: `wide_height(model)` is the zone header (44) plus the tallest zone
+  column (each box 44 high with a 10 gap, no gap after the last) plus 14 padding. Boxes are
+  stacked from the top of their column, so no two boxes overlap and every box lies inside
+  the viewBox; zone frames, boundary line and edge geometry derive from that height. The
+  output is deterministic.
 
 - `model(projects, facts, scope)` with scope `featured` or `all` returns
   `{scope, zones, nodes, edges}`. Zones are always the four above. Nodes: Home Assistant

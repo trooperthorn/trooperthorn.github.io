@@ -48,9 +48,10 @@ TITLE = (
     "and vendor clouds"
 )
 
-# Geometry. Wide is 600 by 440 with four columns; narrow is 360 wide with stacked bands.
-WIDE_W, WIDE_H, WIDE_COL = 600, 440, 150
-WIDE_NODE_W, WIDE_NODE_MAX_H, WIDE_TOP, WIDE_BOTTOM = 116, 44, 44, 428
+# Geometry. Wide is 600 wide with four columns and a height computed from the tallest zone;
+# narrow is 360 wide with stacked bands.
+WIDE_W, WIDE_COL = 600, 150
+WIDE_NODE_W, WIDE_NODE_H, WIDE_GAP, WIDE_TOP, WIDE_PAD = 116, 44, 10, 44, 14
 NARROW_W, NARROW_NODE_W, NARROW_NODE_H = 360, 160, 52
 NARROW_HEADER, NARROW_GAP, NARROW_PAD = 28, 22, 10
 NARROW_CENTERS = (95, 265)
@@ -227,19 +228,20 @@ def wrap(text: str, width: int, max_lines: int = 2) -> list[str]:
     return lines
 
 
+def wide_height(mdl: Model) -> int:
+    """Height of the wide variant: the tallest zone column plus its header and padding."""
+    tallest = max((len(zone["nodes"]) for zone in mdl["zones"]), default=0)
+    return WIDE_TOP + max(tallest, 1) * (WIDE_NODE_H + WIDE_GAP) - WIDE_GAP + WIDE_PAD
+
+
 def place_wide(mdl: Model) -> dict[str, Rect]:
-    """Node rectangles for the wide variant, spaced evenly within each zone."""
+    """Node rectangles for the wide variant: a column per zone, boxes stacked from the top."""
     rects: dict[str, Rect] = {}
     for column, zone in enumerate(mdl["zones"]):
-        ids = zone["nodes"]
-        if not ids:
-            continue
-        slot = (WIDE_BOTTOM - WIDE_TOP) / len(ids)
-        height = max(30.0, min(float(WIDE_NODE_MAX_H), slot - 8))
-        centre_x = column * WIDE_COL + WIDE_COL / 2
-        for index, ident in enumerate(ids):
-            centre_y = WIDE_TOP + slot * (index + 0.5)
-            rects[ident] = (centre_x - WIDE_NODE_W / 2, centre_y - height / 2, WIDE_NODE_W, height)
+        left = column * WIDE_COL + (WIDE_COL - WIDE_NODE_W) / 2
+        for index, ident in enumerate(zone["nodes"]):
+            top = WIDE_TOP + index * (WIDE_NODE_H + WIDE_GAP)
+            rects[ident] = (left, float(top), WIDE_NODE_W, float(WIDE_NODE_H))
     return rects
 
 
@@ -388,22 +390,23 @@ def nodes_group(variant: str, mdl: Model, rects: dict[str, Rect], width: int, ga
 
 def wide_svg(mdl: Model) -> str:
     rects = place_wide(mdl)
+    height = wide_height(mdl)
     parts = []
     for column, zone in enumerate(mdl["zones"]):
         x = column * WIDE_COL
-        size = f'width="{WIDE_COL - 4}" height="{WIDE_H - 8}"'
+        size = f'width="{WIDE_COL - 4}" height="{height - 8}"'
         parts.append(f'<rect class="dg-zone" x="{x + 2}" y="4" {size}/>')
         parts.append(
             text_el(x + WIDE_COL / 2, 24, zone["label"], "dg-zone-label", ' text-anchor="middle"')
         )
     line_x = 3 * WIDE_COL
-    ends = f'x1="{line_x}" y1="4" x2="{line_x}" y2="{WIDE_H - 4}"'
+    ends = f'x1="{line_x}" y1="4" x2="{line_x}" y2="{height - 4}"'
     parts.append(f'<line class="dg-boundary" {ends}/>')
-    rotate = f' text-anchor="middle" transform="rotate(-90 {line_x - 6} {WIDE_H // 2})"'
-    parts.append(text_el(line_x - 6, WIDE_H / 2, "Trust boundary", "dg-boundary-label", rotate))
+    rotate = f' text-anchor="middle" transform="rotate(-90 {line_x - 6} {height // 2})"'
+    parts.append(text_el(line_x - 6, height / 2, "Trust boundary", "dg-boundary-label", rotate))
     parts.append(edges_group("wide", mdl, rects, (60, WIDE_W - 60)))
     parts.append(nodes_group("wide", mdl, rects, WIDE_LINE, 13))
-    return frame("wide", WIDE_W, WIDE_H, "\n".join(parts))
+    return frame("wide", WIDE_W, height, "\n".join(parts))
 
 
 def narrow_svg(mdl: Model) -> str:
