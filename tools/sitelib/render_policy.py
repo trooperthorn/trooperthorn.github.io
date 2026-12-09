@@ -29,7 +29,7 @@ from sitelib.render_project import as_dict, claim_item
 # Each sentence is true of every repository that carries the reason in excluded.toml.
 REASON_TEXT = {
     "scaffold": "Is a placeholder with no working code of its own, so it is not shown here.",
-    "not-ready": "Is still in progress, so it is not shown here until it is ready.",
+    "not-ready": "Is unfinished or is a test copy of a shown project, so it is not shown here.",
     "untested": "Is not yet covered by enough testing to show it works, so it is not shown here.",
     "unverified": (
         "Has not been checked on the hardware or running installation it is meant for, "
@@ -40,16 +40,20 @@ REASON_TEXT = {
         "Publishes its web UI on a direct host port that does not go through Home Assistant "
         "sign-in, so it is not shown here."
     ),
-    "trivial-fork": "Is a fork with only small changes of its own, so it is not shown here.",
+    "trivial-fork": (
+        "Is a fork whose own changes are small or have no tests, so it is not shown here."
+    ),
     "library-fork": (
         "Is a fork of a software library rather than a project of its own, so it is not shown here."
     ),
     "reference-clone": (
         "Is a copy of another project's source with upstream history only, so it is not shown here."
     ),
-    "non-ha": "Is not a Home Assistant project, so it is not shown here.",
+    "non-ha": "Is not a Home Assistant integration, app or card, and is not shown here.",
     "self": "Is the repository of this site, which does not list itself as a project.",
-    "upstream-mirror": "Is a fork with no commits of its own, so it is not shown here.",
+    "upstream-mirror": (
+        "Is a fork with no commits of its own on its default branch, so it is not shown here."
+    ),
     "docs-only": "Holds documentation and examples with no code, so it is not shown here.",
 }
 

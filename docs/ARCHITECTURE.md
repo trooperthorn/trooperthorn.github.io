@@ -287,7 +287,10 @@ sentence from `REASON_TEXT` in `render_policy.py` followed by the reason code in
 `<code>`. `REASON_TEXT` has exactly one sentence per reason in `content.EXCLUDE_REASONS`
 (a test enforces equal key sets); each sentence has no digits and no em dash and must
 be true of every repository that carries the reason. Adding a reason means adding its
-sentence.
+sentence. `non-ha` states only that the repository is not a Home Assistant integration, app or
+card; it does not claim a rule that all non-Home Assistant work is hidden, because the
+SolarWinds guides project is shown. `trivial-fork` covers forks whose own changes are small or
+have no tests.
 
 ## Tokens and prose markup
 
