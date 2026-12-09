@@ -399,24 +399,16 @@ def posture_html() -> str:
     return section("site-posture", POSTURE_HEADING, "\n".join([intro, checks, workflows, limits]))
 
 
-def collection_html(ctx: Context) -> str:
-    text = (
-        "<p>A collector reads the public default branch of each shown repository, counts what "
-        'it finds and writes <a href="/facts.json">facts.json</a>. No number on the site is '
-        "typed by hand, and each claim links to its code and test at a pinned commit.</p>"
-    )
-    return section("collection", "Facts are counted from the public default branch", text)
-
-
 def method_page(ctx: Context) -> str:
-    paragraphs = "\n".join(
-        f"<p>{ctx.prose(t, 'content/site.toml')}</p>" for t in ctx.site["copy"]["method"]
+    items = "".join(
+        f"<dt>{esc(e['term'])}</dt><dd>{ctx.prose(e['text'], 'content/site.toml')}</dd>"
+        for e in ctx.site["copy"]["method"]
     )
-    intro = f'<section aria-labelledby="top">\n<h1 id="top">Method</h1>\n{paragraphs}\n</section>'
-    sections = [
-        collection_html(ctx), authorship_html(ctx), selection_html(ctx), verify_html(ctx),
-        posture_html(),
-    ]  # fmt: skip
+    intro = (
+        '<section aria-labelledby="top">\n<h1 id="top">Method</h1>\n'
+        f'<dl class="spec">{items}</dl>\n</section>'
+    )
+    sections = [authorship_html(ctx), selection_html(ctx), verify_html(ctx), posture_html()]
     parts = [intro, toc_html(sections), *sections]
     description = "How the facts on this site are collected, counted and verified."
     return page(

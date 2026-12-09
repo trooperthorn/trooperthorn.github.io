@@ -28,11 +28,11 @@ about = [
   "Home Assistant is where I practise that in the open. It runs alarm panels, locks, water valves and cameras, which makes it a real security boundary inside a house, and the projects here treat it as one.",
 ]
 method = [
-  "Every number on this site is computed from the public default branch of each repository by the collector in this site's source, and written to `facts.json`, which is published with the pages. Nothing is read from my own machine, so unpublished work never counts.",
-  "Tests are counted by reading source, not by running it: Python test functions found with the `ast` module in the files pytest would collect, and JavaScript and TypeScript `it()` and `test()` calls found by pattern in test files. For forks, the tests the fork added are the count at its head minus the count where it diverged from upstream. These are counts of test functions, not pass results; the CI history in each repository is the record of passing.",
-  "Commit authorship is classified by author name into my own commits, AI coding agents, bots, upstream authors and others. For forks, commits inherited from upstream count as upstream.",
-  "Security claims carry one of six statuses. Enforced means a code path refuses or performs the action and a named test asserts it, both at the pinned commit. Anything weaker is labelled as weaker.",
-  "Selection: every public repository I own is either shown here or listed in the site's exclusion file with a reason, and the build fails if one is missing.",
+  { term = "Source", text = "Every number on this site is computed from the public default branch of each repository by the collector in this site's source, and written to `facts.json`, which is published with the pages. Nothing is read from my own machine, so unpublished work never counts." },
+  { term = "Test counts", text = "Tests are counted by reading source, not by running it: Python test functions found with the `ast` module in the files pytest would collect, and JavaScript and TypeScript `it()` and `test()` calls found by pattern in test files. For forks, the tests the fork added are the count at its head minus the count where it diverged from upstream. These are counts of test functions, not pass results; the CI history in each repository is the record of passing." },
+  { term = "Authorship", text = "Commit authorship is classified by author name into my own commits, AI coding agents, bots, upstream authors and others. For forks, commits inherited from upstream count as upstream." },
+  { term = "Statuses", text = "Security claims carry one of six statuses. Enforced means a code path refuses or performs the action and a named test asserts it, both at the pinned commit. Anything weaker is labelled as weaker." },
+  { term = "Selection", text = "Selection: every public repository I own is either shown here or listed in the site's exclusion file with a reason, and the build fails if one is missing." },
 ]
 
 [headings]

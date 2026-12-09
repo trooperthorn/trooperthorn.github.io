@@ -365,6 +365,28 @@ class HeadingsSchemaTest(ContentCase):
                 self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
                 self.assertIn("security.private_reporting", problems[0].message)
 
+    def test_method_entries_require_term_and_text(self):
+        base = 'method = [{ term = "Source", text = "Facts come from public repositories." }]'
+        for bad in (
+            'method = [{ text = "Facts come from public repositories." }]',
+            'method = [{ term = "Source" }]',
+            'method = ["Facts come from public repositories."]',
+        ):
+            with self.subTest(bad=bad):
+                self.setUp()
+                self.edit("content/site.toml", base, bad)
+                _, problems = load_content(self.root)
+                self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
+                self.assertIn("copy.method", problems[0].message)
+
+    def test_method_entry_unknown_key_rejected(self):
+        base = 'text = "Facts come from public repositories." }]'
+        bad = 'text = "Facts come from public repositories.", x = 1 }]'
+        self.edit("content/site.toml", base, bad)
+        _, problems = load_content(self.root)
+        self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
+        self.assertIn("copy.method", problems[0].message)
+
     def test_expertise_unknown_key_rejected(self):
         self.add_expertise('certifications = ["x"]\n')
         _, problems = load_content(self.root)
@@ -405,7 +427,8 @@ class ProseFieldsTest(ContentCase):
             (site, "copy.how_i_build"),
             (site, "copy.about[0]"),
             (site, "copy.about[1]"),
-            (site, "copy.method[0]"),
+            (site, "copy.method[0].term"),
+            (site, "copy.method[0].text"),
             *((site, f"headings.{key}") for key in SITE_HEADING_KEYS),
             *((panel, f"headings.{key}") for key in (*FEATURED_HEADINGS, "decisions")),
             (panel, "summary"),

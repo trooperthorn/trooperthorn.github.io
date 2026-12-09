@@ -1558,6 +1558,32 @@ class BrandRoleTest(SiteCase):
         self.assertNotIn(f'<span class="brand-role">Role {XSS}', page)
 
 
+class MethodSpecListTest(SiteCase):
+    def test_method_renders_spec_list(self):
+        self.build_ok()
+        page = self.read("method.html")
+        self.assertIn(
+            '<dl class="spec"><dt>Source</dt><dd>Facts come from public repositories.</dd></dl>',
+            page,
+        )
+        self.assertNotIn('id="collection"', page)
+        self.assertNotIn('href="#collection"', page)
+
+    def test_method_text_verbatim_from_content(self):
+        text = "Plain words, and a *fact*: it ships."
+        self.edit(
+            "content/site.toml",
+            'text = "Facts come from public repositories."',
+            f'text = "{text}"',
+        )
+        self.build_ok()
+        rendered = "<dd>Plain words, and a <em>fact</em>: it ships.</dd>"
+        self.assertIn(rendered, self.read("method.html"))
+        self.edit("content/site.toml", f'text = "{text}"', 'text = "Facts <b> come."')
+        self.build_ok()
+        self.assertIn("<dd>Facts &lt;b&gt; come.</dd>", self.read("method.html"))
+
+
 class KickerTocTest(SiteCase):
     INDEX_KICKERS = {
         "about": "Experience", "work": "Selected work", "claims": "Security claims",

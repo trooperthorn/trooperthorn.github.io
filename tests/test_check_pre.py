@@ -118,6 +118,25 @@ class RuleFixtureTest(PreCase):
         self.assertIn("42", lines[0])
         self.assertIn("copy.home_description", lines[0])
 
+    METHOD_OLD = 'text = "Facts come from public repositories."'
+
+    def test_method_entry_text_scanned_for_bare_numbers(self):
+        self.edit("content/site.toml", self.METHOD_OLD, 'text = "Ran 42 checks."')
+        lines = self.assert_only("BARE-NUMBER")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("42", lines[0])
+        self.assertIn("copy.method[0].text", lines[0])
+
+    def test_method_entry_token_still_resolves(self):
+        good = 'text = "Facts cover {n:agg.shown_repos} repositories."'
+        self.edit("content/site.toml", self.METHOD_OLD, good)
+        self.assertEqual(run(self.root), (0, []))
+        self.setUp()
+        bad = 'text = "Facts cover {n:agg.missing} repositories."'
+        self.edit("content/site.toml", self.METHOD_OLD, bad)
+        lines = self.assert_only("TOKEN")
+        self.assertIn("{n:agg.missing}", lines[0])
+
     def test_claims_intro_bare_number_rejected(self):
         self.edit("content/site.toml", "[copy]\n", '[copy]\nclaims_intro = "Ran 42 checks."\n')
         lines = self.assert_only("BARE-NUMBER")

@@ -113,7 +113,9 @@ claims_intro = "..."           # optional; lead paragraph of the home claims sec
 pitch = "..."                  # first-screen paragraph
 how_i_build = "..."            # AI and process paragraph
 about = ["paragraph", "..."]
-method = ["paragraph", "..."]  # method.html intro
+method = [                     # method.html spec list, one { term, text } table per entry
+  { term = "...", text = "..." },   # term: plain (esc() only); text: prose (tokens, inline markup)
+]
 
 [headings]                     # statement headings, all six required
 work = "..."                   # keys: work, claims, how, everything, about, contact
@@ -1000,7 +1002,9 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   The diagram section has a visible `h2` (`#diagram-h`) and is `aria-labelledby` it.
   Fixed headings that describe content fall back to a neutral label when the section
   is empty: "Repository controls", "Threat models" and "Claims register".
-- **method.html**: how facts are collected and counted, authorship totals,
+- **method.html**: a `<dl class="spec">` under the H1 (one `<dt>`/`<dd>` per
+  `copy.method` entry: the term through `esc()`, the text through `ctx.prose`; the
+  `dl.spec` rules are shared with the project Evidence list), how facts are collected and counted, authorship totals,
   the selection rule, how to verify the site. The recipe is built in
   `render_policy.verify_html` from `person` in site.toml: `curl -fsSO` the
   `SHA256SUMS` file, `gh attestation verify SHA256SUMS --repo <handle>/<site_repo>`

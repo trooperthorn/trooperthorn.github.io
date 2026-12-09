@@ -24,7 +24,7 @@ contact = "You can reach me by email"
 pitch = "I build *careful* Home Assistant integrations with {n:agg.shown_repos} shown repositories."
 how_i_build = "Agents draft and I review; see `docs/method.md` for the process."
 about = ["First paragraph.", "Second paragraph with [LinkedIn](https://www.linkedin.com/in/example)."]
-method = ["Facts come from public repositories."]
+method = [{ term = "Source", text = "Facts come from public repositories." }]
 
 [[career]]
 role = "Engineer"

@@ -142,7 +142,7 @@ SITE_SPEC: Spec = {
                 "pitch": ("str", True),
                 "how_i_build": ("str", True),
                 "about": ("strlist", True),
-                "method": ("strlist", True),
+                "method": (("tables", {"term": ("plain", True), "text": ("str", True)}), True),
                 "home_title": ("plain", False),
                 "home_description": ("plain", False),
                 "share_alt": ("plain", False),
@@ -439,6 +439,15 @@ def _strings(file: str, field: str, value: Any) -> Iterator[tuple[str, str, str]
                 yield file, f"{field}[{index}]", item
 
 
+def _method_prose(value: Any) -> Iterator[tuple[str, str, str]]:
+    """Yield copy.method[i].term and .text for each well-formed method entry."""
+    for index, entry in enumerate(value if isinstance(value, list) else []):
+        if isinstance(entry, dict):
+            for key in ("term", "text"):
+                field = f"copy.method[{index}].{key}"
+                yield from _strings("content/site.toml", field, entry.get(key))
+
+
 def _site_prose(site: Any) -> Iterator[tuple[str, str, str]]:
     if not isinstance(site, dict):
         return
@@ -450,6 +459,9 @@ def _site_prose(site: Any) -> Iterator[tuple[str, str, str]]:
         values = site.get(table)
         if isinstance(values, dict):
             for key, value in sorted(values.items()):
+                if (table, key) == ("copy", "method"):
+                    yield from _method_prose(value)
+                    continue
                 yield from _strings("content/site.toml", f"{table}.{key}", value)
 
 
