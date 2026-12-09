@@ -55,6 +55,7 @@ kind = "lan_tcp"
 to = "Elk-M1 panel (through an M1XEP)"
 label = "Elk Programmer app only: optional plain TCP to the non-secure port, not the default, not qualified on a panel"
 aux = true
+reach = false
 
 [[docs]]
 label = "README"

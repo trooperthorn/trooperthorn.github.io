@@ -303,17 +303,26 @@ class ReachSummaryTest(unittest.TestCase):
         self.assertEqual(self.reach(), "")
         self.assertEqual(diagram.reach_summary(project()), "")
 
-    def test_aux_transports_are_left_out(self):
+    def test_aux_transports_are_listed(self):
         transports = [
             {"kind": "serial", "to": "x"},
             {"kind": "lan_tcp", "to": "x", "aux": True},
             {"kind": "cloud_https", "to": "x", "aux": True},
         ]
-        self.assertEqual(diagram.reach_summary(project(transports=transports)), "devices (serial)")
-        transports[0]["aux"] = True
+        want = "devices (serial), LAN (TCP), vendor cloud (HTTPS)"
+        self.assertEqual(diagram.reach_summary(project(transports=transports)), want)
+
+    def test_reach_false_opts_a_transport_out(self):
+        transports = [
+            {"kind": "serial", "to": "x"},
+            {"kind": "lan_tcp", "to": "x", "aux": True, "reach": False},
+            {"kind": "cloud_https", "to": "x", "reach": True},
+        ]
+        got = diagram.reach_summary(project(transports=transports))
+        self.assertEqual(got, "devices (serial), vendor cloud (HTTPS)")
+        transports[0]["reach"] = False
+        transports[2]["reach"] = False
         self.assertEqual(diagram.reach_summary(project(transports=transports)), "")
-        transports[1]["aux"] = False
-        self.assertEqual(diagram.reach_summary(project(transports=transports)), "LAN (TCP)")
 
 
 if __name__ == "__main__":

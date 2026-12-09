@@ -138,7 +138,7 @@ The file stem is the slug (lower-case letters, digits, dashes).
 | `why` | string | featured | One sentence: why it matters (index row). |
 | `built` | list of string | featured | "What I built": mechanisms, not adjectives. |
 | `known_limits` | list of string | featured | Required and non-empty for featured projects. |
-| `transports` | list of table | no | `{kind, to, label?, aux?}`; see the hero diagram. |
+| `transports` | list of table | no | `{kind, to, label?, aux?, reach?}`; see the hero diagram. |
 | `docs` | list of table | no | `{label, path}` links for "Read the code". |
 | `decisions` | list of table | no | `{label, path, anchor?}` links into decision records. |
 | `promote` | table | no | `{when_paths = [...], replaces = "<slug>"}`: becomes featured, taking the named project's slot, once every path exists at the pinned SHA. |
@@ -171,7 +171,8 @@ Transport kinds: `serial`, `ble`, `lan_tcp`, `lan_udp`, `cloud_https`,
 `internal`. `to` is the far end (for example "Elk-M1 panel"). `aux = true` marks
 an edge that the manifest's `iot_class` would not imply, such as HA SOC calling
 the NVD API or Phyn controlling its valve over the LAN while its manifest says
-`cloud_push`.
+`cloud_push`. `reach = false` keeps a transport out of the home page "Reaches" line
+(for a path only a companion app uses); it does not change the diagram.
 
 Probe: `{id, path, method, arg}` where `method` is one of
 
@@ -722,10 +723,9 @@ the summary does not carry:
   with `ul.meta` as a 16rem rail of hairline-separated items, below it the items are inline
   with a U+00B7 drawn by `li + li::before`. `diagram.reach_summary(project)` builds the
   text "Reaches: devices (serial), LAN (TCP), vendor cloud (HTTPS)" from the declared
-  non-aux transports, grouped by zone in diagram order (devices, LAN, vendor cloud; the
-  host zone is omitted, so internal-only transports give no line; aux transports are
-  optional or companion-only paths and are never listed, so a project that declares no
-  network path is not shown as reaching one), with kind words serial,
+  declared transports, aux ones included, grouped by zone in diagram order (devices,
+  LAN, vendor cloud; the host zone is omitted, so internal-only transports give no
+  line; a transport with `reach = false` is skipped), with kind words serial,
   Bluetooth LE, TCP, UDP and HTTPS. Group tables keep the stack behaviour, with a 15rem
   project column from 40.0625rem up (clear of the 40rem stacking query) and a condensed Details column.
 

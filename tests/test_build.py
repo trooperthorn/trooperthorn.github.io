@@ -338,10 +338,10 @@ class HomeLayoutTest(SiteCase):
         self.assertIn('<div class="hero-text">', index)
         self.assertLess(index.index("hero-text"), index.index('class="hero-diagram"'))
 
-    def test_featured_row_lists_reaches_in_zone_order_with_kind_words(self):
+    def test_featured_row_lists_reaches_line_before_meta(self):
         self.build_ok()
         row = self.featured_row()
-        self.assertIn('<p class="reaches">Reaches: devices (serial)</p>', row)
+        self.assertIn('<p class="reaches">Reaches: devices (serial), vendor cloud (HTTPS)</p>', row)
         self.assertLess(row.index("reaches"), row.index('<ul class="meta">'))
 
     def test_featured_row_orders_zones_and_kind_words(self):
@@ -368,9 +368,13 @@ class HomeLayoutTest(SiteCase):
         self.build_ok()
         self.assertNotIn("Reaches", self.read("index.html"))
 
-    def test_featured_row_with_only_aux_transports_has_no_reaches_line(self):
-        old = 'kind = "serial"'
-        self.edit("content/projects/demo-panel.toml", old, old + "\naux = true")
+    def test_featured_row_with_only_opted_out_transports_has_no_reaches_line(self):
+        path = self.root / "content" / "projects" / "demo-panel.toml"
+        text = path.read_text(encoding="utf-8")
+        for kind in ("serial", "cloud_https"):
+            self.assertIn(f'kind = "{kind}"', text)
+            text = text.replace(f'kind = "{kind}"', f'kind = "{kind}"\nreach = false')
+        path.write_text(text, encoding="utf-8", newline="\n")
         self.build_ok()
         self.assertNotIn("Reaches", self.read("index.html"))
 

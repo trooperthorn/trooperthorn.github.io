@@ -43,6 +43,7 @@ _TRANSPORT: Spec = {
     "to": ("str", True),
     "label": ("str", False),
     "aux": ("bool", False),
+    "reach": ("bool", False),
 }
 _DOC: Spec = {"label": ("str", True), "path": ("path", True)}
 _DECISION: Spec = {"label": ("str", True), "path": ("path", True), "anchor": ("str", False)}

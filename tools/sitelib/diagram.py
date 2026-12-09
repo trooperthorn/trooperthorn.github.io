@@ -139,10 +139,11 @@ REACH_WORDS = {
 def reach_summary(project: Project) -> str:
     """Where a project's declared transports reach, by zone in diagram order.
 
-    Internal transports, unknown kinds and aux transports (optional, off by default or
-    companion-only paths) are left out; empty means nothing to show.
+    Aux transports are listed like any other. Internal transports, unknown kinds and
+    transports that opt out with `reach = false` are left out; empty means nothing to show.
     """
-    kinds = {str(t.get("kind")) for t in project.get("transports", []) if t.get("aux") is not True}
+    transports = project.get("transports", [])
+    kinds = {str(t.get("kind")) for t in transports if t.get("reach") is not False}
     parts = []
     for zone, _ in ZONES:
         words = [
