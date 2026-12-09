@@ -9,6 +9,7 @@ import re
 import shutil
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -29,7 +30,9 @@ EXPECTED_FILES = {
     "index.html",
     "method.html",
     "projects/demo-panel.html",
+    "robots.txt",
     "security.html",
+    "sitemap.xml",
     "static/favicon.svg",
     "static/fonts/IBMPlexMono-Regular-Latin1.woff2",
     "static/fonts/IBMPlexSansVar-Roman-Latin1.woff2",
@@ -192,6 +195,50 @@ class OutputTest(SiteCase):
                 "meta:og:url", "meta:og:type", "link:stylesheet", "link:stylesheet", "link:icon",
             ],
         )  # fmt: skip
+
+    def test_robots_txt_names_sitemap(self):
+        self.build_ok()
+        self.assertEqual(
+            self.read("robots.txt"),
+            "User-agent: *\nAllow: /\nSitemap: https://trooperthorn.github.io/sitemap.xml\n",
+        )
+
+    def sitemap_locs(self) -> list[str]:
+        ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        tree = ET.fromstring(self.read("sitemap.xml"))  # noqa: S314 - the build's own output
+        return [el.text or "" for el in tree.iter(f"{ns}loc")]
+
+    def test_sitemap_lists_every_page_except_404(self):
+        self.build_ok()
+        base = "https://trooperthorn.github.io"
+        expected = set()
+        for path in self.html_files():
+            rel = path.relative_to(self.dist).as_posix()
+            if rel == "404.html":
+                continue
+            if rel == "index.html":
+                expected.add(base + "/")
+            elif rel.endswith("/index.html"):
+                expected.add(base + "/" + rel[: -len("index.html")])
+            else:
+                expected.add(base + "/" + rel)
+        locs = self.sitemap_locs()
+        self.assertEqual(len(locs), len(set(locs)))
+        self.assertEqual(set(locs), expected)
+        self.assertNotIn("404", self.read("sitemap.xml"))
+
+    def test_sitemap_has_no_lastmod(self):
+        self.build_ok()
+        self.assertNotIn("lastmod", self.read("sitemap.xml"))
+
+    def test_discovery_files_are_deterministic(self):
+        self.build_ok()
+        self.assertEqual(run_build(self.root, "--out", "second"), (0, []))
+        second = self.root / "second"
+        sums = self.read("SHA256SUMS")
+        for name in ("robots.txt", "sitemap.xml"):
+            self.assertEqual((self.dist / name).read_bytes(), (second / name).read_bytes())
+            self.assertIn(f"  {name}\n", sums)
 
     def test_bundled_stylesheet_passes_the_contrast_rule(self):
         self.assertEqual(assets.check_contrast(REPO), [])

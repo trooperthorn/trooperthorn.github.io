@@ -71,6 +71,43 @@ class GoodTreeTest(PostCase):
         self.assertEqual(run(self.root), (0, []))
 
 
+class SitemapTest(PostCase):
+    SITEMAP = "dist/sitemap.xml"
+    ROOT_LOC = "  <url><loc>https://example.org/</loc></url>\n"
+
+    def test_sitemap_rule_flags_missing_page(self):
+        self.edit(
+            self.SITEMAP, "  <url><loc>https://example.org/projects/demo.html</loc></url>\n", ""
+        )
+        lines = self.assert_only("SITEMAP")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("/projects/demo.html is not listed", lines[0])
+
+    def test_sitemap_rule_flags_duplicate_loc(self):
+        self.edit(self.SITEMAP, self.ROOT_LOC, self.ROOT_LOC * 2)
+        lines = self.assert_only("SITEMAP")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("listed more than once", lines[0])
+
+    def test_sitemap_rule_flags_missing_robots_reference(self):
+        self.edit("dist/robots.txt", "Sitemap: https://example.org/sitemap.xml\n", "")
+        lines = self.assert_only("SITEMAP")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("robots.txt", lines[0])
+
+    def test_sitemap_rule_flags_listed_404(self):
+        listed = self.ROOT_LOC.replace("/</loc>", "/404.html</loc>")
+        self.edit(self.SITEMAP, self.ROOT_LOC, self.ROOT_LOC + listed)
+        lines = self.assert_only("SITEMAP")
+        self.assertIn("/404.html has no page", lines[0])
+
+    def test_sitemap_rule_flags_missing_files(self):
+        (self.root / "dist" / "robots.txt").unlink()
+        (self.root / "dist" / "sitemap.xml").unlink()
+        lines = self.assert_only("SITEMAP")
+        self.assertEqual(len(lines), 2)
+
+
 class TextRuleTest(PostCase):
     def test_em_dash_character(self):
         self.add_body("<p>one " + EM_DASH + " two</p>")
@@ -299,6 +336,8 @@ class RobustnessTest(PostCase):
 
     def test_non_utf8_html_is_reported(self):
         (self.root / "dist" / "latin.html").write_bytes("caf\xe9".encode("latin-1"))
+        loc = "  <url><loc>https://example.org/latin.html</loc></url>\n"
+        self.edit("dist/sitemap.xml", "</urlset>", loc + "</urlset>")
         self.assert_only("ENCODING")
 
     def test_private_address_is_not_echoed(self):

@@ -1,4 +1,4 @@
-"""Post-build text rules: EMDASH, ATTRIBUTION, PRIVATE-ADDR, SENTINEL.
+"""Post-build text rules: EMDASH, ATTRIBUTION, PRIVATE-ADDR, SENTINEL, SITEMAP.
 
 They scan text files under dist/ (and content/ for the address and sentinel rules) and
 return Problem records. Binary files, which do not decode as UTF-8, are skipped. Every
@@ -7,8 +7,10 @@ pattern is built from escapes or parts so this source never trips the rules it e
 
 import ipaddress
 import re
+import xml.etree.ElementTree as ET
 from collections.abc import Iterator
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from sitelib.problems import Problem
 
@@ -16,6 +18,7 @@ EMDASH = "EMDASH"
 ATTRIBUTION = "ATTRIBUTION"
 PRIVATE_ADDR = "PRIVATE-ADDR"
 SENTINEL = "SENTINEL"
+SITEMAP = "SITEMAP"
 ENCODING = "ENCODING"
 _EXEMPT_TEXT = "static/fonts/OFL.txt"
 _TEXT_SUFFIXES = (".html", ".htm", ".css", ".svg", ".txt", ".xml")
@@ -167,4 +170,54 @@ def check_sentinel(files: list[tuple[str, str]]) -> list[Problem]:
             message = f"line {_line_of(text, start)}: placeholder {SENTINEL_VALUE} is still set"
             problems.append(Problem(SENTINEL, name, message))
             start = text.find(SENTINEL_VALUE, start + 1)
+    return problems
+
+
+_NOT_LISTED = "404.html"
+_SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+_ROBOTS_SITEMAP = re.compile(r"^Sitemap:[ ]*\S*/sitemap\.xml[ ]*$", re.MULTILINE)
+
+
+def page_url_path(rel: str) -> str:
+    """Map a dist HTML path to its URL path: index.html is '/', X/index.html is '/X/'."""
+    if rel == "index.html":
+        return "/"
+    if rel.endswith("/index.html"):
+        return "/" + rel[: -len("index.html")]
+    return "/" + rel
+
+
+def check_sitemap(root: Path, dist: str) -> list[Problem]:
+    """Every dist .html but 404.html is one <loc>, and robots.txt names the sitemap."""
+    base = root / dist
+    robots = read_text(base / "robots.txt")
+    if robots is None:
+        problems = [Problem(SITEMAP, f"{dist}/robots.txt", "file is missing")]
+    elif not _ROBOTS_SITEMAP.search(robots):
+        problems = [Problem(SITEMAP, f"{dist}/robots.txt", "no Sitemap line naming sitemap.xml")]
+    else:
+        problems = []
+    name = f"{dist}/sitemap.xml"
+    text = read_text(base / "sitemap.xml")
+    if text is None:
+        return problems + [Problem(SITEMAP, name, "file is missing")]
+    try:
+        tree = ET.fromstring(text)  # noqa: S314 - our own build output
+    except ET.ParseError as exc:
+        return problems + [Problem(SITEMAP, name, f"cannot parse XML: {exc}")]
+    locs = [(el.text or "").strip() for el in tree.iter(f"{_SITEMAP_NS}loc")]
+    paths = [urlsplit(loc).path for loc in locs]
+    for path in sorted({p for p in paths if paths.count(p) > 1}):
+        problems.append(Problem(SITEMAP, name, f"{path} is listed more than once"))
+    listed = set(paths)
+    pages = sorted(
+        p.relative_to(base).as_posix()
+        for p in base.rglob("*.html")
+        if p.relative_to(base).as_posix() != _NOT_LISTED
+    )
+    wanted = {page_url_path(rel) for rel in pages}
+    for path in sorted(wanted - listed):
+        problems.append(Problem(SITEMAP, name, f"{path} is not listed"))
+    for path in sorted(listed - wanted):
+        problems.append(Problem(SITEMAP, name, f"{path} has no page in {dist}"))
     return problems

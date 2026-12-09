@@ -607,6 +607,7 @@ Post-build rules (over `dist/`):
 | `ATTRIBUTION` | No AI model or vendor names, generator meta tags or attribution trailers in output. |
 | `PRIVATE-ADDR` | No RFC1918, CGNAT, link-local, ULA or loopback addresses; no internal host names. |
 | `SENTINEL` | With `--strict` only: no `__SET_ME__` anywhere in `dist/` or `content/`. |
+| `SITEMAP` | Every `dist/` `.html` file except `404.html` is a `<loc>` in `sitemap.xml` exactly once (`index.html` is `/`, `X/index.html` is `/X/`, no extra locs), and `robots.txt` has a `Sitemap:` line naming `sitemap.xml`. |
 | `CSP` | Every HTML file's `<head>` starts with the CSP meta tag (exact value below) followed by the referrer meta tag. |
 | `NO-SCRIPT` | No `<script`, `style=` attributes, `on*=` attributes, or `src`/`href` to another origin for scripts, styles, fonts or images. |
 | `INTERNAL-LINK` | Every root-absolute or relative link in `dist/` resolves to a file in `dist/`. |
@@ -614,7 +615,7 @@ Post-build rules (over `dist/`):
 
 `check.run_post(root, strict)` returns every post-build problem at once. Text rules
 live in `sitelib/postrules.py` (`check_emdash`, `check_attribution`,
-`check_private_addr`, `check_sentinel`) and HTML rules in `sitelib/htmlrules.py`
+`check_private_addr`, `check_sentinel`, `check_sitemap`) and HTML rules in `sitelib/htmlrules.py`
 (`check_csp`, `check_no_script`, `check_internal_links`, `check_basics`), which
 parse each page with `html.parser`. Details that the table does not carry:
 
@@ -657,7 +658,7 @@ not trip the repository-wide rules on themselves. `tests/fixtures/` and
 
 Offline. Reads content, facts, templates and static files and writes `dist/`:
 `index.html`, `security.html`, `method.html`, `404.html`,
-`projects/<slug>.html` for featured projects, `static/` (CSS, favicon, fonts),
+`projects/<slug>.html` for featured projects, `robots.txt`, `sitemap.xml`, `static/` (CSS, favicon, fonts),
 `images/` (reviewed images only, see Output below), `facts.json`, `.nojekyll`, and
 `SHA256SUMS` (sha256 of every other file, sorted by path, excluding itself).
 All internal links are root-absolute (`/static/site.css`). Every value is
@@ -845,6 +846,13 @@ stylesheets, favicon.
   States GitHub Pages limits: no response headers, so no
   `frame-ancestors`.
 - **404.html**: root-absolute links only (Pages serves it at any depth).
+- **robots.txt and sitemap.xml**: `build.write_discovery(ctx, out)` runs after `write_pages`.
+  `robots.txt` is `User-agent: *`, `Allow: /` and `Sitemap: <site_url>/sitemap.xml`. `sitemap.xml`
+  is a `urlset` with one `<loc>` each for `/`, `/security.html`, `/method.html` and every
+  featured `/projects/<slug>.html`, in that order. Every URL is built from `person.site_url`
+  (escaped with `esc()`). There is no `<lastmod>` (it would have to come from `collected_at`,
+  which says when facts were read, not when a page changed) and `404.html` is never listed.
+  Both files are in `SHA256SUMS`, and the `SITEMAP` post rule checks them against `dist/`.
 
 ## Hero diagram
 

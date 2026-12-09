@@ -122,6 +122,28 @@ def write_pages(ctx: render.Context, out: Path) -> None:
         )
 
 
+def sitemap_paths(ctx: render.Context) -> list[str]:
+    """URL paths of every published page except 404, in a fixed order."""
+    paths = ["/", "/security.html", "/method.html"]
+    for slug, _project in render.ordered(ctx.projects, "featured"):
+        paths.append(f"/projects/{slug}.html")
+    return paths
+
+
+def write_discovery(ctx: render.Context, out: Path) -> None:
+    """Write robots.txt and sitemap.xml; every URL is built from person.site_url."""
+    base = ctx.site["person"]["site_url"].rstrip("/")
+    write_text(out / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")
+    locs = "".join(
+        f"  <url><loc>{render.esc(base + path)}</loc></url>\n" for path in sitemap_paths(ctx)
+    )
+    write_text(
+        out / "sitemap.xml",
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + locs + "</urlset>\n",
+    )
+
+
 def reviewed_images(ctx: render.Context) -> list[tuple[str, str]]:
     """(repo, path) of every image that content marks reviewed on a project that has a page."""
     found = []
@@ -158,6 +180,7 @@ def build(root: Path, out: Path) -> list[Problem]:
     if problems:
         return problems
     write_pages(ctx, out)
+    write_discovery(ctx, out)
     if ctx.problems:
         shutil.rmtree(out)
         return list(dict.fromkeys(ctx.problems))
