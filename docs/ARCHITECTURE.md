@@ -214,6 +214,12 @@ Claim: `{id, control, status, text, code?, test?, scope?, verify?, rank?}`
 | `intent` | Documented design or analysis that no code enforces. |
 | `unverified` | Implemented or claimed, but untested or not exercised in the target environment. |
 
+Rendering (`static/site.css`): `.status` is a bordered inline tag (`inline-flex`, Plex Mono
+at weight 400, 0.75rem, uppercase, 0.06em tracking, 1px `currentColor` border, no
+background). The shape drawn by `.status::before` and the colour tokens are unchanged.
+`.row .meta .num` uses `--ink` at weight 600. Links that wrap code (`a:has(> code)`) and
+links in `dl.evidence dd` use `text-underline-offset: 0.32em` so underscores stay legible.
+
 Loading is `content.load_content(root)`, which returns
 `({"site", "projects", "excluded"}, problems)` and never raises on bad content:
 each violation is a `SCHEMA` problem (`<RULE> <file>: <message>`) naming the

@@ -145,7 +145,7 @@ main p, main ul, main ol { max-width: 68ch; }
 .site-footer, th, dt, .meta, details summary { font-size: 0.8125rem; line-height: 1.4; font-stretch: 87.5%; color: var(--muted); }
 th { font-weight: 600; }
 
-.status { font-weight: 600; white-space: nowrap; }
+.status { display: inline-flex; align-items: center; font-family: var(--mono); font-weight: 400; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.5; padding: 0 0.45em; border: 1px solid currentColor; white-space: nowrap; }
 .status-enforced { color: var(--status-enforced); }
 .status-best_effort { color: var(--status-best_effort); }
 .status-cosmetic { color: var(--status-cosmetic); }
@@ -193,6 +193,7 @@ a.button:hover, a.button:focus { background: var(--ink); color: var(--bg); }
 .row .reaches { margin: 0 0 0.25rem; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); }
 .meta { list-style: none; display: flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 0; }
 .meta li + li::before { content: '\00B7'; margin-inline: 0.5rem; }
+.row .meta .num { color: var(--ink); font-weight: 600; }
 @media (min-width: 64rem) {
   .row { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; column-gap: 1.5rem; align-items: start; }
   .row > :not(.meta) { grid-column: 1; }
@@ -213,6 +214,7 @@ main ul.claims { max-width: none; }
 dl.evidence { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.125rem 0.75rem; margin: 0.5rem 0 0; font-size: 0.8125rem; line-height: 1.4; }
 dl.evidence dt, dl.evidence dd { margin: 0; }
 dl.evidence dd { font-family: var(--mono); overflow-wrap: anywhere; }
+a:has(> code), dl.evidence dd a { text-underline-offset: 0.32em; }
 dl.evidence dd.none { font-family: var(--sans); color: var(--muted); }
 li.claim:target { outline: 2px solid var(--link); outline-offset: 0.5rem; background: var(--surface); }
 @media (min-width: 40rem) {

@@ -176,6 +176,40 @@ class SiteCssTest(unittest.TestCase):
         for match in re.finditer(r"([^{}]*\.status[^{}]*)\{([^}]*)\}", css):
             self.assertNotIn("background", match.group(2), match.group(1))
 
+    def _rule_bodies(self, selector):
+        css = assets._COMMENT.sub("", CSS)
+        return [b for s, b in re.findall(r"([^{}]*)\{([^}]*)\}", css) if s.strip() == selector]
+
+    def test_status_is_bordered_tag_without_background(self):
+        body = " ".join(self._rule_bodies(".status"))
+        for decl in ("display: inline-flex", "text-transform: uppercase", "letter-spacing: 0.06em",
+                     "font-size: 0.75rem", "line-height: 1.5", "padding: 0 0.45em",
+                     "border: 1px solid currentColor"):
+            self.assertIn(decl, body)
+        self.assertNotIn("background", body)
+
+    def test_status_mono_weight_is_400(self):
+        body = " ".join(self._rule_bodies(".status"))
+        self.assertIn("font-family: var(--mono)", body)
+        self.assertIn("font-weight: 400", body)
+        self.assertNotIn("font-weight: 600", body)
+
+    def test_meta_num_uses_ink_token(self):
+        body = " ".join(self._rule_bodies(".row .meta .num"))
+        self.assertIn("color: var(--ink)", body)
+        self.assertIn("font-weight: 600", body)
+
+    def test_code_links_have_larger_underline_offset(self):
+        bodies = self._rule_bodies("a:has(> code), dl.evidence dd a")
+        self.assertEqual(len(bodies), 1)
+        self.assertIn("text-underline-offset: 0.32em", bodies[0])
+
+    def test_status_forced_colours_rules_remain(self):
+        css = assets._COMMENT.sub("", CSS)
+        forced = " ".join(b for p, b in media_blocks(css) if p == "(forced-colors: active)")
+        self.assertRegex(forced, r"\.status::before\s*\{[^}]*CanvasText")
+        self.assertRegex(forced, r"\.status-advisory::before\s*\{[^}]*CanvasText")
+
     def test_matrix_cells_are_vertically_centred(self):
         css = assets._COMMENT.sub("", CSS)
         rules = re.findall(r"([^{}]*\.matrix td[^{}]*)\{([^}]*)\}", css)
