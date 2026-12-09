@@ -46,10 +46,29 @@ class PrintCssTest(unittest.TestCase):
         roots = re.findall(r":root\s*\{([^}]*)\}", css)
         self.assertEqual(len(roots), 1)
         found = assets._properties(css)
+        light_css, _ = assets._split_dark(assets._COMMENT.sub("", CSS))
+        site_light = assets._properties(light_css)
         expected = {
-            name: "#000" if name.startswith("status-") else value for name, value in LIGHT.items()
+            name: "#000" if name.startswith("status-") else value
+            for name, value in site_light.items()
+            if name not in ("sans", "mono")
         }
-        self.assertEqual({k: found.get(k) for k in expected}, expected)
+        self.assertEqual(found, expected)
+
+    def test_home_hide_rule_is_scoped_to_the_home_page(self):
+        css = assets._COMMENT.sub("", PRINT)
+        for match in re.finditer(r"([^{}]*)\{([^}]*display:\s*none[^}]*)\}", css):
+            for selector in match.group(1).split(","):
+                if re.search(r"#(claims|how|everything|contact)", selector):
+                    self.assertTrue(selector.strip().startswith(".hero ~ "), selector)
+
+    def test_matrix_header_is_not_sticky_in_print(self):
+        css = assets._COMMENT.sub("", PRINT)
+        self.assertRegex(css, r"\.matrix thead th[^{}]*\{[^}]*position:\s*static")
+
+    def test_reaches_line_prints_at_body_size(self):
+        css = assets._COMMENT.sub("", PRINT)
+        self.assertRegex(css, r"\.row \.reaches[^{}]*\{[^}]*font-size:\s*9\.5pt")
 
     def test_page_rule_sets_margins_and_no_size(self):
         css = assets._COMMENT.sub("", PRINT)

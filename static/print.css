@@ -32,7 +32,7 @@ code, pre, dl.evidence dd { font-family: var(--mono); font-size: 8.5pt; }
 a, .site-footer a, .project-head .crumb a { color: #000; text-decoration: none; }
 h1, h2, h3 { color: #000; }
 h2, h3 { break-after: avoid; }
-thead th { position: static; }
+thead th, .matrix thead th { position: static; }
 .muted, .meta, .row .summary, .row .reaches, .site-footer, th, dt, details summary { color: #000; }
 
 /* Chrome that has no use on paper. */
@@ -54,10 +54,10 @@ main section a[href^="/"]::after, main article a[href^="/"]::after {
 }
 main a[href^="mailto:"]::after { content: none; }
 .project-head .crumb a::after { content: none; }
-a.button::after { content: none; }
 
 /* Home page: a two-page resume. */
-#claims, #how, #everything, #contact { display: none; }
+/* The hero exists only on the home page; project pages keep their own #claims. */
+.hero ~ #claims, .hero ~ #how, .hero ~ #everything, .hero ~ #contact { display: none; }
 .hero h1 { font-size: 20pt; margin: 0 0 2pt; }
 .hero .role { font-size: 11pt; margin: 0 0 4pt; }
 .hero .pitch { font-size: 10pt; line-height: 1.38; margin: 0 0 4pt; }
@@ -68,7 +68,7 @@ a.button::after { content: none; }
 a.button { display: inline; min-height: 0; padding: 0; border: 0; color: #000; }
 .row { display: block; padding: 5pt 0; border-color: #000; break-inside: avoid; }
 .row h3 { font-size: 10.5pt; margin: 0 0 2pt; }
-.row .why, .row .summary { font-size: 9.5pt; margin: 0 0 2pt; }
+.row .why, .row .summary, .row .reaches { font-size: 9.5pt; margin: 0 0 2pt; }
 .row .meta { display: block; font-size: 9.5pt; margin: 0; }
 .row .meta li { display: inline; padding: 0; border: 0; }
 .row .meta li + li::before { content: "\00B7"; margin-inline: 0.4em; }
@@ -95,7 +95,7 @@ dl.evidence dd a::after { font-size: 7pt; }
 .status { color: #000; }
 .status::before { border-color: #000; }
 .status-advisory::before { border-color: transparent transparent #000; }
-.matrix thead th { writing-mode: horizontal-tb; transform: none; max-block-size: none; white-space: normal; }
+.matrix thead th, .matrix thead th:not(:first-child) { position: static; writing-mode: horizontal-tb; transform: none; max-block-size: none; white-space: normal; }
 pre { border-color: #000; background: none; font-size: 8.5pt; }
 table { font-size: 8.5pt; }
 tr { break-inside: avoid; }
