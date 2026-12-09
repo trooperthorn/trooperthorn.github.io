@@ -1,4 +1,4 @@
-"""Hero diagram tests: model, SVG variants, ids, text table and the pages that embed it."""
+"""Hero diagram tests: model, panel, text table and the pages that embed it."""
 
 import contextlib
 import io
@@ -6,6 +6,7 @@ import re
 import shutil
 import tempfile
 import unittest
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -59,9 +60,6 @@ class ModelTest(unittest.TestCase):
     def test_every_declared_transport_makes_exactly_one_edge_with_its_class(self):
         mdl = full_model()
         self.assertEqual(sorted(e["kind"] for e in mdl["edges"]), sorted(KINDS))
-        svg = diagram.render_svg(mdl, "wide")
-        for kind in KINDS:
-            self.assertEqual(svg.count(f'class="edge edge-{kind}"'), 1, kind)
 
     def test_nodes_land_in_the_zone_for_their_kind(self):
         mdl = full_model()
@@ -140,95 +138,9 @@ class ModelTest(unittest.TestCase):
         mdl = diagram.model({}, {}, "featured")
         self.assertEqual([z["id"] for z in mdl["zones"]], ["devices", "host", "lan", "cloud"])
         self.assertEqual([n["key"] for n in mdl["nodes"]], ["core"])
-        for variant in ("wide", "narrow"):
-            self.assertIn("<svg", diagram.render_svg(mdl, variant))
-
-
-class SvgTest(unittest.TestCase):
-    def test_wide_and_narrow_viewboxes(self):
-        mdl = full_model()
-        wide = diagram.render_svg(mdl, "wide")
-        self.assertIn(f'viewBox="0 0 600 {diagram.wide_height(mdl)}"', wide)
-        narrow = diagram.render_svg(mdl, "narrow")
-        self.assertRegex(narrow, r'viewBox="0 0 360 \d+"')
-        self.assertEqual(re.search(r'viewBox="0 0 (\d+) (\d+)"', narrow).group(1), "360")
-
-    def test_accessible_name_and_role(self):
-        for variant in ("wide", "narrow"):
-            svg = diagram.render_svg(full_model(), variant)
-            self.assertIn('role="img"', svg)
-            self.assertIn(f'aria-labelledby="{variant}-title"', svg)
-            self.assertIn(f'<title id="{variant}-title">', svg)
-
-    def test_wide_has_red_dashed_boundary_with_label(self):
-        svg = diagram.render_svg(full_model(), "wide")
-        self.assertIn('class="dg-boundary"', svg)
-        self.assertIn("Trust boundary</text>", svg)
-
-    def test_no_ids_repeat_across_both_variants(self):
-        mdl = diagram.model(
-            {"a": project(transports=transports(*KINDS)), "b": project("app", order=2)},
-            facts(attested=True), "featured",
-        )  # fmt: skip
-        found = ids_of(diagram.diagram_html(mdl))
-        self.assertEqual(len(found), len(set(found)))
-        wide = ids_of(diagram.render_svg(mdl, "wide"))
-        narrow = ids_of(diagram.render_svg(mdl, "narrow"))
-        self.assertTrue(all(i.startswith("wide") for i in wide))
-        self.assertTrue(all(i.startswith("narrow") for i in narrow))
-
-    def test_no_style_attribute_script_or_event_handler(self):
-        html_text = diagram.diagram_html(full_model())
-        page = htmlrules.parse_page(html_text)
-        self.assertEqual(htmlrules.check_no_script("x.html", page), [])
-        self.assertNotIn("style=", html_text)
-        self.assertNotIn("<script", html_text)
-
-    def test_labels_are_escaped(self):
-        items = {"a": project(transports=[{"kind": "lan_tcp", "to": '<b>&"x"</b>'}])}
-        html_text = diagram.diagram_html(diagram.model(items, facts(), "featured"))
-        self.assertNotIn("<b>", html_text)
-        self.assertIn("&lt;b&gt;", html_text)
-
-    def test_long_labels_are_wrapped_to_fit_the_zone(self):
-        long = "A very long vendor cloud service name that cannot fit"
-        items = {"a": project(transports=[{"kind": "cloud_https", "to": long}])}
-        mdl = diagram.model(items, facts(), "featured")
-        for variant, width in (("wide", diagram.WIDE_LINE), ("narrow", diagram.NARROW_LINE)):
-            svg = diagram.render_svg(mdl, variant)
-            labels = re.findall(r'class="dg-label"[^>]*>([^<]*)<', svg)
-            self.assertTrue(all(len(text) <= width for text in labels), labels)
-        self.assertEqual(diagram.wrap("one two three", 7), ["one two", "three"])
-        self.assertTrue(diagram.wrap("x" * 40, 10, 1)[0].endswith("..."))
-
-    def test_unknown_variant_is_rejected(self):
-        with self.assertRaises(ValueError):
-            diagram.render_svg(full_model(), "huge")
-
-    def test_many_parallel_edges_stay_inside_their_nodes(self):
-        items = {"a": project(transports=[{"kind": "lan_tcp", "to": "Dev"}] * 6)}
-        for variant in ("wide", "narrow"):
-            svg = diagram.render_svg(diagram.model(items, facts(), "featured"), variant)
-            self.assertEqual(svg.count('class="edge edge-lan_tcp"'), 6)
-            boxes = [
-                tuple(float(v) for v in m)
-                for m in re.findall(
-                    r'class="dg-box" x="([\d.-]+)" y="([\d.-]+)" '
-                    r'width="([\d.-]+)" height="([\d.-]+)"',
-                    svg,
-                )
-            ]
-            num = r"([\d.-]+)"
-            ends = re.findall(rf'class="edge-line" d="M{num} {num}L{num} {num}"', svg)
-            self.assertEqual(len(ends), 6)
-            for x1, y1, x2, y2 in ends:
-                for x, y in ((float(x1), float(y1)), (float(x2), float(y2))):
-                    on_a_box = any(
-                        bx - 0.1 <= x <= bx + bw + 0.1 and by - 0.1 <= y <= by + bh + 0.1
-                        for bx, by, bw, bh in boxes
-                    )
-                    where = f"{variant} edge end ({x}, {y})"
-                    self.assertTrue(on_a_box, f"{where} is outside every node")
+        panel = diagram.panel_html(mdl, {}, "featured")
+        self.assertIn("Home Assistant host", panel)
+        self.assertNotIn("pd-zone", panel)
 
 
 class TextTableTest(unittest.TestCase):
@@ -252,91 +164,266 @@ class TextTableTest(unittest.TestCase):
         self.assertIn("No connections", diagram.text_table(diagram.model({}, {}, "featured")))
 
 
-def node_boxes(svg: str) -> list[tuple[str, float, float, float, float, list[tuple[float, str]]]]:
-    """(zone, x, y, w, h, [(text y, text)]) for every node group in an SVG."""
-    found = []
-    for zone, body in re.findall(r'<g id="[^"]*" class="dg-node dg-zone-(\w+)">(.*?)</g>', svg):
-        rect = re.search(r'x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"', body)
-        pairs = re.findall(r'<text[^>]* y="([\d.-]+)"[^>]*>([^<]*)<', body)
-        texts = [(float(y), t) for y, t in pairs]
-        x, y, w, h = (float(v) for v in rect.groups())
-        found.append((zone, x, y, w, h, texts))
+def real_context():
+    ctx, problems = build.make_context(REPO)
+    assert ctx is not None, problems
+    return ctx
+
+
+class Panel(HTMLParser):
+    """Collects the panel's structure: sections, far ends, users, combos and lists."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.stack: list[tuple[str, str]] = []
+        self.users: list[dict] = []  # section kind, far end, name, href, optional
+        self.inside: list[dict] = []
+        self.delivery: list[str] = []
+        self.combos: list[dict] = []
+        self.counts: dict[str, str] = {}
+        self.links: list[str] = []
+        self.headings: list[tuple[str, str]] = []
+        self._text: list[str] = []
+        self._cur: dict | None = None
+        self._far = ""
+
+    def classes(self, tag: str) -> list[str]:
+        return [c for t, c in self.stack if t == tag]
+
+    def in_class(self, name: str) -> bool:
+        return any(name in c.split() for _, c in self.stack)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        cls = a.get("class") or ""
+        if tag not in ("span", "a", "br"):
+            pass
+        self.stack.append((tag, cls))
+        if tag == "div" and "pd-combo" in cls.split():
+            self.combos.append({"title": "", "count": "", "names": []})
+        if tag == "a":
+            self.links.append(a.get("href") or "")
+            if self._cur is not None:
+                self._cur["href"] = a.get("href")
+        if tag == "li" and self.in_class("pd-users"):
+            self._cur = {"name": "", "href": None, "optional": False}
+        if tag == "li" and self.in_class("pd-names"):
+            self._cur = {"name": "", "href": None, "tag": ""}
+        if tag == "li" and self.in_class("pd-delivery"):
+            self._cur = {"text": ""}
+        self._text = []
+
+    def handle_data(self, data):
+        self._text.append(data)
+        if self._cur is not None:
+            top_cls = self.stack[-1][1] if self.stack else ""
+            if "pd-opt" in top_cls.split():
+                self._cur["optional"] = True
+            elif "pd-tag" in top_cls.split():
+                self._cur["tag"] = data
+            elif "name" in self._cur:
+                self._cur["name"] += data
+            else:
+                self._cur["text"] += data
+
+    def handle_endtag(self, tag):
+        text = "".join(self._text)
+        _, cls = self.stack[-1]
+        names = cls.split()
+        if tag == "span" and "pd-far" in names:
+            self._far = text
+        if tag == "span" and "pd-count" in names and self.combos and self.in_class("pd-combo"):
+            self.combos[-1]["count"] = text
+        if tag == "span" and "pd-title" in names and self.in_class("pd-combo"):
+            self.combos[-1]["title"] = text
+        if tag == "span" and "pd-count" in names and self.in_class("pd-conn"):
+            kind = [c for c in self.classes("section") if "pd-conn-" in c][-1].split("pd-conn-")[1]
+            self.counts[kind] = text
+        if tag == "li" and self._cur is not None:
+            cur, self._cur = self._cur, None
+            cur["name"] = cur.get("name", "").strip()
+            if self.in_class("pd-delivery"):
+                self.delivery.append(cur["text"])
+            elif self.in_class("pd-names"):
+                self.combos[-1]["names"].append(cur)
+            elif self.in_class("pd-inside"):
+                self.inside.append({**cur, "far": self._far})
+            else:
+                section = [c for c in self.classes("section") if "pd-conn-" in c][-1]
+                kind = section.split("pd-conn-")[1].split()[0]
+                self.users.append({**cur, "kind": kind, "far": self._far})
+        self.stack.pop()
+        self._text = []
+
+
+def parse_panel(markup: str) -> Panel:
+    parser = Panel()
+    parser.feed(markup)
+    return parser
+
+
+def expected_transports(projects: dict, scope: str, mdl: dict) -> Counter:
+    """(kind, far end, title, aux) for every non-self, non-delivery transport edge."""
+    nodes = {n["id"]: n for n in mdl["nodes"]}
+    found: Counter = Counter()
+    for edge in mdl["edges"]:
+        if edge["kind"] in diagram.DELIVERY_KINDS or edge["src"] == edge["dst"]:
+            continue
+        for slug in edge["projects"]:
+            title = projects[slug]["title"]
+            found[(edge["kind"], nodes[edge["dst"]]["label"], title, edge["aux"])] += 1
     return found
 
 
-def real_models() -> list[dict]:
-    ctx, problems = build.make_context(REPO)
-    assert ctx is not None, problems
-    return [diagram.model(ctx.projects, ctx.facts, scope) for scope in ("featured", "all")]
+class PanelStructureTest(unittest.TestCase):
+    def check_scope(self, projects: dict, facts_: dict, scope: str, pages: set[str]) -> None:
+        mdl = diagram.model(projects, facts_, scope)
+        markup = diagram.panel_html(mdl, projects, scope)
+        panel = parse_panel(markup)
+        label = scope
+        want = expected_transports(projects, scope, mdl)
+        outside = Counter({k: n for k, n in want.items() if k[0] != "internal"})
+        got = Counter((u["kind"], u["far"], u["name"], u["optional"]) for u in panel.users)
+        self.assertEqual(got, outside, label)
+        got_inside = Counter(("internal", u["far"], u["name"], u["optional"]) for u in panel.inside)
+        self.assertEqual(got_inside, Counter(k for k in want.elements() if k[0] == "internal"),
+                         label)  # fmt: skip
+        delivery = [e for e in mdl["edges"] if e["kind"] in diagram.DELIVERY_KINDS]
+        self.assertEqual(len(panel.delivery), len(delivery), label)
+        for edge, text in zip(delivery, panel.delivery, strict=True):
+            self.assertTrue(text.startswith(edge["label"] + ", into "), text)
+        for kind, count in panel.counts.items():
+            n = sum(1 for u in panel.users if u["kind"] == kind)
+            self.assertEqual(count, f"{n} × {diagram.COUNT_WORDS[kind]}", f"{label} {kind}")
+        self.assertEqual(set(panel.counts), {u["kind"] for u in panel.users}, label)
+        inside_n = len(panel.inside)
+        if inside_n:
+            self.assertIn(f"Inside the host ({inside_n} connections)", markup, label)
+        else:
+            self.assertNotIn("pd-inside", markup, label)
+        self.check_combos(projects, scope, panel, label)
+        for href in panel.links:
+            self.assertIn(href, pages, label)
+        self.assertEqual(markup.count('class="pd-boundary"'), 1, label)
+        self.assertNotIn("<svg", markup)
+        self.assertNotIn("style=", markup)
 
+    def check_combos(self, projects: dict, scope: str, panel: Panel, label: str) -> None:
+        in_scope = diagram.in_scope(projects, scope)
+        seen: Counter = Counter()
+        for combo in panel.combos:
+            self.assertEqual(combo["count"], str(len(combo["names"])), label)
+            titles = [n["name"] for n in combo["names"]]
+            self.assertEqual(titles, sorted(titles, key=str.casefold), label)
+            for entry in combo["names"]:
+                match = [
+                    p for _, p in in_scope
+                    if p["title"] == entry["name"] and diagram.combo_kinds(p) == self.kinds(combo)
+                ]  # fmt: skip
+                self.assertTrue(match, f"{label}: {entry['name']} under {combo['title']}")
+                seen[entry["name"]] += 1
+        self.assertEqual(seen, Counter(p["title"] for _, p in in_scope), label)
+        order = [(not self.kinds(c), -len(self.kinds(c))) for c in panel.combos]
+        self.assertEqual(order, sorted(order), label)
+        if panel.combos and not self.kinds(panel.combos[-1]):
+            self.assertEqual(panel.combos[-1]["title"], "No outside connection declared")
 
-def crowded_model() -> dict:
-    far = [{"kind": k, "to": f"{k} device number {i}"} for k in ("lan_tcp", "cloud_https")
-           for i in range(9)]  # fmt: skip
-    return diagram.model({"a": project(transports=far)}, facts(), "featured")
+    @staticmethod
+    def kinds(combo: dict) -> tuple[str, ...]:
+        if combo["title"] == diagram.NO_COMBO_TITLE:
+            return ()
+        words = {w: k for k, w in diagram.KIND_WORDS.items()}
+        return tuple(words[w] for w in combo["title"].split(" + "))
 
+    def test_real_content_both_scopes(self):
+        ctx = real_context()
+        pages = {f"/projects/{s}.html" for s, p in ctx.projects.items() if p["tier"] == "featured"}
+        for scope in ("featured", "all"):
+            self.check_scope(ctx.projects, ctx.facts, scope, pages)
 
-class FitTest(unittest.TestCase):
-    def check_fit(self, mdl: dict, label: str) -> None:
-        for variant, width in (("wide", diagram.WIDE_LINE), ("narrow", diagram.NARROW_LINE)):
-            svg = diagram.render_svg(mdl, variant)
-            vb = re.search(r'viewBox="0 0 (\d+) (\d+)"', svg)
-            vw, vh = int(vb.group(1)), int(vb.group(2))
-            boxes = node_boxes(svg)
-            self.assertEqual(len(boxes), len(mdl["nodes"]), f"{label} {variant}")
-            for _zone, x, y, w, h, texts in boxes:
-                self.assertGreaterEqual(x, 0, f"{label} {variant}")
-                self.assertGreaterEqual(y, 0, f"{label} {variant}")
-                self.assertLessEqual(x + w, vw, f"{label} {variant}")
-                self.assertLessEqual(y + h, vh, f"{label} {variant}")
-                self.assertTrue(texts, f"{label} {variant}")
-                for text_y, text in texts:
-                    self.assertLessEqual(len(text), width)
-                    self.assertTrue(y < text_y < y + h, f"{label} {variant} {text}")
-            for i, (za, xa, ya, wa, ha, _) in enumerate(boxes):
-                for zb, xb, yb, wb, hb, _ in boxes[i + 1 :]:
-                    apart = xa + wa <= xb or xb + wb <= xa or ya + ha <= yb or yb + hb <= ya
-                    self.assertTrue(apart, f"{label} {variant}: {za} and {zb} boxes overlap")
+    def fixture_projects(self) -> tuple[dict, dict]:
+        items = {
+            "a": project(title="Alpha", transports=[
+                {"kind": "serial", "to": "Panel", "label": "RS-232 9600"},
+                {"kind": "cloud_https", "to": "Vendor", "aux": True},
+                {"kind": "lan_tcp", "to": "Box", "reach": False},
+            ]),
+            "b": project("app", order=2, repo="ha_app_y", title="beta app", transports=[
+                {"kind": "internal", "to": "Home Assistant Core"},
+                {"kind": "lan_tcp", "to": "box"},
+                {"kind": "lan_udp", "to": "Box"},
+            ]),
+            "c": project("card", order=3, repo="ha_card_z", title="Gamma", transports=[
+                {"kind": "lan_tcp", "to": "Box"},
+            ]),
+            "d": project(tier="table", repo="ha_int_d", title="Delta", transports=[
+                {"kind": "ble", "to": "Lock"}, {"kind": "internal", "to": "Home Assistant Core"},
+            ]),
+            "e": project(tier="table", repo="ha_int_e", title="Epsilon"),
+            "f": project(tier="table", repo="ha_int_f", title="<b>Phi</b>", transports=[
+                {"kind": "cloud_https", "to": "Vendor"},
+            ]),
+        }  # fmt: skip
+        return items, {
+            "repos": {
+                "ha_int_x": {"paths": {"hacs.json": True}, "release": {}},
+                "ha_app_y": {"paths": {}, "release": {"attested": True}},
+            }
+        }
 
-    def test_boxes_fit_and_never_overlap_on_the_real_content(self):
-        for scope, mdl in zip(("featured", "all"), real_models(), strict=True):
-            self.check_fit(mdl, scope)
+    def test_fixture_both_scopes(self):
+        items, facts_ = self.fixture_projects()
+        pages = {"/projects/a.html", "/projects/b.html", "/projects/c.html"}
+        for scope in ("featured", "all"):
+            self.check_scope(items, facts_, scope, pages)
 
-    def test_boxes_fit_when_a_zone_holds_more_nodes_than_the_old_height(self):
-        mdl = crowded_model()
-        zones = {z["id"]: len(z["nodes"]) for z in mdl["zones"]}
-        self.assertGreater(max(zones.values()), 8)
-        self.check_fit(mdl, "crowded")
-        self.assertGreater(diagram.wide_height(mdl), 440)
+    def test_fixture_details(self):
+        items, facts_ = self.fixture_projects()
+        mdl = diagram.model(items, facts_, "all")
+        markup = diagram.panel_html(mdl, items, "all")
+        panel = parse_panel(markup)
+        # a transport with reach = false is listed in its section and counted in the combo
+        self.assertIn(("lan_tcp", "Box", "Alpha", False), {
+            (u["kind"], u["far"], u["name"], u["optional"]) for u in panel.users})  # fmt: skip
+        combo_of = {n["name"]: c["title"] for c in panel.combos for n in c["names"]}
+        self.assertEqual(combo_of["Alpha"], "Serial + LAN TCP + HTTPS to vendor cloud")
+        self.assertEqual(combo_of["Epsilon"], "No outside connection declared")
+        self.assertEqual(combo_of["beta app"], "LAN TCP + LAN UDP")
+        self.assertIn('<span class="pd-tag">app</span>', markup)
+        self.assertIn('<span class="pd-tag">card</span>', markup)
+        self.assertIn("&lt;b&gt;Phi&lt;/b&gt;", markup)
+        self.assertNotIn("<b>", markup)
+        # far ends: most transports first, then name; same name in any case is one far end
+        box = next(u for u in panel.users if u["kind"] == "lan_tcp")
+        self.assertEqual(box["far"], "Box")
+        self.assertEqual(sum(1 for u in panel.users if u["kind"] == "lan_tcp"), 3)
+        self.assertEqual(panel.delivery, ["HACS: code, unsigned, into Home Assistant Core",
+                                          "App image: attested, into App container"])  # fmt: skip
+        # unlinked projects are plain text
+        self.assertNotIn('href="/projects/d.html"', markup)
 
-    def test_wide_height_follows_the_tallest_zone(self):
-        small = diagram.wide_height(full_model())
-        self.assertLess(small, diagram.wide_height(crowded_model()))
-        again = diagram.render_svg(crowded_model(), "wide")
-        self.assertEqual(again, diagram.render_svg(crowded_model(), "wide"))
+    def test_dom_order_and_omitted_zones(self):
+        items, facts_ = self.fixture_projects()
+        markup = diagram.panel_html(diagram.model(items, facts_, "all"), items, "all")
+        marks = ["pd-devices", "pd-host", "pd-lan", "pd-boundary", "pd-cloud"]
+        positions = [markup.index(f'class="{m}') if m == "pd-boundary" else markup.index(f"{m}\"")
+                     for m in marks]  # fmt: skip
+        self.assertEqual(positions, sorted(positions))
+        only_lan = {"a": project(transports=transports("lan_tcp"))}
+        small = diagram.panel_html(diagram.model(only_lan, {}, "featured"), only_lan, "featured")
+        self.assertNotIn("pd-devices", small)
+        self.assertNotIn("pd-cloud", small)
+        self.assertNotIn("pd-conn-lan_udp", small)
+        self.assertIn("pd-lan", small)
 
-    def test_real_content_keeps_one_group_per_transport(self):
-        for mdl in real_models():
-            drawn = len(diagram.drawn_edges(mdl))
-            for variant in ("wide", "narrow"):
-                svg = diagram.render_svg(mdl, variant)
-                self.assertEqual(len(re.findall(r'<g id="\w+-edge-', svg)), drawn)
-            self.assertEqual(diagram.edge_table(mdl, "x").count("<tr>"), len(mdl["edges"]) + 1)
-
-    def test_internal_edges_have_their_own_dash_pattern(self):
-        css = (REPO / "static" / "site.css").read_text(encoding="utf-8")
-
-        def dash(kind: str) -> str:
-            rules = re.findall(rf"\.edge-{kind} \.edge-line \{{([^}}]*)\}}", css)
-            found = [d for r in rules for d in re.findall(r"stroke-dasharray:\s*([^;]+);", r)]
-            return found[-1].strip() if found else "none"
-
-        self.assertNotEqual(dash("internal"), "none")
-        self.assertNotEqual(dash("internal"), dash("lan_tcp"))
-        self.assertNotEqual(dash("internal"), dash("ble"))
-        key = diagram.line_key(full_model())
-        self.assertIn("edge-internal", key)
-        self.assertIn("edge-lan_tcp", key)
+    def test_self_edges_only_in_the_text_table(self):
+        mdl = FigureTest().self_edge_model()
+        items = {"a": project(title="X", transports=transports(*KINDS))}
+        markup = diagram.panel_html(mdl, items, "featured")
+        panel = parse_panel(markup)
+        self.assertEqual(len(panel.inside), 1)
+        self.assertNotIn("Loop", markup)
+        self.assertIn("Loop", diagram.text_table(mdl))
 
 
 class FigureTest(unittest.TestCase):
@@ -349,36 +436,21 @@ class FigureTest(unittest.TestCase):
         )  # fmt: skip
         return mdl
 
-    def test_self_edges_are_in_the_table_but_not_drawn(self):
-        mdl = self.self_edge_model()
-        drawn = len(mdl["edges"]) - 1
-        for variant in ("wide", "narrow"):
-            svg = diagram.render_svg(mdl, variant)
-            self.assertEqual(len(re.findall(r'<g id="[a-z]+-edge-', svg)), drawn, variant)
-            self.assertNotIn("-edge-e99", svg)
-        body = diagram.text_table(mdl).split("<tbody>")[1]
-        self.assertEqual(body.count("<tr>"), len(mdl["edges"]))
-        self.assertIn("Loop", body)
-
-    def test_figure_wraps_both_svgs_key_and_table(self):
-        text = diagram.diagram_html(full_model())
+    def test_figure_holds_the_panel_then_the_table_and_the_new_caption(self):
+        items = {"a": project(transports=transports(*KINDS))}
+        text = diagram.diagram_html(diagram.model(items, facts(), "featured"), items, "featured")
         self.assertTrue(text.startswith('<figure class="diagram-figure">'))
         self.assertTrue(text.endswith("</figure>"))
-        self.assertIn("<figcaption>The text version lists every connection.</figcaption>", text)
-        for needle in ("diagram-wide", "diagram-narrow", "dg-key", "diagram-table"):
-            self.assertIn(needle, text)
-
-    def test_key_lists_exactly_the_kinds_present(self):
-        items = {"a": project(transports=transports("serial", "lan_tcp"))}
-        mdl = diagram.model(items, facts(hacs=True), "featured")
-        key = diagram.line_key(mdl)
-        words = re.findall(r"<span>([^<]*)</span>", key)
-        self.assertEqual(words, ["Serial", "LAN TCP", "Code delivery, unsigned"])
-        self.assertEqual(key.count("aria-hidden"), 3)
-        self.assertEqual(len(re.findall(r'class="edge edge-', key)), 3)
-        self.assertEqual(diagram.line_key(diagram.model({}, {}, "featured")), "")
-        all_words = re.findall(r"<span>([^<]*)</span>", diagram.line_key(full_model()))
-        self.assertEqual(len(all_words), len(KINDS))
+        caption = (
+            "<figcaption>Each connection is listed once under its type; the text version "
+            "gives every connection with its detail.</figcaption>"
+        )
+        self.assertIn(caption, text)
+        self.assertLess(
+            text.index('<div class="pd">'), text.index('<details class="diagram-table">')
+        )
+        for gone in ("<svg", "dg-key", "print-only", "diagram-wide", "diagram-narrow"):
+            self.assertNotIn(gone, text)
 
     def test_table_is_stacked_and_every_cell_has_a_data_label(self):
         table = diagram.text_table(full_model())
@@ -387,6 +459,27 @@ class FigureTest(unittest.TestCase):
         cells = len(re.findall(r"<t[hd][ >]", body))
         self.assertEqual(cells, len(re.findall(r"<t[hd] [^>]*data-label=", body)))
         self.assertIn('<th scope="row" data-label="From">', body)
+
+    def test_no_style_attribute_script_or_event_handler(self):
+        items = {"a": project(transports=transports(*KINDS))}
+        text = diagram.diagram_html(diagram.model(items, facts(), "featured"), items, "featured")
+        page = htmlrules.parse_page(text)
+        self.assertEqual(htmlrules.check_no_script("x.html", page), [])
+        self.assertNotIn("style=", text)
+        self.assertNotIn("<script", text)
+
+    def test_labels_are_escaped(self):
+        items = {"a": project(transports=[{"kind": "lan_tcp", "to": '<b>&"x"</b>'}])}
+        text = diagram.diagram_html(diagram.model(items, facts(), "featured"), items, "featured")
+        self.assertNotIn("<b>", text)
+        self.assertIn("&lt;b&gt;", text)
+
+    def test_ids_are_unique_in_the_figure(self):
+        items = {"a": project(transports=transports(*KINDS))}
+        text = diagram.diagram_html(diagram.model(items, facts(), "featured"), items, "featured")
+        found = ids_of(text)
+        self.assertTrue(found)
+        self.assertEqual(len(found), len(set(found)))
 
 
 class PageTest(unittest.TestCase):
@@ -401,37 +494,55 @@ class PageTest(unittest.TestCase):
             self.assertEqual(build.main(["--root", str(self.root)]), 0)
         self.dist = self.root / "dist"
 
-    def test_index_and_security_embed_both_variants_and_the_table(self):
+    def test_index_and_security_embed_the_panel_and_the_table(self):
         for name in ("index.html", "security.html"):
             text = (self.dist / name).read_text(encoding="utf-8")
-            self.assertIn('class="diagram diagram-wide"', text, name)
-            self.assertIn('class="diagram diagram-narrow"', text, name)
+            self.assertEqual(text.count('<div class="pd">'), 1, name)
             self.assertIn('class="diagram-table"', text, name)
-            self.assertEqual(text.count("edge edge-serial"), 3, name)  # wide, narrow, key
+            self.assertNotIn('<svg class="diagram', text, name)
+            self.assertNotIn('class="print-only"', text, name)
+            self.assertIn("pd-conn-serial", text, name)
+            for href in re.findall(r'<a href="(/projects/[^"]+)"', text):
+                self.assertTrue((self.dist / href.lstrip("/")).is_file(), href)
 
-    def test_print_only_copy_of_the_table_is_on_index_and_security(self):
+    def test_table_has_one_row_per_transport_and_matches_the_panel(self):
         for name in ("index.html", "security.html"):
             text = (self.dist / name).read_text(encoding="utf-8")
-            wrapper = re.search(r'<div class="print-only">(.*?)</div>', text, re.S)
-            self.assertIsNotNone(wrapper, name)
-            copy = wrapper.group(1)
-            self.assertIn("<table", copy, name)
-            self.assertNotIn("<details", copy, name)
-            self.assertNotIn(" id=", copy, name)
-            shown = re.search(r'<details class="diagram-table">.*?</details>', text, re.S)
-            self.assertEqual(copy.count("<tr>"), shown.group(0).count("<tr>"), name)
+            shown = re.search(r'<details class="diagram-table">.*?</details>', text, re.S).group(0)
+            panel = text[
+                text.index('<div class="pd">') : text.index('<details class="diagram-table">')
+            ]
+            listed = len(re.findall(r'<ul class="pd-users">(.*?)</ul>', panel, re.S))
+            users = sum(
+                m.count("<li>") for m in re.findall(r'<ul class="pd-users">(.*?)</ul>', panel, re.S)
+            )
+            delivery = len(
+                re.findall(r"<li><span class=\"pd-line pd-line-(?:hacs|attested)", panel)
+            )
+            rows = shown.count("<tr>") - 1
+            self.assertEqual(rows, users + delivery, name)
+            self.assertGreaterEqual(listed, 1, name)
 
     def test_no_two_elements_on_a_page_share_an_id(self):
         for path in self.dist.rglob("*.html"):
             found = ids_of(path.read_text(encoding="utf-8"))
             self.assertEqual(len(found), len(set(found)), path.name)
 
-    def test_stylesheet_styles_every_edge_kind_and_switches_variants(self):
+    def test_stylesheet_keeps_the_boundary_and_print_rules(self):
         css = (REPO / "static" / "site.css").read_text(encoding="utf-8")
-        for kind in (*KINDS, "hacs", "attested"):
-            self.assertIn(f".edge-{kind}", css)
-        self.assertIn(".diagram-narrow", css)
-        self.assertIn(".dg-boundary", css)
+        self.assertIn(".print-only", css)
+
+
+class RealPagesTest(unittest.TestCase):
+    def test_real_pages_have_unique_ids_and_the_real_table_rows(self):
+        ctx = real_context()
+        for scope in ("featured", "all"):
+            mdl = diagram.model(ctx.projects, ctx.facts, scope)
+            text = diagram.diagram_html(mdl, ctx.projects, scope)
+            found = ids_of(text)
+            self.assertEqual(len(found), len(set(found)), scope)
+            self.assertEqual(diagram.edge_table(mdl, "x").count("<tr>"), len(mdl["edges"]) + 1)
+            self.assertNotIn("<svg", text)
 
 
 class ReachSummaryTest(unittest.TestCase):

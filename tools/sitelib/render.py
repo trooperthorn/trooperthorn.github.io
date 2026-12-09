@@ -293,8 +293,9 @@ def contact_links(ctx: Context) -> list[str]:
 
 
 def diagram_html(ctx: Context, scope: str) -> str:
-    """The trust-boundary diagram and its text table for 'featured' or 'all' projects."""
-    return diagram.diagram_html(diagram.model(ctx.projects, ctx.facts, scope))
+    """The trust-boundary panel diagram and its text table for 'featured' or 'all' projects."""
+    mdl = diagram.model(ctx.projects, ctx.facts, scope)
+    return diagram.diagram_html(mdl, ctx.projects, scope)
 
 
 def hero_html(ctx: Context) -> str:

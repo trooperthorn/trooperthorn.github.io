@@ -1,19 +1,18 @@
-"""Hero trust-boundary diagram: a model from project transports, SVG variants and a text table.
+"""Hero trust-boundary diagram: a model from project transports, an HTML panel and a text table.
 
-The SVG uses classes only (no style attributes, no scripts) so the CSP holds. Nothing is
-placed by hand: nodes are spaced evenly within their zone in project order.
+The panel is plain HTML with classes only (no style attributes, no scripts) so the CSP holds.
+Nothing is placed by hand: every list is built from the model in a fixed order.
 """
 
 import html
 import re
 from typing import Any
+from urllib.parse import quote
 
 Project = dict[str, Any]
 Node = dict[str, Any]
 Edge = dict[str, Any]
 Model = dict[str, Any]
-Rect = tuple[float, float, float, float]
-Slot = tuple[int, int]
 
 ZONES = (
     ("devices", "Devices"),
@@ -31,32 +30,29 @@ KIND_LABELS = {
     "hacs": "Code delivery (HACS)", "attested": "Code delivery (attested)",
 }  # fmt: skip
 DELIVERY_KINDS = ("hacs", "attested")
-KEY_ORDER = ("serial", "ble", "lan_tcp", "lan_udp", "cloud_https", "internal", "hacs", "attested")
-KEY_LABELS = {
-    "serial": "Serial", "ble": "Bluetooth LE", "lan_tcp": "LAN TCP", "lan_udp": "LAN UDP",
-    "cloud_https": "HTTPS to a vendor cloud", "internal": "Inside the host",
-    "hacs": "Code delivery, unsigned", "attested": "Code delivery, attested",
-}  # fmt: skip
-CAPTION = "The text version lists every connection."
 HACS_LABEL = "HACS: code, unsigned"
 ATTESTED_LABEL = "App image: attested"
 HACS_PATH = "hacs.json"
 HACS_KINDS = ("integration", "card")
 TIER_RANK = {"featured": 0, "table": 1, "footnote": 2}
-TITLE = (
-    "Trust boundary diagram: how the shown projects reach devices, the local network "
-    "and vendor clouds"
+CAPTION = (
+    "Each connection is listed once under its type; the text version gives every connection "
+    "with its detail."
 )
-
-# Geometry. Wide is 600 wide with four columns and a height computed from the tallest zone;
-# narrow is 360 wide with stacked bands.
-WIDE_W, WIDE_COL = 600, 150
-WIDE_NODE_W, WIDE_NODE_H, WIDE_GAP, WIDE_TOP, WIDE_PAD = 116, 44, 10, 44, 14
-NARROW_W, NARROW_NODE_W, NARROW_NODE_H = 360, 160, 52
-NARROW_HEADER, NARROW_GAP, NARROW_PAD = 28, 22, 10
-NARROW_CENTERS = (95, 265)
-WIDE_LINE, NARROW_LINE = 16, 18
-EDGE_STEP = 6
+OUTSIDE_KINDS = ("serial", "ble", "lan_tcp", "lan_udp", "cloud_https")
+KIND_WORDS = {
+    "serial": "Serial", "ble": "Bluetooth LE", "lan_tcp": "LAN TCP", "lan_udp": "LAN UDP",
+    "cloud_https": "HTTPS to vendor cloud",
+}  # fmt: skip
+SECTION_TITLES = {
+    "serial": "Serial (RS-232, USB-serial)", "ble": "Bluetooth LE", "lan_tcp": "LAN, TCP",
+    "lan_udp": "LAN, UDP", "cloud_https": "HTTPS to vendor clouds",
+}  # fmt: skip
+COUNT_WORDS = {
+    "serial": "serial", "ble": "BLE", "lan_tcp": "TCP", "lan_udp": "UDP", "cloud_https": "HTTPS",
+}  # fmt: skip
+NO_COMBO_TITLE = "No outside connection declared"
+PROJECT_TAGS = {"app": "app", "card": "card"}
 
 
 def esc(value: object) -> str:
@@ -229,242 +225,6 @@ def model(projects: dict[str, Project], facts: dict[str, Any], scope: str) -> Mo
     return {"scope": scope, "zones": zones, "nodes": builder.nodes, "edges": builder.edges}
 
 
-# ----- geometry ------------------------------------------------------------------------
-
-
-def wrap(text: str, width: int, max_lines: int = 2) -> list[str]:
-    """Greedy word wrap to at most max_lines lines of width characters, ending in '...'."""
-    lines: list[str] = []
-    current = ""
-    for word in text.split():
-        candidate = f"{current} {word}".strip()
-        if len(candidate) <= width:
-            current = candidate
-            continue
-        if current:
-            lines.append(current)
-        current = word
-    if current:
-        lines.append(current)
-    lines = [ln if len(ln) <= width else ln[: width - 3] + "..." for ln in lines] or [""]
-    if len(lines) > max_lines:
-        last = lines[max_lines - 1]
-        last = last if len(last) <= width - 3 else last[: width - 3]
-        lines = [*lines[: max_lines - 1], last.rstrip() + "..."]
-    return lines
-
-
-def wide_height(mdl: Model) -> int:
-    """Height of the wide variant: the tallest zone column plus its header and padding."""
-    tallest = max((len(zone["nodes"]) for zone in mdl["zones"]), default=0)
-    return WIDE_TOP + max(tallest, 1) * (WIDE_NODE_H + WIDE_GAP) - WIDE_GAP + WIDE_PAD
-
-
-def place_wide(mdl: Model) -> dict[str, Rect]:
-    """Node rectangles for the wide variant: a column per zone, boxes stacked from the top."""
-    rects: dict[str, Rect] = {}
-    for column, zone in enumerate(mdl["zones"]):
-        left = column * WIDE_COL + (WIDE_COL - WIDE_NODE_W) / 2
-        for index, ident in enumerate(zone["nodes"]):
-            top = WIDE_TOP + index * (WIDE_NODE_H + WIDE_GAP)
-            rects[ident] = (left, float(top), WIDE_NODE_W, float(WIDE_NODE_H))
-    return rects
-
-
-def place_narrow(mdl: Model) -> tuple[dict[str, Rect], list[tuple[float, float]], int]:
-    """Node rectangles, zone bands (top, bottom) and total height for the narrow variant."""
-    rects: dict[str, Rect] = {}
-    bands: list[tuple[float, float]] = []
-    y = 4.0
-    for zone in mdl["zones"]:
-        if zone["id"] == "cloud":
-            y += NARROW_GAP
-        ids = zone["nodes"]
-        for index, ident in enumerate(ids):
-            row, col = divmod(index, 2)
-            alone = col == 0 and index == len(ids) - 1
-            centre_x = NARROW_W / 2 if alone else NARROW_CENTERS[col]
-            top = y + NARROW_HEADER + row * (NARROW_NODE_H + NARROW_PAD)
-            rects[ident] = (centre_x - NARROW_NODE_W / 2, top, NARROW_NODE_W, NARROW_NODE_H)
-        rows = (len(ids) + 1) // 2
-        bottom = y + NARROW_HEADER + rows * (NARROW_NODE_H + NARROW_PAD)
-        bands.append((y, bottom))
-        y = bottom + 4
-    return rects, bands, int(y)
-
-
-def drawn_edges(mdl: Model) -> list[Edge]:
-    """Edges that are drawn: those whose two ends are different nodes."""
-    return [e for e in mdl["edges"] if e["src"] != e["dst"]]
-
-
-def slots(mdl: Model) -> dict[tuple[str, str], Slot]:
-    """For each (edge id, node id) the position among the edges that touch that node."""
-    touching: dict[str, list[str]] = {}
-    for edge in drawn_edges(mdl):
-        for end in (edge["src"], edge["dst"]):
-            touching.setdefault(end, []).append(edge["id"])
-    return {
-        (edge_id, node): (index, len(ids))
-        for node, ids in touching.items()
-        for index, edge_id in enumerate(ids)
-    }
-
-
-def spread(slot: Slot, extent: float) -> float:
-    index, count = slot
-    step = min(float(EDGE_STEP), (extent - 8) / max(count, 1))
-    return (index - (count - 1) / 2) * step
-
-
-def endpoints(a: Rect, b: Rect, slot_a: Slot, slot_b: Slot) -> list[float]:
-    """Line from rectangle a to rectangle b, leaving the facing sides."""
-    ax, ay, aw, ah = a
-    bx, by, bw, bh = b
-    if ay + ah <= by or by + bh <= ay:
-        x1, x2 = ax + aw / 2 + spread(slot_a, aw), bx + bw / 2 + spread(slot_b, bw)
-        y1, y2 = (ay + ah, by) if ay < by else (ay, by + bh)
-        return [x1, y1, x2, y2]
-    y1, y2 = ay + ah / 2 + spread(slot_a, ah), by + bh / 2 + spread(slot_b, bh)
-    x1, x2 = (ax + aw, bx) if ax < bx else (ax, bx + bw)
-    return [x1, y1, x2, y2]
-
-
-# ----- SVG -----------------------------------------------------------------------------
-
-
-def fmt(value: float) -> str:
-    return f"{value:.1f}".rstrip("0").rstrip(".")
-
-
-def text_el(x: float, y: float, text: str, cls: str, extra: str = "") -> str:
-    return f'<text class="{cls}" x="{fmt(x)}" y="{fmt(y)}"{extra}>{esc(text)}</text>'
-
-
-def node_svg(variant: str, node: Node, rect: Rect, line_width: int, line_gap: float) -> str:
-    x, y, w, h = rect
-    lines = wrap(str(node["label"]), line_width, 2 if h >= 30 else 1)
-    first = y + h / 2 - line_gap * (len(lines) - 1) / 2 + line_gap * 0.3
-    spans = "".join(
-        text_el(x + w / 2, first + i * line_gap, line, "dg-label", ' text-anchor="middle"')
-        for i, line in enumerate(lines)
-    )
-    box = f'<rect class="dg-box" x="{fmt(x)}" y="{fmt(y)}" width="{fmt(w)}" height="{fmt(h)}"/>'
-    return (
-        f'<g id="{variant}-node-{node["id"]}" class="dg-node dg-zone-{esc(node["zone"])}">'
-        f"{box}{spans}</g>"
-    )
-
-
-def edge_summary(edge: Edge) -> str:
-    return f"{KIND_LABELS.get(edge['kind'], edge['kind'])}: {edge['label']}"
-
-
-def line_paths(kind: str, path: str, arrow: str = "") -> str:
-    """The line path of an edge group, plus the overlay path for the kinds that have one."""
-    inner = f'<path class="edge-line" d="{path}"{arrow}/>'
-    if kind in ("serial", "cloud_https"):
-        inner += f'<path class="edge-extra" d="{path}"/>'
-    return inner
-
-
-def edge_svg(variant: str, edge: Edge, points: list[float], limits: tuple[float, float]) -> str:
-    x1, y1, x2, y2 = points
-    path = f"M{fmt(x1)} {fmt(y1)}L{fmt(x2)} {fmt(y2)}"
-    kind = esc(edge["kind"])
-    delivery = edge["kind"] in DELIVERY_KINDS
-    arrow = f' marker-end="url(#{variant}-arrow)"' if delivery else ""
-    inner = f"<title>{esc(edge_summary(edge))}</title>" + line_paths(edge["kind"], path, arrow)
-    if delivery:
-        mid_x = min(max((x1 + x2) / 2, limits[0]), limits[1])
-        inner += text_el(
-            mid_x, (y1 + y2) / 2 - 4, edge["label"], "dg-edge-label", ' text-anchor="middle"'
-        )
-    return f'<g id="{variant}-edge-{edge["id"]}" class="edge edge-{kind}">{inner}</g>'
-
-
-def frame(variant: str, width: int, height: int, body: str) -> str:
-    return (
-        f'<svg id="{variant}" class="diagram diagram-{variant}" xmlns="http://www.w3.org/2000/svg" '
-        f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="{variant}-title">\n'
-        f'<title id="{variant}-title">{esc(TITLE)}</title>\n'
-        f'<defs><marker id="{variant}-arrow" viewBox="0 0 10 10" refX="9" refY="5" '
-        'markerWidth="7" markerHeight="7" orient="auto">'
-        '<path class="dg-arrowhead" d="M0 0L10 5L0 10z"/></marker></defs>\n'
-        f"{body}\n</svg>"
-    )
-
-
-def edges_group(
-    variant: str, mdl: Model, rects: dict[str, Rect], limits: tuple[float, float]
-) -> str:
-    order = slots(mdl)
-    parts = []
-    for edge in drawn_edges(mdl):
-        src, dst = edge["src"], edge["dst"]
-        points = endpoints(
-            rects[src], rects[dst], order[(edge["id"], src)], order[(edge["id"], dst)]
-        )
-        parts.append(edge_svg(variant, edge, points, limits))
-    return "\n".join(parts)
-
-
-def nodes_group(variant: str, mdl: Model, rects: dict[str, Rect], width: int, gap: float) -> str:
-    by_id = {n["id"]: n for n in mdl["nodes"]}
-    return "\n".join(node_svg(variant, by_id[i], r, width, gap) for i, r in rects.items())
-
-
-def wide_svg(mdl: Model) -> str:
-    rects = place_wide(mdl)
-    height = wide_height(mdl)
-    parts = []
-    for column, zone in enumerate(mdl["zones"]):
-        x = column * WIDE_COL
-        size = f'width="{WIDE_COL - 4}" height="{height - 8}"'
-        parts.append(f'<rect class="dg-zone" x="{x + 2}" y="4" {size}/>')
-        parts.append(
-            text_el(x + WIDE_COL / 2, 24, zone["label"], "dg-zone-label", ' text-anchor="middle"')
-        )
-    line_x = 3 * WIDE_COL
-    ends = f'x1="{line_x}" y1="4" x2="{line_x}" y2="{height - 4}"'
-    parts.append(f'<line class="dg-boundary" {ends}/>')
-    rotate = f' text-anchor="middle" transform="rotate(-90 {line_x - 6} {height // 2})"'
-    parts.append(text_el(line_x - 6, height / 2, "Trust boundary", "dg-boundary-label", rotate))
-    parts.append(edges_group("wide", mdl, rects, (60, WIDE_W - 60)))
-    parts.append(nodes_group("wide", mdl, rects, WIDE_LINE, 13))
-    return frame("wide", WIDE_W, height, "\n".join(parts))
-
-
-def narrow_svg(mdl: Model) -> str:
-    rects, bands, height = place_narrow(mdl)
-    parts = []
-    for zone, (top, bottom) in zip(mdl["zones"], bands, strict=True):
-        parts.append(
-            f'<rect class="dg-zone" x="2" y="{fmt(top)}" width="{NARROW_W - 4}" '
-            f'height="{fmt(bottom - top)}"/>'
-        )
-        parts.append(text_el(10, top + 19, zone["label"], "dg-zone-label"))
-    line_y = (bands[2][1] + bands[3][0]) / 2
-    parts.append(
-        f'<line class="dg-boundary" x1="2" y1="{fmt(line_y)}" x2="{NARROW_W - 2}" '
-        f'y2="{fmt(line_y)}"/>'
-    )
-    anchor = ' text-anchor="end"'
-    parts.append(text_el(NARROW_W - 8, line_y - 3, "Trust boundary", "dg-boundary-label", anchor))
-    parts.append(edges_group("narrow", mdl, rects, (80, NARROW_W - 80)))
-    parts.append(nodes_group("narrow", mdl, rects, NARROW_LINE, 17))
-    return frame("narrow", NARROW_W, height, "\n".join(parts))
-
-
-def render_svg(mdl: Model, variant: str) -> str:
-    """The inline SVG for 'wide' or 'narrow'."""
-    if variant == "wide":
-        return wide_svg(mdl)
-    if variant == "narrow":
-        return narrow_svg(mdl)
-    raise ValueError(f"unknown diagram variant: {variant}")
-
-
 # ----- text fallback -------------------------------------------------------------------
 
 
@@ -513,35 +273,175 @@ def text_table(mdl: Model) -> str:
     )
 
 
-def print_table(mdl: Model) -> str:
-    """The same table outside <details>, hidden on screen and shown in print.
-
-    A closed <details> does not print, so print.css shows this copy instead. It has no ids.
-    """
-    return f'<div class="print-only">\n{edge_table(mdl, "print-table")}\n</div>'
+# ----- panel ---------------------------------------------------------------------------
 
 
-def line_key(mdl: Model) -> str:
-    """A list with one sample line and a word for each edge kind drawn in the diagram."""
-    present = {e["kind"] for e in drawn_edges(mdl)}
-    kinds = [k for k in KEY_ORDER if k in present]
-    if not kinds:
-        return ""
-    items = "\n".join(
-        f'<li><svg class="dg-key-sample" viewBox="0 0 32 8" aria-hidden="true" focusable="false">'
-        f'<g class="edge edge-{k}">{line_paths(k, "M1 4L31 4")}</g></svg>'
-        f"<span>{esc(KEY_LABELS[k])}</span></li>"
-        for k in kinds
+def line_sample(kind: str) -> str:
+    return f'<span class="pd-line pd-line-{slug_class(kind)}" aria-hidden="true"></span>'
+
+
+def project_name(slug: str, projects: dict[str, Project]) -> str:
+    """The project title, linked to its page when it has one (featured or promoted)."""
+    project = projects.get(slug, {})
+    title = esc(project.get("title", slug))
+    if project.get("tier") == "featured":
+        return f'<a href="/projects/{esc(quote(slug))}.html">{title}</a>'
+    return title
+
+
+def user_item(slug: str, aux: bool, projects: dict[str, Project]) -> str:
+    optional = ' <span class="pd-opt">optional</span>' if aux else ""
+    return f"<li>{project_name(slug, projects)}{optional}</li>"
+
+
+def ends_list(edges: list[Edge], nodes: dict[str, Node], projects: dict[str, Project]) -> str:
+    """ul.pd-ends: one li per far end (most transports first, then name), one user per edge."""
+    by_end: dict[str, list[Edge]] = {}
+    for edge in edges:
+        by_end.setdefault(edge["dst"], []).append(edge)
+    ordered = sorted(
+        by_end.items(),
+        key=lambda item: (-len(item[1]), str(nodes[item[0]]["label"]).casefold(), item[0]),
     )
-    return f'<ul class="dg-key">\n{items}\n</ul>'
+    items = []
+    for dst, group in ordered:
+        users = "".join(
+            user_item(slug, edge["aux"], projects) for edge in group for slug in edge["projects"]
+        )
+        far = esc(nodes[dst]["label"])
+        items.append(f'<li><span class="pd-far">{far}</span><ul class="pd-users">{users}</ul></li>')
+    return f'<ul class="pd-ends">{"".join(items)}</ul>'
 
 
-def diagram_html(mdl: Model) -> str:
-    """Both SVG variants, a line key, the text table and its print copy in one figure."""
+def edge_users(edges: list[Edge]) -> int:
+    return sum(len(edge["projects"]) for edge in edges)
+
+
+def connection_section(
+    kind: str, edges: list[Edge], nodes: dict[str, Node], projects: dict[str, Project], prefix: str
+) -> str:
+    ident = f"{prefix}-{kind.replace('_', '-')}-h"
+    count = f"{edge_users(edges)} × {COUNT_WORDS[kind]}"
+    return (
+        f'<section class="pd-conn pd-conn-{kind}" aria-labelledby="{ident}">'
+        f'<h4 id="{ident}">{line_sample(kind)}<span class="pd-title">{esc(SECTION_TITLES[kind])}'
+        f'</span><span class="pd-count">{count}</span></h4>'
+        f"{ends_list(edges, nodes, projects)}</section>"
+    )
+
+
+def zone_section(
+    zone: str, label: str, kinds: tuple[str, ...], by_kind: dict[str, list[Edge]],
+    nodes: dict[str, Node], projects: dict[str, Project], prefix: str,
+) -> str:  # fmt: skip
+    """A zone with one section per kind that has transports; empty when there are none."""
+    ident = f"{prefix}-{zone}-h"
+    sections = "".join(
+        connection_section(k, by_kind[k], nodes, projects, prefix) for k in kinds if by_kind.get(k)
+    )
+    if not sections:
+        return ""
+    return (
+        f'<section class="pd-zone pd-{zone}" aria-labelledby="{ident}">'
+        f'<h3 id="{ident}">{esc(label)}</h3>{sections}</section>'
+    )
+
+
+def combo_kinds(project: Project) -> tuple[str, ...]:
+    """Outside connection kinds a project declares, in fixed order; `reach = false` still counts."""
+    declared = {t.get("kind") for t in project.get("transports", [])}
+    return tuple(k for k in OUTSIDE_KINDS if k in declared)
+
+
+def combo_html(kinds: tuple[str, ...], items: list[tuple[str, Project]], prefix: str) -> str:
+    projects = dict(items)
+    title = " + ".join(KIND_WORDS[k] for k in kinds) if kinds else NO_COMBO_TITLE
+    samples = "".join(line_sample(k) for k in kinds)
+    names = "".join(
+        f"<li>{project_name(slug, projects)}"
+        + (
+            f' <span class="pd-tag">{PROJECT_TAGS[p["kind"]]}</span>'
+            if p.get("kind") in PROJECT_TAGS
+            else ""
+        )
+        + "</li>"
+        for slug, p in sorted(items, key=lambda i: (str(i[1].get("title", i[0])).casefold(), i[0]))
+    )
+    return (
+        f'<div class="pd-combo"><h5>{samples}<span class="pd-title">{esc(title)}</span>'
+        f'<span class="pd-count">{len(items)}</span></h5><ul class="pd-names">{names}</ul></div>'
+    )
+
+
+def combos_html(items: list[tuple[str, Project]], prefix: str) -> str:
+    groups: dict[tuple[str, ...], list[tuple[str, Project]]] = {}
+    for slug, project in items:
+        groups.setdefault(combo_kinds(project), []).append((slug, project))
+    order = sorted(
+        groups,
+        key=lambda ks: (not ks, -len(ks), [OUTSIDE_KINDS.index(k) for k in ks]),
+    )
+    return "".join(combo_html(ks, groups[ks], prefix) for ks in order)
+
+
+def host_section(
+    mdl: Model, items: list[tuple[str, Project]], projects: dict[str, Project], prefix: str
+) -> str:
+    nodes = {n["id"]: n for n in mdl["nodes"]}
+    delivery = [e for e in mdl["edges"] if e["kind"] in DELIVERY_KINDS]
+    internal = [e for e in mdl["edges"] if e["kind"] == "internal" and e["src"] != e["dst"]]
+    ident = f"{prefix}-host-h"
+    parts = [f'<h3 id="{ident}">Home Assistant host</h3>']
+    if delivery:
+        rows = "".join(
+            f"<li>{line_sample(e['kind'])}{esc(e['label'])}, "
+            f"into {esc(nodes[e['dst']]['label'])}</li>"
+            for e in delivery
+        )
+        parts.append(f'<ul class="pd-delivery">{rows}</ul>')
+    parts.append('<h4 class="pd-sub">Projects, grouped by the connections they make</h4>')
+    parts.append(f'<div class="pd-combos">{combos_html(items, prefix)}</div>')
+    if internal:
+        parts.append(
+            f'<details class="pd-inside"><summary>Inside the host ({edge_users(internal)} '
+            f"connections)</summary>{ends_list(internal, nodes, projects)}</details>"
+        )
+    return f'<section class="pd-host" aria-labelledby="{ident}">{"".join(parts)}</section>'
+
+
+def panel_html(mdl: Model, projects: dict[str, Project], scope: str) -> str:
+    """The panel: devices, the host with projects grouped by connection types, LAN, cloud.
+
+    DOM order is the reading order of the stacked layout. Self edges are not listed here;
+    the text table has every edge.
+    """
+    items = in_scope(projects, scope)
+    prefix = f"pd-{scope}"
+    nodes = {n["id"]: n for n in mdl["nodes"]}
+    by_kind: dict[str, list[Edge]] = {}
+    for edge in mdl["edges"]:
+        if edge["kind"] in OUTSIDE_KINDS and edge["src"] != edge["dst"]:
+            by_kind.setdefault(edge["kind"], []).append(edge)
+
+    def zone(name: str, label: str, kinds: tuple[str, ...]) -> str:
+        return zone_section(name, label, kinds, by_kind, nodes, projects, prefix)
+
+    boundary = (
+        '<div class="pd-boundary" role="separator" aria-label="Trust boundary">'
+        "<span>Trust boundary</span></div>"
+    )
     parts = [
-        render_svg(mdl, "wide"), render_svg(mdl, "narrow"), line_key(mdl),
-        text_table(mdl), print_table(mdl),
-    ]  # fmt: skip
-    body = "\n".join(p for p in parts if p)
+        zone("devices", "Devices", ("serial", "ble")),
+        host_section(mdl, items, projects, prefix),
+        zone("lan", "LAN", ("lan_tcp", "lan_udp")),
+        boundary,
+        zone("cloud", "Vendor cloud", ("cloud_https",)),
+    ]
+    return f'<div class="pd">{"".join(p for p in parts if p)}</div>'
+
+
+def diagram_html(mdl: Model, projects: dict[str, Project], scope: str) -> str:
+    """The panel and the text table in one figure."""
+    body = "\n".join([panel_html(mdl, projects, scope), text_table(mdl)])
     caption = f"<figcaption>{esc(CAPTION)}</figcaption>"
     return f'<figure class="diagram-figure">\n{body}\n{caption}\n</figure>'
