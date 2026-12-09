@@ -168,8 +168,29 @@ th { font-weight: 600; }
 .row h3 { margin: 0 0 0.25rem; }
 .meta { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1rem; padding: 0; }
 .claims { list-style: none; padding: 0; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
-.claims > li { padding: 0.5rem 0; border-top: 1px solid var(--rule); }
-.claims > li:first-child { border-top: 0; }
+.claims > li { padding: 0.75rem 0; border-top: 1px solid var(--rule); }
+.claims > li:first-child { border-top: 1px solid var(--rule-strong); }
+.claims > li:last-child { border-bottom: 1px solid var(--rule-strong); }
+.claims > li.claim { position: relative; }
+.claims .claim-text, .claims .note, .claims .evidence-scope { margin: 0; }
+.claims .note { margin-top: 0.25rem; color: var(--muted); }
+.claims .evidence-scope { margin-top: 0.5rem; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+dl.evidence { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.125rem 0.75rem; margin: 0.5rem 0 0; font-size: 0.8125rem; line-height: 1.4; }
+dl.evidence dt, dl.evidence dd { margin: 0; }
+dl.evidence dd { font-family: var(--mono); overflow-wrap: anywhere; }
+li.claim:target { outline: 2px solid var(--link); outline-offset: 0.5rem; background: var(--surface); }
+@media (min-width: 40rem) {
+  .claims > li.claim { padding-left: 9.5rem; }
+  .claims .claim-text .status { position: absolute; left: 0; }
+}
+@media (min-width: 64rem) {
+  .claims > li.claim { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; column-gap: 1.5rem; align-items: start; }
+  .claims .claim-text { grid-column: 1; grid-row: 1; }
+  .claims .note { grid-column: 1; grid-row: 2; }
+  .claims .evidence-scope { grid-column: 2; grid-row: 1; margin-top: 0; }
+  .claims .evidence { grid-column: 2; grid-row: 2 / span 3; }
+  .claims .claim > :not(.evidence-scope) + .evidence { grid-row: 1 / span 3; margin-top: 0; }
+}
 .facts { padding-left: 1.25rem; }
 
 table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; line-height: 1.45; font-stretch: 87.5%; }

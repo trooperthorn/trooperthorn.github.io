@@ -28,36 +28,64 @@ def as_dict(value: object) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def evidence_link(ctx: Context, project: Project, claim: dict[str, Any], kind: str) -> str:
-    """A 'Code' or 'Test' link for a claim from its collected anchor, or a plain note."""
+def wbr_path(path: object) -> str:
+    """An escaped path with a line-break opportunity after each slash."""
+    return esc(path).replace("/", "/<wbr>")
+
+
+def evidence_dd(ctx: Context, project: Project, claim: dict[str, Any], kind: str) -> str:
+    """The <dd> for a claim's 'code' or 'test' evidence: a link, an unresolved path or none."""
     given = as_dict(claim.get(kind))
     if not given:
-        return ""
-    label = "Code" if kind == "code" else "Test"
+        return "<dd>none</dd>"
     anchor = as_dict(as_dict(repo_facts(ctx, project).get("anchors")).get(f"{claim['id']}.{kind}"))
-    path = esc(given["path"])
+    path = wbr_path(given["path"])
     if not anchor:
-        return f"{label}: <code>{path}</code> (not resolved)"
+        return f"<dd><code>{path}</code> (not resolved)</dd>"
     start, end = anchor.get("start"), anchor.get("end")
     lines = f"#L{start}" if start == end else f"#L{start}-L{end}"
     text = f"<code>{path}{esc(lines if is_count(start) else '')}</code>"
-    return f"{label}: {link(anchor.get('url'), text)}"
+    return f"<dd>{link(anchor.get('url'), text)}</dd>"
 
 
-def claim_item(ctx: Context, slug: str, project: Project, claim: dict[str, Any]) -> str:
-    """One claim: status word and shape, text, scope or verify note, code and test links."""
+def scope_line(ctx: Context, slug: str, project: Project) -> str:
+    """The project and pinned short sha a claim was checked at, for the security register."""
+    title = esc(project["title"])
+    if project.get("tier") == "featured":
+        title = f'<a href="/projects/{esc(slug)}.html">{title}</a>'
+    sha = repo_facts(ctx, project).get("sha")
+    if not isinstance(sha, str) or not sha:
+        return f'<p class="evidence-scope">{title}</p>'
+    return f'<p class="evidence-scope">{title} at <code>{esc(sha[:7])}</code></p>'
+
+
+def claim_item(
+    ctx: Context,
+    slug: str,
+    project: Project,
+    claim: dict[str, Any],
+    scope: bool = False,
+) -> str:
+    """One ledger row: status and text, scope or verify note, then the evidence list.
+
+    With scope=True (the security register) the evidence is preceded by the project line.
+    """
     file = content.project_file(slug)
     parts = [
         f'<li class="claim" id="{esc(claim_anchor(slug, claim["id"]))}">',
-        f"<p>{status_html(claim['status'])} {ctx.prose(claim['text'], file)}</p>",
+        f'<p class="claim-text">{status_html(claim["status"])} '
+        f'{ctx.prose(claim["text"], file)}</p>',
     ]
     for key, label in (("scope", "Scope"), ("verify", "How it would be verified")):
         if claim.get(key):
             parts.append(f'<p class="note">{label}: {ctx.prose(claim[key], file)}</p>')
-    links = [evidence_link(ctx, project, claim, k) for k in ("code", "test")]
-    shown_links = [item for item in links if item]
-    if shown_links:
-        parts.append('<p class="meta">' + " ".join(shown_links) + "</p>")
+    if scope:
+        parts.append(scope_line(ctx, slug, project))
+    parts.append(
+        '<dl class="evidence">'
+        f"<dt>Code</dt>{evidence_dd(ctx, project, claim, 'code')}"
+        f"<dt>Test</dt>{evidence_dd(ctx, project, claim, 'test')}</dl>"
+    )
     return "\n".join(parts) + "\n</li>"
 
 

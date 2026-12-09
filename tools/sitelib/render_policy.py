@@ -47,7 +47,7 @@ def register_html(ctx: Context) -> str:
     blocks = []
     for family, title in CONTROL_FAMILIES:
         items = [
-            claim_item(ctx, slug, project, claim)
+            claim_item(ctx, slug, project, claim, scope=True)
             for slug, project in shown(ctx.projects)
             for claim in project.get("claim", [])
             if claim.get("control") == family

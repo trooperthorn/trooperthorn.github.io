@@ -647,6 +647,18 @@ the summary does not carry:
   register), `sitelib/render_policy.py` (`security.html` and `method.html`) and
   `sitelib/promote.py`. `templates/base.html` is a `string.Template` with the head
   order from the Pages section, the skip link, header nav, `<main>` and footer.
+- Claim ledger rows: `render_project.claim_item(ctx, slug, project, claim, scope=False)`
+  emits `<li class="claim" id="claim-<slug>-<id>">`, then `<p class="claim-text">`
+  (status mark and word, then the text), an optional `<p class="note">` (scope or how it
+  would be verified), and `<dl class="evidence">` with `<dt>Code</dt><dd>` and
+  `<dt>Test</dt><dd>`. Each `dd` is a link to the pinned anchor, the path in `<code>`
+  followed by " (not resolved)", or the plain word "none" when the claim has no such
+  evidence (never a status class). Displayed paths carry `<wbr>` after each `/`. The
+  security register passes `scope=True`, which inserts
+  `<p class="evidence-scope">` (project title, linked when it has a page, then "at" and
+  the pinned 7-character sha) before the `dl`. CSS: below 40rem the row is a plain
+  stack; from 40rem the status hangs in a 9.5rem left column; from 64rem the row is a
+  grid with an 18rem evidence rail. `li.claim:target` is outlined.
 - Content or facts that fail to load, a missing template, a prose problem (`TOKEN`,
   `LINK`) or a `PROMOTE` problem fails the build and leaves no `dist/`. A pre-existing
   output folder is deleted and replaced only when it is a folder that is empty or holds

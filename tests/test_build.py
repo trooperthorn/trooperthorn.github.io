@@ -241,6 +241,48 @@ class ContentTest(SiteCase):
         for key in render.STATUS_INFO:
             self.assertIn(f'<dt class="status status-{key}">', legend)
 
+    def claim_rows(self, rel: str) -> dict[str, str]:
+        rows = self.read(rel).split('<li class="claim" id="')[1:]
+        return {row.split('"', 1)[0]: row.split("</li>")[0] for row in rows}
+
+    def test_anchored_claim_renders_code_and_test_in_an_evidence_list(self):
+        self.build_ok()
+        row = self.claim_rows("projects/demo-panel.html")["claim-demo-panel-ws-gating"]
+        self.assertIn('<p class="claim-text"><span class="status status-enforced">', row)
+        self.assertIn('<dl class="evidence"><dt>Code</dt><dd><a href="https://github.com/', row)
+        self.assertIn("<dt>Test</dt><dd><a href=", row)
+        self.assertIn("<code>custom_components/<wbr>demo/<wbr>ws.py#L4-L12</code>", row)
+        self.assertIn("<code>tests/<wbr>test_ws.py#L20-L30</code>", row)
+        self.assertNotIn("evidence-scope", row)
+
+    def test_claim_without_test_shows_plain_none(self):
+        self.build_ok()
+        row = self.claim_rows("projects/demo-panel.html")["claim-demo-panel-log-redaction"]
+        self.assertIn("<dt>Code</dt><dd>none</dd><dt>Test</dt><dd>none</dd></dl>", row)
+        self.assertNotIn('class="status', row.split('<dl class="evidence">')[1])
+        self.assertIn('<p class="note">Scope: No test asserts this yet.</p>', row)
+
+    def test_unresolved_evidence_shows_path_and_not_resolved(self):
+        facts = self.load_facts()
+        del facts["repos"]["ha_int_demo"]["anchors"]["ws-gating.test"]
+        self.save_facts(facts)
+        self.build_ok()
+        row = self.claim_rows("projects/demo-panel.html")["claim-demo-panel-ws-gating"]
+        self.assertIn(
+            "<dt>Test</dt><dd><code>tests/<wbr>test_ws.py</code> (not resolved)</dd>", row
+        )
+
+    def test_evidence_scope_line_appears_only_on_the_security_page(self):
+        self.build_ok()
+        row = self.claim_rows("security.html")["claim-demo-panel-ws-gating"]
+        sha = self.load_facts()["repos"]["ha_int_demo"]["sha"][:7]
+        scope = (
+            '<p class="evidence-scope"><a href="/projects/demo-panel.html">Demo Panel</a>'
+            f" at <code>{sha}</code></p>\n<dl"
+        )
+        self.assertIn(scope, row)
+        self.assertNotIn("evidence-scope", self.read("projects/demo-panel.html"))
+
     def test_security_page_without_threat_models_says_so(self):
         self.build_ok()
         self.assertIn("No threat models are published yet.", self.read("security.html"))
