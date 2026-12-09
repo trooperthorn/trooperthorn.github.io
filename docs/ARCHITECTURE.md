@@ -853,10 +853,24 @@ Implemented in `sitelib/diagram.py`:
   cloud). Node labels wrap to two lines of at most 16 (wide) or 18 (narrow) characters and
   end in `...` when cut; the text table has the full text. Edges that leave the same node
   are offset slightly so parallel lines do not overlap.
-- `text_table(model)` returns the `<details class="diagram-table">` element; `diagram_html`
-  joins both SVGs and the table. IDs are `wide-...` and `narrow-...`.
+- Invariant: every transport is one model edge and one text-table row; every non-self
+  transport is one `<g>` per SVG. Edges whose source and far end are the same node are
+  not drawn (they keep their table row) and do not take part in edge spacing.
+- `text_table(model)` returns the `<details class="diagram-table">` element holding a
+  `table.stack`: every cell, the row header included (`From`), has a `data-label`, and
+  empty Note cells are hidden when stacked (`td:empty`). `line_key(model)` returns
+  `<ul class="dg-key">` with one `<li>` per edge kind drawn (fixed order), each with an
+  `aria-hidden` sample `<svg class="dg-key-sample" viewBox="0 0 32 8">` that reuses the
+  `.edge-<kind>` group classes, plus a word. `diagram_html` wraps both SVGs, the key and the
+  table in `<figure class="diagram-figure">` with the figcaption "The text version lists
+  every connection." IDs are `wide-...` and `narrow-...`; the key samples have none.
 - CSS in `static/site.css`: `.edge-<kind>` for each kind, `.dg-*` for zones, nodes and the
-  boundary, and `.diagram-wide` / `.diagram-narrow` switched at 40rem.
+  boundary, and `.diagram-wide` / `.diagram-narrow` switched at 40rem. Zone frames are
+  1px `--rule-strong`; in-house kinds (`lan_tcp`, `lan_udp`, `serial`, `ble`, `internal`)
+  stroke `--muted`, boundary-crossing and delivery kinds (`cloud_https`, `hacs`,
+  `attested`) stroke `--ink`; width and dash pattern still carry the kind. The boundary is
+  2px dashed `8 4` (`CanvasText` in forced colours). Diagram text uses `--sans`. The wide
+  diagram fills its track on the home page and grows to 56rem on the security page.
 
 ## Visual system
 

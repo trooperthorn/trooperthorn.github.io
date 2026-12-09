@@ -251,6 +251,56 @@ class TextTableTest(unittest.TestCase):
         self.assertIn("No connections", diagram.text_table(diagram.model({}, {}, "featured")))
 
 
+class FigureTest(unittest.TestCase):
+    def self_edge_model(self) -> dict:
+        mdl = full_model()
+        core = next(n["id"] for n in mdl["nodes"] if n["label"] == "Home Assistant Core")
+        mdl["edges"].append(
+            {"id": "e99", "kind": "internal", "src": core, "dst": core, "label": "Loop",
+             "projects": ["a"], "aux": False}
+        )  # fmt: skip
+        return mdl
+
+    def test_self_edges_are_in_the_table_but_not_drawn(self):
+        mdl = self.self_edge_model()
+        drawn = len(mdl["edges"]) - 1
+        for variant in ("wide", "narrow"):
+            svg = diagram.render_svg(mdl, variant)
+            self.assertEqual(len(re.findall(r'<g id="[a-z]+-edge-', svg)), drawn, variant)
+            self.assertNotIn("-edge-e99", svg)
+        body = diagram.text_table(mdl).split("<tbody>")[1]
+        self.assertEqual(body.count("<tr>"), len(mdl["edges"]))
+        self.assertIn("Loop", body)
+
+    def test_figure_wraps_both_svgs_key_and_table(self):
+        text = diagram.diagram_html(full_model())
+        self.assertTrue(text.startswith('<figure class="diagram-figure">'))
+        self.assertTrue(text.endswith("</figure>"))
+        self.assertIn("<figcaption>The text version lists every connection.</figcaption>", text)
+        for needle in ("diagram-wide", "diagram-narrow", "dg-key", "diagram-table"):
+            self.assertIn(needle, text)
+
+    def test_key_lists_exactly_the_kinds_present(self):
+        items = {"a": project(transports=transports("serial", "lan_tcp"))}
+        mdl = diagram.model(items, facts(hacs=True), "featured")
+        key = diagram.line_key(mdl)
+        words = re.findall(r"<span>([^<]*)</span>", key)
+        self.assertEqual(words, ["Serial", "LAN TCP", "Code delivery, unsigned"])
+        self.assertEqual(key.count("aria-hidden"), 3)
+        self.assertEqual(len(re.findall(r'class="edge edge-', key)), 3)
+        self.assertEqual(diagram.line_key(diagram.model({}, {}, "featured")), "")
+        all_words = re.findall(r"<span>([^<]*)</span>", diagram.line_key(full_model()))
+        self.assertEqual(len(all_words), len(KINDS))
+
+    def test_table_is_stacked_and_every_cell_has_a_data_label(self):
+        table = diagram.text_table(full_model())
+        self.assertIn('<table class="stack">', table)
+        body = table.split("<tbody>")[1]
+        cells = len(re.findall(r"<t[hd] ", body))
+        self.assertEqual(cells, len(re.findall(r"<t[hd] [^>]*data-label=", body)))
+        self.assertIn('<th scope="row" data-label="From">', body)
+
+
 class PageTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -269,7 +319,7 @@ class PageTest(unittest.TestCase):
             self.assertIn('class="diagram diagram-wide"', text, name)
             self.assertIn('class="diagram diagram-narrow"', text, name)
             self.assertIn('class="diagram-table"', text, name)
-            self.assertEqual(text.count("edge edge-serial"), 2, name)
+            self.assertEqual(text.count("edge edge-serial"), 3, name)  # wide, narrow, key
 
     def test_no_two_elements_on_a_page_share_an_id(self):
         for path in self.dist.rglob("*.html"):

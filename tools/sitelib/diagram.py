@@ -31,6 +31,13 @@ KIND_LABELS = {
     "hacs": "Code delivery (HACS)", "attested": "Code delivery (attested)",
 }  # fmt: skip
 DELIVERY_KINDS = ("hacs", "attested")
+KEY_ORDER = ("serial", "ble", "lan_tcp", "lan_udp", "cloud_https", "internal", "hacs", "attested")
+KEY_LABELS = {
+    "serial": "Serial", "ble": "Bluetooth LE", "lan_tcp": "LAN TCP", "lan_udp": "LAN UDP",
+    "cloud_https": "HTTPS to a vendor cloud", "internal": "Inside the host",
+    "hacs": "Code delivery, unsigned", "attested": "Code delivery, attested",
+}  # fmt: skip
+CAPTION = "The text version lists every connection."
 HACS_LABEL = "HACS: code, unsigned"
 ATTESTED_LABEL = "App image: attested"
 HACS_PATH = "hacs.json"
@@ -258,10 +265,15 @@ def place_narrow(mdl: Model) -> tuple[dict[str, Rect], list[tuple[float, float]]
     return rects, bands, int(y)
 
 
+def drawn_edges(mdl: Model) -> list[Edge]:
+    """Edges that are drawn: those whose two ends are different nodes."""
+    return [e for e in mdl["edges"] if e["src"] != e["dst"]]
+
+
 def slots(mdl: Model) -> dict[tuple[str, str], Slot]:
     """For each (edge id, node id) the position among the edges that touch that node."""
     touching: dict[str, list[str]] = {}
-    for edge in mdl["edges"]:
+    for edge in drawn_edges(mdl):
         for end in (edge["src"], edge["dst"]):
             touching.setdefault(end, []).append(edge["id"])
     return {
@@ -320,15 +332,21 @@ def edge_summary(edge: Edge) -> str:
     return f"{KIND_LABELS.get(edge['kind'], edge['kind'])}: {edge['label']}"
 
 
+def line_paths(kind: str, path: str, arrow: str = "") -> str:
+    """The line path of an edge group, plus the overlay path for the kinds that have one."""
+    inner = f'<path class="edge-line" d="{path}"{arrow}/>'
+    if kind in ("serial", "cloud_https"):
+        inner += f'<path class="edge-extra" d="{path}"/>'
+    return inner
+
+
 def edge_svg(variant: str, edge: Edge, points: list[float], limits: tuple[float, float]) -> str:
     x1, y1, x2, y2 = points
     path = f"M{fmt(x1)} {fmt(y1)}L{fmt(x2)} {fmt(y2)}"
     kind = esc(edge["kind"])
     delivery = edge["kind"] in DELIVERY_KINDS
     arrow = f' marker-end="url(#{variant}-arrow)"' if delivery else ""
-    inner = f'<title>{esc(edge_summary(edge))}</title><path class="edge-line" d="{path}"{arrow}/>'
-    if edge["kind"] in ("serial", "cloud_https"):
-        inner += f'<path class="edge-extra" d="{path}"/>'
+    inner = f"<title>{esc(edge_summary(edge))}</title>" + line_paths(edge["kind"], path, arrow)
     if delivery:
         mid_x = min(max((x1 + x2) / 2, limits[0]), limits[1])
         inner += text_el(
@@ -354,7 +372,7 @@ def edges_group(
 ) -> str:
     order = slots(mdl)
     parts = []
-    for edge in mdl["edges"]:
+    for edge in drawn_edges(mdl):
         src, dst = edge["src"], edge["dst"]
         points = endpoints(
             rects[src], rects[dst], order[(edge["id"], src)], order[(edge["id"], dst)]
@@ -431,14 +449,14 @@ def edge_row(edge: Edge, nodes: dict[str, Node]) -> str:
     note = "Not implied by the manifest" if edge["aux"] else ""
     return (
         "<tr>"
-        f'<th scope="row">{esc(src["label"])}</th>'
-        f"<td>{esc(dst['label'])}</td>"
-        f'<td class="edge-kind-{slug_class(edge["kind"])}">'
+        f'<th scope="row" data-label="From">{esc(src["label"])}</th>'
+        f'<td data-label="To">{esc(dst["label"])}</td>'
+        f'<td data-label="Kind" class="edge-kind-{slug_class(edge["kind"])}">'
         f"{esc(KIND_LABELS.get(edge['kind'], edge['kind']))}</td>"
-        f"<td>{esc(edge['label'])}</td>"
-        f"<td>{esc(far_zone)}</td>"
-        f"<td>{esc(', '.join(edge['projects']))}</td>"
-        f"<td>{esc(note)}</td></tr>"
+        f'<td data-label="Label">{esc(edge["label"])}</td>'
+        f'<td data-label="Far end in">{esc(far_zone)}</td>'
+        f'<td data-label="Projects">{esc(", ".join(edge["projects"]))}</td>'
+        f'<td data-label="Note">{esc(note)}</td></tr>'
     )
 
 
@@ -450,15 +468,33 @@ def text_table(mdl: Model) -> str:
         f'<th scope="col">{label}</th>'
         for label in ("From", "To", "Kind", "Label", "Far end in", "Projects", "Note")
     )
-    body = rows or '<tr><td colspan="7">No connections are declared.</td></tr>'
+    body = rows or '<tr><td colspan="7" data-label="Note">No connections are declared.</td></tr>'
     return (
         '<details class="diagram-table">\n<summary>Text version of the diagram</summary>\n'
-        "<table>\n<caption>Every connection in the diagram. The trust boundary lies between "
-        "the LAN and the vendor cloud.</caption>\n"
+        '<table class="stack">\n<caption>Every connection in the diagram. The trust boundary '
+        "lies between the LAN and the vendor cloud.</caption>\n"
         f"<thead><tr>{head}</tr></thead>\n<tbody>\n{body}\n</tbody>\n</table>\n</details>"
     )
 
 
+def line_key(mdl: Model) -> str:
+    """A list with one sample line and a word for each edge kind drawn in the diagram."""
+    present = {e["kind"] for e in drawn_edges(mdl)}
+    kinds = [k for k in KEY_ORDER if k in present]
+    if not kinds:
+        return ""
+    items = "\n".join(
+        f'<li><svg class="dg-key-sample" viewBox="0 0 32 8" aria-hidden="true" focusable="false">'
+        f'<g class="edge edge-{k}">{line_paths(k, "M1 4L31 4")}</g></svg>'
+        f"<span>{esc(KEY_LABELS[k])}</span></li>"
+        for k in kinds
+    )
+    return f'<ul class="dg-key">\n{items}\n</ul>'
+
+
 def diagram_html(mdl: Model) -> str:
-    """Both SVG variants and the text table, ready to embed."""
-    return "\n".join((render_svg(mdl, "wide"), render_svg(mdl, "narrow"), text_table(mdl)))
+    """Both SVG variants, a line key and the text table in one figure, ready to embed."""
+    parts = [render_svg(mdl, "wide"), render_svg(mdl, "narrow"), line_key(mdl), text_table(mdl)]
+    body = "\n".join(p for p in parts if p)
+    caption = f"<figcaption>{esc(CAPTION)}</figcaption>"
+    return f'<figure class="diagram-figure">\n{body}\n{caption}\n</figure>'
