@@ -223,12 +223,22 @@ def nav_html(path: str = "") -> str:
 
 
 def footer_html(ctx: Context) -> str:
-    repo = ctx.site["person"]["site_repo"]
-    handle = ctx.site["person"]["handle"]
-    source = link(f"https://github.com/{handle}/{repo}", "Site source")
+    person = ctx.site["person"]
+    repo, handle = person["site_repo"], person["handle"]
+    base = f"https://github.com/{handle}/{repo}"
+    items = [
+        f"Facts collected {esc(collected_date(ctx))} from public default branches",
+        '<a href="/method.html">Method</a>',
+        '<a href="/method.html#verify">Verify this site</a>',
+        '<a href="/facts.json">facts.json</a>',
+        '<a href="/SHA256SUMS">SHA256SUMS</a>',
+        link(f"{base}/attestations", "Attestations"),
+        link(base, "Site source"),
+    ]
+    meta = "\n".join(f"<li>{item}</li>" for item in items)
     return (
-        f"<p>Facts collected {esc(collected_date(ctx))} from public default branches.</p>\n"
-        f'<p><a href="/method.html">Method</a> <a href="/facts.json">facts.json</a> {source}</p>'
+        f'<p class="colophon"><strong>{esc(person["name"])}</strong>, {esc(person["role"])}</p>\n'
+        f'<ul class="meta">\n{meta}\n</ul>'
     )
 
 
@@ -612,8 +622,8 @@ def about_html(ctx: Context) -> str:
 
 
 def contact_html(ctx: Context) -> str:
-    items = "".join(f"<li>{item}</li>" for item in contact_links(ctx, same_as=False))
-    inner = f"<ul>{items}</ul>\n{PRINT_NOTE}"
+    links = " ".join(contact_links(ctx, same_as=False))
+    inner = f'<p class="actions">{links}</p>\n{PRINT_NOTE}'
     return section("contact", ctx.site_heading("contact", "Contact"), inner)
 
 

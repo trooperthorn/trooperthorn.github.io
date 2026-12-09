@@ -51,6 +51,10 @@ class TokenTest(unittest.TestCase):
 
 
 class MarkupTest(unittest.TestCase):
+    def test_attestations_path_allowed(self):
+        self.assertTrue(link_allowed("https://github.com/trooperthorn/trooperthorn.github.io/attestations"))
+        self.assertFalse(link_allowed("https://github.com/someoneelse/repo/attestations"))
+
     def test_escapes_script_and_quotes(self):
         html, _ = render('<script>alert("x")</script> it\'s')
         self.assertNotIn("<script", html)

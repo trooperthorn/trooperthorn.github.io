@@ -1881,5 +1881,61 @@ class OutputFolderTest(SiteCase):
         self.assertFalse(self.dist.exists())
 
 
+class FooterContactTest(SiteCase):
+    def footer(self) -> str:
+        self.build_ok()
+        index = self.read("index.html")
+        return index[index.index('<footer class="site-footer">'):index.index("</footer>")]
+
+    def test_contact_has_no_list_markup(self):
+        self.build_ok()
+        index = self.read("index.html")
+        contact = index.split('<section id="contact"')[1].split("</section>")[0]
+        self.assertNotIn("<ul", contact)
+        self.assertNotIn("<li", contact)
+        self.assertIn('<p class="actions">', contact)
+        self.assertIn("print-hide", contact)
+
+    def test_contact_links_keep_rel_me(self):
+        self.edit(
+            "content/site.toml",
+            "[contact]\n",
+            '[contact]\ngithub = "https://github.com/trooperthorn/"\n',
+        )
+        self.build_ok()
+        index = self.read("index.html")
+        contact = index.split('<section id="contact"')[1].split("</section>")[0]
+        self.assertEqual(contact.count('rel="me"'), 2)
+        self.assertNotIn("itemprop", contact)
+
+    def test_footer_links_verify_anchor_exists(self):
+        footer = self.footer()
+        self.assertIn('<a href="/method.html#verify">Verify this site</a>', footer)
+        self.assertIn('<section id="verify"', self.read("method.html"))
+
+    def test_footer_lists_sha256sums_and_attestations(self):
+        footer = self.footer()
+        site = self.load_site_person()
+        base = f"https://github.com/{site['handle']}/{site['site_repo']}"
+        self.assertIn('<a href="/SHA256SUMS">SHA256SUMS</a>', footer)
+        self.assertIn(f'<a href="{base}/attestations">Attestations</a>', footer)
+        self.assertIn(f'<a href="{base}">Site source</a>', footer)
+        self.assertIn('<p class="colophon"><strong>', footer)
+        self.assertEqual(footer.count('<ul class="meta">'), 1)
+
+    def test_footer_date_from_facts(self):
+        facts = self.load_facts()
+        facts["collected_at"] = "2031-02-03T04:05:06Z"
+        self.save_facts(facts)
+        line = "<li>Facts collected 2031-02-03 from public default branches</li>"
+        self.assertIn(line, self.footer())
+
+    def load_site_person(self) -> dict:
+        import tomllib
+
+        text = (self.root / "content" / "site.toml").read_text(encoding="utf-8")
+        return tomllib.loads(text)["person"]
+
+
 if __name__ == "__main__":
     unittest.main()

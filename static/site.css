@@ -156,6 +156,12 @@ main > section:first-child, main > article:first-child { border-top: 0; }
 main p, main ul, main ol { max-width: 68ch; }
 .site-footer { padding-top: 1.5rem; padding-bottom: 3rem; border-top: 1px solid var(--rule-strong); }
 .site-footer a { color: var(--muted); text-decoration: underline; }
+.site-footer p { margin: 0; }
+.site-footer .meta { max-width: none; }
+@media (min-width: 40rem) {
+  .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; }
+  .site-footer a { display: inline-block; padding-block: 0.5rem; }
+}
 .site-footer, th, dt, .meta, details summary { font-size: 0.8125rem; line-height: 1.4; font-stretch: 87.5%; color: var(--muted); }
 th { font-weight: 600; }
 

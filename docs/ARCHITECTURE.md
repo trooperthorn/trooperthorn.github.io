@@ -786,6 +786,9 @@ the summary does not carry:
   uses `all` shown projects. `Context` has no diagram field.
 - `static/site.css` defines the custom properties the `CONTRAST` rule reads and styles the
   page shell; later visual slices style the remaining components.
+- Footer layout: from 40rem `.site-footer` is a wrapping flex row (`justify-content:
+  space-between`, `gap: 0.5rem 2rem`) and its links are `inline-block` with
+  `padding-block: 0.5rem`; these rules extend the shell rules below.
 - Page shell: `.site-header` and `.site-footer` have `max-width: 68rem` and
   `margin-inline: max(2rem, (100% - 68rem) / 2)` (1.5rem under 64rem, 1rem under 40rem), so
   their rules line up with the section rules of `main` at every width. `body` has a 3px
@@ -906,8 +909,11 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   link, and the hero diagram; About (the Experience section: the D10 statement heading,
   an expertise list, paragraphs and the career record); Selected work (featured rows); five ranked
   enforced claims linking to `security.html`; How I build (the AI disclosure, word for
-  word); Contact (with the print note); footer ("Facts collected <date> from public default
-  branches", Method, facts.json, site source).
+  word); Contact (the links as one inline `<p class="actions">`, keeping `rel="me"`, with the
+  print note); footer (`<p class="colophon">` with the name and role, then `<ul class="meta">`:
+  "Facts collected <date> from public default branches", Method, "Verify this site"
+  (`/method.html#verify`), facts.json, SHA256SUMS, Attestations (the site repo's
+  `/attestations` page, through `link()`) and Site source).
   The career sentence is computed by `render.career_line`: the career entry with the
   earliest `from`, and the year of `facts.json` `collected_at` minus that year floored to
   a multiple of ten and spelled from a words table (ten to ninety), gives "More than
@@ -1176,7 +1182,7 @@ Implemented in `sitelib/diagram.py`:
   margins `15mm 16mm 16mm` and no size. Body is 9.5pt/1.38 Plex Sans, code 8.5pt Plex
   Mono, links black and not underlined.
   - The index prints as a resume: the nav, skip link, hero diagram, `#claims`,
-    `#how`, `#contact` and the second footer line are hidden; the hero,
+    `#how`, `#contact` and the footer `ul.meta` list are hidden; the hero,
     About (Experience) with career and the Work rows (`break-inside: avoid`) stay, in that
     order. The projects page prints normally. `.print-hide` is `display: none` in print; the contact section carries
     `<p class="note print-hide">` saying the page prints as a resume.

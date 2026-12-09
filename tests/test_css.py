@@ -474,6 +474,18 @@ class ShellCssTest(unittest.TestCase):
             )
             self.assertRegex(block, rf"main\s*\{{\s*padding-inline:\s*{gutter}")
 
+    def test_print_hides_footer_meta_list(self):
+        self.assertRegex(self.print_css, r"\.site-footer ul\.meta[^{}]*\{\s*display:\s*none")
+        self.assertNotIn(".site-footer p + p", self.print_css)
+
+    def test_footer_flex_at_40rem(self):
+        block = self.at("(min-width: 40rem)")
+        self.assertRegex(
+            block,
+            r"\.site-footer\s*\{[^}]*display:\s*flex[^}]*justify-content:\s*space-between",
+        )
+        self.assertRegex(block, r"\.site-footer a\s*\{[^}]*padding-block:\s*0\.5rem")
+
     def test_nav_targets_stay_44px(self):
         self.assertRegex(self.css, r"(?m)^nav a\s*\{[^}]*min-height:\s*2\.75rem")
 
