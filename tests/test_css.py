@@ -200,9 +200,20 @@ class SiteCssTest(unittest.TestCase):
         self.assertIn("font-weight: 600", body)
 
     def test_code_links_have_larger_underline_offset(self):
-        bodies = self._rule_bodies("a:has(> code), dl.evidence dd a")
-        self.assertEqual(len(bodies), 1)
-        self.assertIn("text-underline-offset: 0.32em", bodies[0])
+        for sel in ("a:has(> code)", "dl.evidence dd a"):
+            bodies = self._rule_bodies(sel)
+            self.assertEqual(len(bodies), 1, sel)
+            self.assertIn("text-underline-offset: 0.32em", bodies[0])
+
+    def test_legend_status_terms_stay_tag_sized(self):
+        css = assets._COMMENT.sub("", CSS)
+        dt = " ".join(self._rule_bodies("dl.legend dt"))
+        self.assertIn("align-self: start", dt)
+        self.assertIn("justify-self: start", dt)
+        # no rule on a legend dt may zero the tag's inline padding
+        for _sel, body in re.findall(r"([^{}]*dl\.legend dt[^{}]*)\{([^}]*)\}", css):
+            self.assertNotRegex(body, r"(?<![-\w])padding\s*:")
+            self.assertNotIn("padding-inline", body)
 
     def test_status_forced_colours_rules_remain(self):
         css = assets._COMMENT.sub("", CSS)
