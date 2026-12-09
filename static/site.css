@@ -169,6 +169,8 @@ th { font-weight: 600; }
 .hero-text > * { margin-block: 0 0.75rem; }
 .hero-text > h1 { margin-bottom: 0.25rem; }
 .hero .role { font-size: 1.0625rem; font-weight: 500; color: var(--ink); }
+.focus { font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); display: flex; flex-wrap: wrap; }
+.focus span + span::before { content: '\00B7'; margin-inline: 0.5rem; }
 .hero .pitch { font-size: 1rem; line-height: 1.5; max-width: 60ch; }
 .facts { list-style: none; margin: 0 0 0.75rem; padding: 0; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
 .facts > li { padding: 0.5rem 0; border-top: 1px solid var(--rule); }
@@ -182,6 +184,12 @@ a.button:hover, a.button:focus { background: var(--ink); color: var(--bg); }
 @media (min-width: 40rem) {
   .hero .role { font-size: 1.25rem; }
   .hero .pitch { font-size: 1.125rem; line-height: 1.55; }
+}
+
+@media (min-width: 64rem) {
+  .hero-text { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 3rem; align-items: start; }
+  .hero-text > :not(.facts) { grid-column: 1; }
+  .hero-text > .facts { grid-column: 2; grid-row: 1 / span 5; margin-top: 0.75rem; border-top: 2px solid var(--ink); }
 }
 
 .row { padding: 0.75rem 0; border-top: 1px solid var(--rule); }

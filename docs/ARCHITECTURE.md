@@ -95,6 +95,7 @@ role = "Senior Solutions Architect"
 site_url = "https://trooperthorn.github.io"
 site_repo = "trooperthorn.github.io"
 field = "identity and PKI"     # optional; the career line field (default: technology)
+focus = ["PKI", "Zero Trust"]  # optional; terms for the hero focus line (none: no line)
 
 [contact]
 linkedin = "__SET_ME__"        # deploy sentinel until Sean supplies it
@@ -741,7 +742,12 @@ the summary does not carry:
   page shell; later visual slices style the remaining components.
 - Home layout: `hero_html` wraps the heading, role, pitch, facts and actions in
   `div.hero-text` and `div.hero-diagram`; the diagram sits full width below the text at
-  every width (there is no two-track hero grid). The facts list
+  every width (there is no two-track hero grid on `.hero`). When `[person].focus` is set,
+  `p.focus` follows `p.role` with one `span` per term (a `headinglist`: each term is
+  validated like a heading, no em dash and no link, and it is scanned as prose for bare
+  numbers and sole-authorship wording); CSS draws a U+00B7 between terms. From 64rem
+  `.hero-text` (not `.hero`) is a two-column grid with the facts list in the right
+  column, and print.css sets `.hero-text` back to block. The facts list
   is a ruled key-figure list. Each featured row (`article.row`) carries `p.why`,
   `p.summary`, an optional `p.reaches` line and `ul.meta`; from 64rem the row is a grid
   with `ul.meta` as a 16rem rail of hairline-separated items, below it the items are inline

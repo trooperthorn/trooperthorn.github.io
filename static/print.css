@@ -63,6 +63,8 @@ main a[href^="mailto:"]::after { content: none; }
 .hero .role { font-size: 11pt; margin: 0 0 4pt; }
 .hero .pitch { font-size: 10pt; line-height: 1.38; margin: 0 0 4pt; }
 .hero { display: block; }
+.hero-text { display: block; }
+.focus { font-size: 9pt; margin: 0 0 4pt; }
 .facts { margin: 0 0 4pt; border-color: #000; }
 .facts > li { padding: 2pt 0; border-color: #000; }
 .facts .mark a::after { content: none; }

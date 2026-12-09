@@ -261,6 +261,24 @@ class SiteCssTest(unittest.TestCase):
         self.assertNotRegex(css, r"\.hero\s*\{[^}]*display:\s*grid")
         self.assertFalse([p for p, _b in media_blocks(css) if "80rem" in p])
 
+    def test_hero_text_grid_only_at_wide(self):
+        css = assets._COMMENT.sub("", CSS)
+        wide = [b for p, b in media_blocks(css) if "min-width: 64rem" in p and ".hero-text" in b]
+        self.assertEqual(len(wide), 1)
+        self.assertRegex(wide[0], r"\.hero-text\s*\{[^}]*display:\s*grid")
+        outside = css
+        for _p, body in media_blocks(css):
+            outside = outside.replace(body, "")
+        self.assertNotRegex(outside, r"\.hero-text\s*\{[^}]*(display:\s*grid|grid-template)")
+
+    def test_print_hero_text_block(self):
+        css = assets._COMMENT.sub("", PRINT)
+        self.assertRegex(css, r"\.hero-text\s*\{[^}]*display:\s*block")
+
+    def test_focus_separator_is_middle_dot(self):
+        css = assets._COMMENT.sub("", CSS)
+        self.assertRegex(css, r"\.focus span \+ span::before\s*\{[^}]*content:\s*'\\00B7'")
+
     def test_retired_svg_diagram_selectors_are_gone(self):
         css = assets._COMMENT.sub("", CSS)
         for pattern in (r"\.dg-", r"\.edge-", r"\.diagram-wide", r"\.diagram-narrow",

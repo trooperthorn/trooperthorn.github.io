@@ -108,6 +108,20 @@ class RuleFixtureTest(PreCase):
         lines = self.assert_only("SCHEMA")
         self.assertIn("em dash", lines[0])
 
+    def test_focus_terms_scanned_for_em_dash(self):
+        bad = 'focus = ["PKI \u2014 smart card"]\nsite_repo = "'
+        self.edit("content/site.toml", 'site_repo = "', bad)
+        lines = self.assert_only("SCHEMA")
+        self.assertIn("em dash", lines[0])
+        self.assertIn("person.focus[0]", lines[0])
+
+    def test_focus_terms_scanned_for_bare_numbers(self):
+        bad = 'focus = ["Ran 42 checks"]\nsite_repo = "'
+        self.edit("content/site.toml", 'site_repo = "', bad)
+        lines = self.assert_only("BARE-NUMBER")
+        self.assertIn("42", lines[0])
+        self.assertIn("person.focus[0]", lines[0])
+
     def test_malformed_token(self):
         self.edit(DEMO, "{n:ha_int_demo.tests.functions}", "{n:ha_int_demo.tests.functions }")
         lines = self.assert_only("TOKEN")

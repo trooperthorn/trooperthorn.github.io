@@ -367,10 +367,12 @@ def hero_html(ctx: Context) -> str:
         f'<div class="hero-diagram"><h2>{heading}</h2>\n'
         f'{diagram_html(ctx, "featured", top=3)}</div>'
     )
+    terms = "".join(f"<span>{esc(term)}</span>" for term in person.get("focus", []))
+    focus = f'<p class="focus">{terms}</p>\n' if terms else ""
     return (
         '<section class="hero" aria-labelledby="top">\n<div class="hero-text">\n'
         f'<h1 id="top">{esc(person["name"])}</h1>\n'
-        f'<p class="role">{esc(person["role"])}</p>\n<p class="pitch">{pitch}</p>\n'
+        f'<p class="role">{esc(person["role"])}</p>\n{focus}<p class="pitch">{pitch}</p>\n'
         f'<ul class="facts">{facts}</ul>\n'
         f'<p class="actions">{" ".join(contact_links(ctx))}</p>\n</div>\n{figure}\n</section>'
     )

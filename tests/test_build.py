@@ -813,6 +813,8 @@ class ContentTest(SiteCase):
 
 
 class HomeLayoutTest(SiteCase):
+    real_site = TitleTest.real_site
+
     def featured_row(self) -> str:
         index = self.read("index.html")
         return index.split('<article class="row">')[1].split("</article>")[0]
@@ -823,6 +825,40 @@ class HomeLayoutTest(SiteCase):
         self.assertRegex(index, r'<a class="button" href="https://www\.linkedin\.com/')
         self.assertIn('<div class="hero-text">', index)
         self.assertLess(index.index("hero-text"), index.index('class="hero-diagram"'))
+
+    FOCUS = 'focus = ["Alpha term", "Beta term"]\n'
+
+    def test_focus_line_follows_role(self):
+        self.edit("content/site.toml", 'site_repo = "trooperthorn.github.io"\n',
+                  'site_repo = "trooperthorn.github.io"\n' + self.FOCUS)
+        self.build_ok()
+        index = self.read("index.html")
+        focus = '<p class="focus"><span>Alpha term</span><span>Beta term</span></p>'
+        self.assertIn(focus, index)
+        role = index.index('<p class="role">')
+        self.assertLess(role, index.index(focus))
+        self.assertLess(index.index(focus), index.index('<p class="pitch">'))
+
+    def test_focus_line_absent_without_focus_key(self):
+        self.build_ok()
+        self.assertNotIn('class="focus"', self.read("index.html"))
+
+    def test_pitch_leads_with_identity(self):
+        pitch = self.real_site()["copy"]["pitch"]
+        self.assertTrue(pitch.startswith("I design identity and authentication systems"))
+
+    def test_pitch_names_all_five_sectors(self):
+        pitch = self.real_site()["copy"]["pitch"]
+        for sector in ("government agencies", "defense contractors", "financial services",
+                       "healthcare", "enterprise"):
+            self.assertIn(sector, pitch)
+
+    def test_about_does_not_repeat_army_rollout(self):
+        out = Path(self._tmp.name) / "real-dist"
+        self.assertEqual(run_build(REPO, "--out", str(out)), (0, []))
+        index = (out / "index.html").read_text(encoding="utf-8")
+        about = index.split('<section id="about"')[1].split("<p>")[1].split("</p>")[0]
+        self.assertNotIn("smart card PKI rollout", about)
 
     def test_index_has_one_h1_and_the_diagram_h2_inside_the_hero_diagram(self):
         self.build_ok()

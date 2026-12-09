@@ -32,7 +32,8 @@ LINK_RE = re.compile(r"\[[^\]]*\]\([^)]*\)")
 REPO_RE = re.compile(r"[A-Za-z0-9._-]+")
 DRIVE_RE = re.compile(r"^[A-Za-z]:")
 
-# A kind is a name ("str", "int", "bool", "strlist", "path", "pathlist", "rank", "heading"),
+# A kind is a name ("str", "int", "bool", "strlist", "path", "pathlist", "rank", "heading",
+# "headinglist"),
 # ("enum", set), ("table", spec) or ("tables", spec). A spec maps key to (kind, required).
 Spec = dict[str, tuple[Any, bool]]
 
@@ -115,6 +116,7 @@ SITE_SPEC: Spec = {
                 "site_url": ("str", True),
                 "site_repo": ("reponame", True),
                 "field": ("heading", False),
+                "focus": ("headinglist", False),
             },
         ),
         True,
@@ -216,7 +218,7 @@ def _check_value(value: Any, kind: Any, where: str) -> list[str]:
 
 
 def _check_list(value: Any, kind: str, where: str) -> list[str]:
-    item_kind = {"strlist": "str", "pathlist": "path"}[kind]
+    item_kind = {"strlist": "str", "pathlist": "path", "headinglist": "heading"}[kind]
     if not isinstance(value, list):
         return [f"{where} must be a list"]
     errors: list[str] = []
@@ -385,6 +387,7 @@ def _site_prose(site: Any) -> Iterator[tuple[str, str, str]]:
     person = site.get("person")
     if isinstance(person, dict):
         yield from _strings("content/site.toml", "person.field", person.get("field"))
+        yield from _strings("content/site.toml", "person.focus", person.get("focus"))
     for table in ("copy", "headings"):
         values = site.get(table)
         if isinstance(values, dict):
