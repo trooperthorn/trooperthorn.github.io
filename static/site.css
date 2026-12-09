@@ -151,6 +151,18 @@ th { font-weight: 600; }
 .status-advisory { color: var(--status-advisory); }
 .status-intent { color: var(--status-intent); }
 .status-unverified { color: var(--status-unverified); }
+.status::before { content: ''; display: inline-block; box-sizing: content-box; margin-right: .5em; vertical-align: -.02em; border: .125em solid currentColor; width: .5em; height: .5em; }
+.status > [aria-hidden] { display: none; }
+.status-enforced::before { width: 0; height: 0; border-width: .375em; }
+.status-best_effort::before { width: .25em; height: .5em; border-left-width: .375em; }
+.status-cosmetic::before { width: .5em; height: .5em; }
+.status-advisory::before { width: 0; height: 0; border-style: solid; border-width: 0 .4em .7em; border-color: transparent transparent currentColor; }
+.status-intent::before { width: .45em; height: .45em; transform: rotate(45deg); margin: 0 .6em 0 .15em; }
+.status-unverified::before { border-radius: 50%; }
+@media (forced-colors: active) {
+  .status::before { forced-color-adjust: none; border-color: CanvasText; }
+  .status-advisory::before { border-color: transparent transparent CanvasText; }
+}
 
 .row { padding: 0.75rem 0; border-top: 1px solid var(--rule); }
 .row h3 { margin: 0 0 0.25rem; }

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import build
 import check
-from sitelib import assets, htmlrules, promote
+from sitelib import assets, htmlrules, promote, render
 
 REPO = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "site_basic"
@@ -224,6 +224,22 @@ class ContentTest(SiteCase):
         self.assertIn("Unverified", page)
         threats = page.split('id="threat-models-h"')[1].split("</section>")[0]
         self.assertIn(">Threat model</a>", threats)
+
+    def test_status_html_uses_fallback_glyph_and_class_for_every_status(self):
+        glyphs = {"enforced": "■", "best_effort": "◧", "cosmetic": "□",
+                  "advisory": "▲", "intent": "◇", "unverified": "○"}
+        self.assertEqual(set(glyphs), set(render.STATUS_INFO))
+        for key, glyph in glyphs.items():
+            html = render.status_html(key)
+            self.assertIn(f'class="status status-{key}"', html)
+            self.assertIn(f'<span aria-hidden="true">{glyph}</span>', html)
+            self.assertNotIn("?", html)
+
+    def test_security_legend_terms_carry_status_classes(self):
+        self.build_ok()
+        legend = self.read("security.html").split('id="statuses-h"')[1].split("</section>")[0]
+        for key in render.STATUS_INFO:
+            self.assertIn(f'<dt class="status status-{key}">', legend)
 
     def test_security_page_without_threat_models_says_so(self):
         self.build_ok()

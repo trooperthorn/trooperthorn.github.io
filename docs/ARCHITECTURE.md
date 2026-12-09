@@ -798,7 +798,13 @@ Implemented in `sitelib/diagram.py`:
   hairline rules; one deep link colour; the trust-boundary red as the single
   sharp accent. Red is reserved for the trust boundary and no status uses it.
   Status colours each pair with a word and a shape so colour is never the only
-  signal. Theme follows `prefers-color-scheme`. `--rule` (row separators) and
+  signal. Each shape is a border-only `::before` on `.status` (no backgrounds, so it
+  prints and survives forced colours, where it takes `CanvasText`): enforced a filled
+  square, best_effort a half-filled square, cosmetic a hollow square, advisory a
+  filled triangle, intent a hollow diamond, unverified a hollow circle. The glyph
+  span inside `.status` is hidden when CSS applies and is the no-CSS fallback
+  (`STATUS_INFO` in `render.py`): ■ ◧ □ ▲ ◇ ○ in that order. The security legend
+  `<dt>` elements carry the same `status status-<key>` classes. Theme follows `prefers-color-scheme`. `--rule` (row separators) and
   `--surface` (code blocks) are intentionally not gated by CONTRAST; `--rule-strong`
   draws structural lines. The root font size steps from 100% to 106.25% at
   `min-width: 64rem`. `tests/test_css.py` pins every token and checks contrast on

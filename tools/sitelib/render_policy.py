@@ -36,8 +36,9 @@ AUTHORSHIP_ROWS = (
 
 def definitions_html() -> str:
     items = "".join(
-        f'<dt><span aria-hidden="true">{symbol}</span> {esc(label)}</dt><dd>{esc(text)}</dd>'
-        for label, symbol, text in STATUS_INFO.values()
+        f'<dt class="status status-{key}"><span aria-hidden="true">{symbol}</span> '
+        f"{esc(label)}</dt><dd>{esc(text)}</dd>"
+        for key, (label, symbol, text) in STATUS_INFO.items()
     )
     return section("statuses", "What each status means", f"<dl>{items}</dl>")
 

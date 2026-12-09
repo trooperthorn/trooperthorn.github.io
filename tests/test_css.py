@@ -52,6 +52,14 @@ class SiteCssTest(unittest.TestCase):
             if (prelude, body) != dark[0]:
                 self.assertNotIn(":root", body, prelude)
 
+    def test_status_marks_are_border_shapes_without_backgrounds(self):
+        css = assets._COMMENT.sub("", CSS)
+        for key in ("enforced", "best_effort", "cosmetic", "advisory", "intent", "unverified"):
+            self.assertRegex(css, rf"\.status-{key}::before\s*\{{", key)
+        self.assertRegex(css, r"\.status::before\s*\{")
+        for match in re.finditer(r"([^{}]*\.status[^{}]*)\{([^}]*)\}", css):
+            self.assertNotIn("background", match.group(2), match.group(1))
+
     def test_tokens_have_exact_values(self):
         for name, value in LIGHT.items():
             self.assertEqual(self.light.get(name), value, f"light --{name}")

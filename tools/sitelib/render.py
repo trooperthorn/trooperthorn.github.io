@@ -20,18 +20,18 @@ STATUS_INFO = {
         "Both resolve at the pinned commit.",
     ),
     "best_effort": (
-        "Best effort", "◐", "Enforced where the platform allows; not guaranteed.",
+        "Best effort", "◧", "Enforced where the platform allows; not guaranteed.",
     ),
     "cosmetic": (
-        "Cosmetic", "○",
+        "Cosmetic", "□",
         "Changes only what a UI renders; an API caller can bypass it.",
     ),
-    "advisory": ("Advisory", "△", "Produces findings for a person; never blocks."),
+    "advisory": ("Advisory", "▲", "Produces findings for a person; never blocks."),
     "intent": (
         "Intent", "◇", "Documented design or analysis that no code enforces.",
     ),
     "unverified": (
-        "Unverified", "?", "Implemented or claimed, but untested or not exercised in the "
+        "Unverified", "○", "Implemented or claimed, but untested or not exercised in the "
         "target environment.",
     ),
 }  # fmt: skip
