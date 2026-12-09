@@ -49,7 +49,7 @@ data/
   images/<repo>/<file>   reviewed screenshots copied by collect.py
 templates/               string.Template HTML skeletons
 static/
-  site.css  print.css  favicon.svg
+  site.css  print.css  favicon.svg   (favicon-192.png and apple-touch-icon.png are generated at build)
   fonts/                 self-hosted WOFF2, OFL.txt, LOCK (sha256 per file);
                          OFL.txt is skipped by the post-build text rules
 tools/
@@ -784,7 +784,12 @@ description, the indexing tag, Open Graph `og:title`, `og:description`, `og:url`
 `og:type`, `og:site_name` (the person's name), `og:locale` (`en_US`), stylesheets,
 a same-origin `<link rel="preload" as="font" type="font/woff2" crossorigin>` for
 `/static/fonts/IBMPlexSansVar-Roman-Latin1.woff2` (the body font; `crossorigin` is
-required for font preloads, and `font-src 'self'` covers it), favicon. The indexing tag is `<link rel="canonical">` on every page but the 404; its
+required for font preloads, and `font-src 'self'` covers it), then the icons: the SVG favicon,
+the 192 px PNG icon (`sizes` comes from `icons.FAVICON_SIZES`, not typed) and the
+`apple-touch-icon`. `tools/sitelib/icons.py` draws the `favicon.svg` rectangles with zlib,
+struct and crc32 at an integer scale into `dist/static/favicon-192.png` (12x) and
+`dist/static/apple-touch-icon.png` (180 px, the 10x mark centred on a brand-blue margin);
+`build.copy_assets` calls it and the bytes are deterministic. The indexing tag is `<link rel="canonical">` on every page but the 404; its
 href equals `og:url` and the sitemap `<loc>` (`render.page` builds both from
 `person.site_url` plus the page path). The 404 is rendered with `indexable=False`: it
 carries `<meta name="robots" content="noindex">` instead, has no canonical and no

@@ -16,7 +16,7 @@ from pathlib import Path
 from string import Template
 
 from check import load_facts
-from sitelib import content, render, render_policy, render_project
+from sitelib import content, icons, render, render_policy, render_project
 from sitelib.problems import Problem, format_problem
 from sitelib.promote import apply_promotions
 from sitelib.tokens import make_resolver
@@ -166,6 +166,7 @@ def copy_images(ctx: render.Context, root: Path, out: Path) -> None:
 def copy_assets(ctx: render.Context, root: Path, out: Path) -> None:
     if (root / "static").is_dir():
         copy_tree(root / "static", out / "static")
+    icons.write_icons(out)
     copy_images(ctx, root, out)
     copy_file(root / "data" / "facts.json", out / "facts.json")
     write_text(out / NOJEKYLL, "")

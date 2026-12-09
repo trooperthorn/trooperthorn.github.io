@@ -15,7 +15,7 @@ from pathlib import Path
 
 import build
 import check
-from sitelib import assets, htmlrules, promote, render
+from sitelib import assets, htmlrules, icons, promote, render
 
 REPO = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "site_basic"
@@ -33,6 +33,8 @@ EXPECTED_FILES = {
     "robots.txt",
     "security.html",
     "sitemap.xml",
+    "static/apple-touch-icon.png",
+    "static/favicon-192.png",
     "static/favicon.svg",
     "static/fonts/IBMPlexMono-Regular-Latin1.woff2",
     "static/fonts/IBMPlexSansVar-Roman-Latin1.woff2",
@@ -195,8 +197,24 @@ class OutputTest(SiteCase):
                 "title:", "meta:description", "link:canonical", "meta:og:title",
                 "meta:og:description", "meta:og:url", "meta:og:type", "meta:og:site_name",
                 "meta:og:locale", "link:stylesheet", "link:stylesheet", "link:preload", "link:icon",
+                "link:icon", "link:apple-touch-icon",
             ],
         )  # fmt: skip
+
+    def test_icon_links_resolve_and_sizes_match_generated_width(self):
+        self.build_ok()
+        page = htmlrules.parse_page(self.read("index.html"))
+        links = {a.get("href"): a for tag, a in page.head_tags if tag == "link"}
+        png = links["/static/favicon-192.png"]
+        self.assertEqual(png["type"], "image/png")
+        self.assertEqual(png["sizes"], icons.FAVICON_SIZES)
+        self.assertIn("apple-touch-icon", links["/static/apple-touch-icon.png"]["rel"])
+        for href in links:
+            if href.endswith(".png"):
+                self.assertTrue((self.dist / href.lstrip("/")).is_file(), href)
+        header = (self.dist / "static" / "favicon-192.png").read_bytes()[16:20]
+        width = int.from_bytes(header, "big")
+        self.assertEqual(png["sizes"], f"{width}x{width}")
 
     def test_color_scheme_meta_after_referrer(self):
         self.build_ok()

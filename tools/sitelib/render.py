@@ -7,7 +7,7 @@ from string import Template
 from typing import Any
 from urllib.parse import quote
 
-from sitelib import content, diagram, markup
+from sitelib import content, diagram, icons, markup
 from sitelib.problems import Problem
 from sitelib.tokens import Resolver
 
@@ -257,6 +257,7 @@ def page(
         indexing=indexing,
         og_url=og_url,
         og_type="website",
+        icon_sizes=icons.FAVICON_SIZES,
         name=esc(person["name"]),
         nav=nav_html(path),
         body=body,
