@@ -1,5 +1,6 @@
-# CI lint only. The site itself has no dependencies. Hash is the manylinux x86_64 wheel
-# that ubuntu-latest installs; pip runs with --require-hashes --only-binary :all:.
+# CI lint only. The site itself has no dependencies. One hash per published ruff wheel
+# (Dependabot lists them all); pip runs with --require-hashes --only-binary :all:, so it
+# installs only a wheel whose hash is listed here.
 ruff==0.17.6 \
     --hash=sha256:0692088e6b33455572fb18465e891b443f196e98dc1986825685c77ff6f4c5ac \
     --hash=sha256:084d9c8f5ec718e7eba007dba339e7cb4f7571d2f267558ae080bf428fb6a69b \
