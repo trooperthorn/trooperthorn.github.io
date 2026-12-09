@@ -622,7 +622,7 @@ Gate source files build their search patterns from escapes (for example
 `"\u2014"`, model names assembled from parts) so that `check.py` and its tests do
 not trip the repository-wide rules on themselves. `tests/fixtures/` and
 `static/fonts/OFL.txt` are exempt from content rules; the post-build text rules
-(and the ENCODING check) skip exactly `static/fonts/OFL.txt` under the scanned `dist/`.
+(and the ENCODING check) skip exactly `static/fonts/OFL.txt` relative to each scanned folder (`dist/`, and `content/`, where no such file exists).
 
 ### `tools/build.py`
 
