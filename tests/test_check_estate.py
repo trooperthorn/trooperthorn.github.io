@@ -3,6 +3,7 @@
 import contextlib
 import hashlib
 import io
+import tomllib
 import unittest
 from datetime import UTC, datetime
 from pathlib import Path
@@ -17,6 +18,7 @@ FONT_SHA = hashlib.sha256(FONT).hexdigest()
 CSS = "static/site.css"
 SERIAL_EDGE = '[[transports]]\nkind = "serial"\nto = "Demo panel"\nlabel = "RS-232"\n\n'
 CLOUD_EDGE = '[[transports]]\nkind = "cloud_https"\nto = "Vendor API"\naux = true\n'
+REPO_ROOT = Path(__file__).resolve().parent.parent
 BLE_EDGE = '[[transports]]\nkind = "ble"\nto = "Beacon"\n\n'
 
 
@@ -354,6 +356,33 @@ class SelfExcludedTest(EstateCase):
     def test_site_repo_with_other_reason_fails(self):
         self.exclude("trooperthorn.github.io", "scaffold")
         self.assert_only("COMPLETE")
+
+    def test_self_entry_for_published_site_repo_passes(self):
+        self.edit_facts(lambda f: f["public_repos"].append("trooperthorn.github.io"))
+        self.exclude("trooperthorn.github.io", "self")
+        self.assertEqual(run(self.root), (0, []))
+
+    def test_published_site_repo_without_entry_fails(self):
+        self.edit_facts(lambda f: f["public_repos"].append("trooperthorn.github.io"))
+        lines = self.assert_only("COMPLETE")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("trooperthorn.github.io", lines[0])
+
+
+class RealExcludedTest(unittest.TestCase):
+    """The real exclusion file classifies the site's own repository before a refresh sees it."""
+
+    def load(self, name: str) -> dict:
+        return tomllib.loads((REPO_ROOT / "content" / name).read_text(encoding="utf-8"))
+
+    def test_real_site_repo_is_excluded_as_self(self):
+        repo = self.load("site.toml")["person"]["site_repo"]
+        reasons = [e.get("reason") for e in self.load("excluded.toml")["repo"] if e["name"] == repo]
+        self.assertEqual(reasons, ["self"])
+
+    def test_real_excluded_file_stays_sorted_ignoring_case(self):
+        names = [e["name"] for e in self.load("excluded.toml")["repo"]]
+        self.assertEqual(names, sorted(names, key=str.casefold))
 
 
 if __name__ == "__main__":

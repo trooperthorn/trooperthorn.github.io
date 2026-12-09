@@ -208,6 +208,11 @@ reason = "non-ha"
 name = "trooperthorn-hacs"
 reason = "scaffold"
 
+# This site's own repository; the site does not list itself as a project.
+[[repo]]
+name = "trooperthorn.github.io"
+reason = "self"
+
 # Copy of the digiKam photo manager source with upstream history only and no
 # GitHub fork link.
 [[repo]]
