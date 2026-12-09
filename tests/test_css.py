@@ -55,6 +55,12 @@ class PrintCssTest(unittest.TestCase):
         }
         self.assertEqual(found, expected)
 
+    def test_print_color_scheme_light(self):
+        css = assets._COMMENT.sub("", PRINT)
+        roots = re.findall(r":root\s*\{([^}]*)\}", css)
+        self.assertEqual(len(roots), 1)
+        self.assertRegex(roots[0], r"(?m)^\s*color-scheme:\s*light\s*;")
+
     def test_home_hide_rule_is_scoped_to_the_home_page(self):
         css = assets._COMMENT.sub("", PRINT)
         for match in re.finditer(r"([^{}]*)\{([^}]*display:\s*none[^}]*)\}", css):
@@ -113,6 +119,12 @@ class SiteCssTest(unittest.TestCase):
             if any(re.search(selector_pattern, s) for s in selectors):
                 found.append((match.group(1).strip(), match.group(2)))
         return found
+
+    def test_root_declares_color_scheme(self):
+        css = assets._COMMENT.sub("", CSS)
+        light, dark = assets._split_dark(css)
+        self.assertRegex(light, r":root\s*\{[^}]*color-scheme:\s*light dark\s*;")
+        self.assertNotIn("color-scheme", dark or "")
 
     def test_claim_list_edges_have_no_extra_strong_rules(self):
         for selector, body in self.rules(r"\.claims.*:(first|last)-child"):

@@ -245,6 +245,18 @@ class NoScriptTest(PostCase):
         self.add_body('<script src="/static/a.js"></script>')
         self.assert_only("NO-SCRIPT")
 
+    def test_same_origin_font_preload_passes_no_script(self):
+        font = self.root / "dist" / "static" / "fonts" / "a.woff2"
+        font.parent.mkdir(parents=True)
+        font.write_bytes(b"wOF2")
+        link = (
+            '<link rel="preload" href="/static/fonts/a.woff2" as="font" type="font/woff2"'
+            " crossorigin>\n"
+        )
+        sheet = '<link rel="stylesheet" href="/static/site.css">\n'
+        self.edit(INDEX, sheet, sheet + link)
+        self.assertEqual(run(self.root, "--strict"), (0, []))
+
     def test_style_attribute(self):
         self.add_body('<p style="color: red">x</p>')
         self.assert_only("NO-SCRIPT")

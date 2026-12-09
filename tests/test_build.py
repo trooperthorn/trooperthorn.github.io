@@ -190,12 +190,53 @@ class OutputTest(SiteCase):
         self.assertEqual(
             keys,
             [
-                "meta:charset", "meta:Content-Security-Policy", "meta:referrer", "meta:viewport",
+                "meta:charset", "meta:Content-Security-Policy", "meta:referrer",
+                "meta:color-scheme", "meta:viewport",
                 "title:", "meta:description", "link:canonical", "meta:og:title",
                 "meta:og:description", "meta:og:url", "meta:og:type", "meta:og:site_name",
-                "meta:og:locale", "link:stylesheet", "link:stylesheet", "link:icon",
+                "meta:og:locale", "link:stylesheet", "link:stylesheet", "link:preload", "link:icon",
             ],
         )  # fmt: skip
+
+    def test_color_scheme_meta_after_referrer(self):
+        self.build_ok()
+        for path in self.html_files():
+            rel = path.relative_to(self.dist).as_posix()
+            tags = self.head_of(rel)
+            names = [attrs.get("name") for tag, attrs in tags if tag == "meta"]
+            self.assertEqual(names.count("color-scheme"), 1, rel)
+            self.assertEqual(
+                names.index("color-scheme"), names.index("referrer") + 1, rel
+            )
+            self.assertEqual(
+                self.head_value(tags, "meta", "name", "color-scheme", "content"),
+                "light dark",
+                rel,
+            )
+
+    def preloads(self, rel: str) -> list[dict]:
+        return [a for tag, a in self.head_of(rel) if tag == "link" and a.get("rel") == "preload"]
+
+    def test_font_preload_is_same_origin_with_crossorigin(self):
+        self.build_ok()
+        for path in self.html_files():
+            rel = path.relative_to(self.dist).as_posix()
+            found = self.preloads(rel)
+            self.assertEqual(len(found), 1, rel)
+            attrs = found[0]
+            self.assertEqual(attrs["href"], "/static/fonts/IBMPlexSansVar-Roman-Latin1.woff2")
+            self.assertEqual(attrs["as"], "font")
+            self.assertEqual(attrs["type"], "font/woff2")
+            self.assertIn("crossorigin", attrs)
+            self.assertTrue(attrs["href"].startswith("/") and not attrs["href"].startswith("//"))
+
+    def test_preload_points_at_a_locked_font(self):
+        self.build_ok()
+        href = self.preloads("index.html")[0]["href"]
+        name = href.rsplit("/", 1)[1]
+        self.assertTrue((self.dist / href.lstrip("/")).is_file())
+        lock = (REPO / "static" / "fonts" / "LOCK").read_text(encoding="utf-8")
+        self.assertIn(name, [line.split()[-1] for line in lock.splitlines() if line.strip()])
 
     def head_of(self, rel: str) -> list:
         return htmlrules.parse_page(self.read(rel)).head_tags

@@ -35,6 +35,7 @@
    or tint, so they need no contrast ratio of their own. Red (--boundary) is
    reserved for the trust boundary and no status uses it. */
 :root {
+  color-scheme: light dark;
   --sans: "IBM Plex Sans", "Plex Sans Fallback", system-ui, "Segoe UI", Roboto, sans-serif;
   --mono: "IBM Plex Mono", "Plex Mono Fallback", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
   --bg: #ffffff;

@@ -776,10 +776,15 @@ Every page `<head>` begins with:
 ```
 
 (`charset` must come first per the HTML specification; the CSP rule checks the
-CSP and referrer tags are the first two after it.) Then viewport, title, meta
+CSP and referrer tags are the first two after it.) Then `<meta name="color-scheme"
+content="light dark">` (paired with `color-scheme: light dark` in the light `:root`
+block of `site.css`, and `color-scheme: light` in the single `:root` block of
+`print.css`), viewport, title, meta
 description, the indexing tag, Open Graph `og:title`, `og:description`, `og:url`,
 `og:type`, `og:site_name` (the person's name), `og:locale` (`en_US`), stylesheets,
-favicon. The indexing tag is `<link rel="canonical">` on every page but the 404; its
+a same-origin `<link rel="preload" as="font" type="font/woff2" crossorigin>` for
+`/static/fonts/IBMPlexSansVar-Roman-Latin1.woff2` (the body font; `crossorigin` is
+required for font preloads, and `font-src 'self'` covers it), favicon. The indexing tag is `<link rel="canonical">` on every page but the 404; its
 href equals `og:url` and the sitemap `<loc>` (`render.page` builds both from
 `person.site_url` plus the page path). The 404 is rendered with `indexable=False`: it
 carries `<meta name="robots" content="noindex">` instead, has no canonical and no

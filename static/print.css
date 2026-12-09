@@ -4,6 +4,7 @@
    mode still prints black on white. Every status colour is black: the mark shapes and
    words carry the status on paper. */
 :root {
+  color-scheme: light;
   --bg: #ffffff;
   --ink: #141414;
   --muted: #5c5c5c;
