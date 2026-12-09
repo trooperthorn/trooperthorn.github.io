@@ -708,8 +708,12 @@ the summary does not carry:
   `built` or `known_limits`, is skipped and reported as a `PROMOTE` problem.
 - Pages: featured projects get `projects/<slug>.html`; table and footnote projects appear
   only in the index. The everything-else table is one table per group with `data-label`
-  attributes on cells and the CSS class `stack`, which stacks rows as definition-like
-  blocks under 40rem. The controls matrix cells hold an `aria-hidden` symbol plus a
+  attributes on cells and the CSS classes `stack index-table`: `stack` stacks rows as definition-like
+  blocks under 40rem, and `index-table` (emitted by `group_table`, so it follows the tables to
+  any page) gives the Details column a fixed 11rem width with `overflow-wrap: break-word` from
+  40.0625rem up. The diagram's text table uses `stack` alone and is untouched. Project page
+  headers (`main > header.project-head`) carry top padding (more at 64rem; 0 0 4pt in print) and a
+  mono uppercase crumb whose link is an inline-block with block padding for tap size. The controls matrix cells hold an `aria-hidden` symbol plus a
   `visually-hidden` word. The threat-model index lists `docs` entries whose label contains
   "threat model". With `ai.disclosure = "off"` the How I build section, the authorship
   totals and the per-project authorship line are omitted.
@@ -932,7 +936,9 @@ Implemented in `sitelib/diagram.py`:
   connector per side panel is drawn by a pseudo-element across the gap toward the host
   (devices and LAN 2px `--muted`; the cloud connector crosses the boundary to the LAN as
   5px double `--ink`), and the boundary is a vertical 2px dashed `--boundary` line with
-  its label set vertically.
+  its label set vertically and offset 3.5rem from the top so the cloud connector (2.5rem down)
+  does not strike through it. Project name lists (`pd-users`, `pd-names`) use a 0.5rem row gap and
+  inline-block links with block padding for tap spacing.
 - Forced colours: line samples, connectors and the boundary set `forced-color-adjust:
   none` and `CanvasText` borders. The home hero shows the diagram full width; the
   security page uses the full main width.

@@ -76,6 +76,7 @@ h2 { font-size: 12pt; margin: 0 0 4pt; }
 
 /* Project and security pages: one column, rails inline, evidence in full. */
 .project-head { display: block; }
+main > header.project-head { padding: 0 0 4pt; }
 dl.scope, dl.spec, dl.legend {
   display: block; margin: 4pt 0 0; border-color: #000;
 }

@@ -209,7 +209,7 @@ class ContentTest(SiteCase):
     def test_table_project_is_in_a_stacked_group_table_with_labels(self):
         self.build_ok()
         index = self.read("index.html")
-        self.assertIn('<table class="stack">', index)
+        self.assertIn('<table class="stack index-table">', index)
         self.assertIn("<caption>Forks</caption>", index)
         self.assertIn('data-label="What it does"', index)
         self.assertIn("Demo Fork", index)

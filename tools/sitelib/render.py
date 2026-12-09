@@ -388,7 +388,8 @@ def table_row(ctx: Context, slug: str, project: Project) -> str:
 def group_table(ctx: Context, title: str, rows: list[tuple[str, Project]]) -> str:
     body = "\n".join(table_row(ctx, s, p) for s, p in rows)
     return (
-        f'<table class="stack">\n<caption>{esc(title)}</caption>\n<thead><tr><th scope="col">'
+        f'<table class="stack index-table">\n<caption>{esc(title)}</caption>\n'
+        '<thead><tr><th scope="col">'
         'Project</th><th scope="col">What it does</th><th scope="col">Details</th></tr></thead>\n'
         f"<tbody>\n{body}\n</tbody>\n</table>"
     )

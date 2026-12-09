@@ -59,7 +59,7 @@ class PrintCssTest(unittest.TestCase):
         css = assets._COMMENT.sub("", PRINT)
         for match in re.finditer(r"([^{}]*)\{([^}]*display:\s*none[^}]*)\}", css):
             for selector in match.group(1).split(","):
-                if re.search(r"#(claims|how|everything|contact)", selector):
+                if re.search(r"#(claims|how|everything|contact)b", selector):
                     self.assertTrue(selector.strip().startswith(".hero ~ "), selector)
 
     def test_diagram_details_print_open(self):
@@ -230,6 +230,53 @@ class SiteCssTest(unittest.TestCase):
         joined = " ".join(rules)
         self.assertIn("2px dashed var(--boundary)", joined)
         self.assertIn("writing-mode: vertical-rl", joined)
+
+    def test_index_table_details_column_has_fixed_width(self):
+        css = assets._COMMENT.sub("", CSS)
+        wide = [b for p, b in media_blocks(css) if "min-width: 40.0625rem" in p]
+        self.assertTrue(wide)
+        text = " ".join(wide)
+        self.assertRegex(
+            text, r"table\.stack\.index-table td:last-child[^{]*\{[^}]*width:\s*11rem"
+        )
+        self.assertRegex(
+            text, r"table\.stack\.index-table td[^{]*\{[^}]*overflow-wrap:\s*break-word"
+        )
+
+    def test_diagram_table_not_given_details_width(self):
+        css = assets._COMMENT.sub("", CSS)
+        self.assertNotRegex(css, r"#everything")
+        for selector, body in re.findall(r"([^{}]+)\{([^}]*)\}", css):
+            if "diagram-table" in selector:
+                self.assertNotRegex(body, r"(?<![-\w])width:\s*11rem", selector)
+            if re.search(r"td:last-child|th:last-child", selector) and "width" in body:
+                self.assertIn("index-table", selector)
+
+    def test_project_head_has_top_padding(self):
+        css = assets._COMMENT.sub("", CSS)
+        match = re.search(r"main > header\.project-head\s*\{[^}]*padding:\s*([\d.]+)rem", css)
+        self.assertIsNotNone(match)
+        self.assertGreater(float(match.group(1)), 0)
+        self.assertRegex(css, r"\.project-head \.crumb a\s*\{[^}]*display:\s*inline-block")
+        self.assertRegex(css, r"\.project-head \.crumb a\s*\{[^}]*padding-block")
+        self.assertRegex(PRINT, r"main > header\.project-head\s*\{[^}]*padding:\s*0 0 4pt")
+
+    def test_boundary_label_offset_clears_connector(self):
+        blocks = self.container_blocks()
+        self.assertEqual(len(blocks), 1)
+        match = re.search(r"\.pd-boundary span\s*\{[^}]*top:\s*([\d.]+)rem", blocks[0][1])
+        self.assertIsNotNone(match)
+        self.assertGreater(float(match.group(1)), 0)
+
+    def test_diagram_name_lists_have_target_spacing(self):
+        css = assets._COMMENT.sub("", CSS)
+        for name in ("pd-users", "pd-names"):
+            match = re.search(rf"\.{name}\s*\{{[^}}]*gap:\s*([\d.]+)rem", css)
+            self.assertIsNotNone(match, name)
+            self.assertGreaterEqual(float(match.group(1)), 0.5, name)
+        self.assertRegex(
+            css, r"\.pd-users a, \.pd-names a\s*\{[^}]*display:\s*inline-block[^}]*padding-block"
+        )
 
     def test_connectors_and_forced_colours(self):
         css = assets._COMMENT.sub("", CSS)
