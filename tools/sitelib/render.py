@@ -555,14 +555,42 @@ def everything_html(ctx: Context) -> str:
     )
 
 
+def join_words(items: list[str]) -> str:
+    """Join items as a readable English list: 'a', 'a and b', 'a, b and c'."""
+    if len(items) < 2:
+        return "".join(items)
+    return f"{', '.join(items[:-1])} and {items[-1]}"
+
+
+EXPERTISE_ROWS = (("domains", "Domains"), ("frameworks", "Frameworks"), ("sectors", "Sectors"))
+
+
+def expertise_html(site: dict[str, Any]) -> str:
+    """The optional [expertise] table as a spec list; empty when nothing is set."""
+    table = site.get("expertise") or {}
+    rows = []
+    for key, label in EXPERTISE_ROWS:
+        items = [esc(item) for item in table.get(key) or []]
+        if items:
+            rows.append(f"<dt>{label}</dt><dd>{'; '.join(items)}</dd>")
+    talks = [esc(item) for item in table.get("talks") or []]
+    if talks:
+        sentence = f"I have given talks and presentations on {join_words(talks)}."
+        rows.append(f"<dt>Talks</dt><dd>{sentence} {MARK_LINK}</dd>")
+    if not rows:
+        return ""
+    return f'<dl class="expertise spec">{"".join(rows)}</dl>'
+
+
 def career_html(site: dict[str, Any]) -> str:
     items = []
     for entry in site.get("career", []):
         end = esc(entry["to"]) if "to" in entry else "present"
-        note = f" {esc(entry['note'])}" if entry.get("note") else ""
+        note = f"{esc(entry['note'])} " if entry.get("note") else ""
         items.append(
-            f"<li>{esc(entry['role'])}, {esc(entry['org'])}, {esc(entry['from'])} to {end}."
-            f'{note} <span class="mark">(self-reported)</span></li>'
+            f'<li><p class="years num">{esc(entry["from"])} to {end}</p>'
+            f'<div><p class="post"><strong>{esc(entry["role"])}</strong>, {esc(entry["org"])}</p>'
+            f'<p>{note}<span class="mark">(self-reported)</span></p></div></li>'
         )
     if not items:
         return ""
@@ -570,7 +598,7 @@ def career_html(site: dict[str, Any]) -> str:
         '<p class="note" id="self-reported">Career entries are self-reported: they come from me, '
         "not from the repositories, so nothing on this site checks them.</p>"
     )
-    return f'<ul class="career">{"".join(items)}</ul>\n{explainer}'
+    return f'<ol class="record">{"".join(items)}</ol>\n{explainer}'
 
 
 def about_html(ctx: Context) -> str:
@@ -578,7 +606,8 @@ def about_html(ctx: Context) -> str:
         f"<p>{ctx.prose(text, 'content/site.toml')}</p>" for text in ctx.site["copy"]["about"]
     )
     heading = ctx.site_heading("about", "About")
-    return section("about", heading, paragraphs + "\n" + career_html(ctx.site))
+    parts = [expertise_html(ctx.site), paragraphs, career_html(ctx.site)]
+    return section("about", heading, "\n".join(part for part in parts if part))
 
 
 def contact_html(ctx: Context) -> str:

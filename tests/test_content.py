@@ -283,6 +283,38 @@ class HeadingsSchemaTest(ContentCase):
                 self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
                 self.assertIn("verification.google", problems[0].message)
 
+    def add_expertise(self, body: str) -> None:
+        path = self.root / "content" / "site.toml"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text + "\n[expertise]\n" + body, encoding="utf-8", newline="\n")
+
+    def test_expertise_lists_are_strlists(self):
+        self.add_expertise('domains = ["PKI design"]\ntalks = ["Zero Trust"]\n')
+        data, problems = load_content(self.root)
+        self.assertEqual(problems, [])
+        self.assertEqual(data["site"]["expertise"]["domains"], ["PKI design"])
+        for bad in ('"PKI design"', "[1, 2]"):
+            with self.subTest(bad=bad):
+                self.setUp()
+                self.add_expertise(f"sectors = {bad}\n")
+                _, problems = load_content(self.root)
+                self.assertTrue(problems)
+                for problem in problems:
+                    self.assertEqual(problem.rule, "SCHEMA")
+                    self.assertIn("expertise.sectors", problem.message)
+
+    def test_expertise_unknown_key_rejected(self):
+        self.add_expertise('certifications = ["x"]\n')
+        _, problems = load_content(self.root)
+        self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
+        self.assertIn("expertise", problems[0].message)
+        self.assertIn("certifications", problems[0].message)
+
+    def test_expertise_optional(self):
+        data, problems = load_content(self.root)
+        self.assertEqual(problems, [])
+        self.assertNotIn("expertise", data["site"])
+
     def test_contact_github_without_trailing_slash_is_a_schema_problem(self):
         self.edit(
             "content/site.toml",

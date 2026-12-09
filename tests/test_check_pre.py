@@ -61,6 +61,20 @@ class BaseTest(PreCase):
         self.edit("content/site.toml", 'note = "Self-reported."', 'note = "Ran 450 servers."')
         self.assertEqual(run(self.root), (0, []))
 
+    def add_expertise(self, item: str) -> None:
+        path = self.root / "content" / "site.toml"
+        text = path.read_text(encoding="utf-8")
+        body = f'\n[expertise]\nframeworks = ["{item}"]\n'
+        path.write_text(text + body, encoding="utf-8", newline="\n")
+
+    def test_expertise_scanned_for_em_dash_and_bare_numbers(self):
+        self.add_expertise("NIST SP 800-53")
+        self.assertEqual(run(self.root), (0, []))
+        self.setUp()
+        self.add_expertise("42 tools")
+        lines = self.assert_only("BARE-NUMBER")
+        self.assertIn("expertise.frameworks[0]", lines[0])
+
     def test_verification_token_with_digits_is_not_a_bare_number(self):
         path = self.root / "content" / "site.toml"
         text = path.read_text(encoding="utf-8")

@@ -423,3 +423,13 @@ class SiteCssTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RecordCssTest(unittest.TestCase):
+    def test_record_list_has_no_bullets(self):
+        css = assets._COMMENT.sub("", CSS)
+        self.assertRegex(css, r"ol\.record\s*\{[^}]*list-style:\s*none[^}]*padding:\s*0")
+
+    def test_print_record_entries_do_not_break(self):
+        css = assets._COMMENT.sub("", PRINT)
+        self.assertRegex(css, r"ol\.record\s*>\s*li\s*\{[^}]*break-inside:\s*avoid")

@@ -89,6 +89,9 @@ dl.scope, dl.spec, dl.legend {
 dl.scope dt, dl.spec dt { padding: 2pt 0 0; border: 0; font-weight: 600; }
 dl.legend dt { margin: 2pt 0 0; }
 dl.scope dd, dl.spec dd, dl.legend dd { padding: 0 0 2pt; font-size: 9.5pt; }
+ol.record { border-color: #000; }
+ol.record > li { break-inside: avoid; border-color: #000; }
+.expertise .mark a::after { content: none; }
 .claims, .claims > li { border-color: #000; }
 .claims > li, .claims > li.claim { display: block; padding: 4pt 0; break-inside: avoid; }
 .claims > li.claim { padding-left: 0; }

@@ -43,6 +43,12 @@ everything = "Every other shown project is listed by kind with what it does"
 about = "I design identity, PKI and certificate authentication for government, defense and regulated industries"
 contact = "You can reach me by email, on LinkedIn or on GitHub"
 
+[expertise]
+domains = ["Identity and access management", "PKI design", "Smart card and certificate authentication", "Authentication and authorization frameworks", "Zero Trust and security architecture", "Defensive architecture"]
+frameworks = ["NIST SP 800-53", "Common Criteria", "DISA requirements"]
+sectors = ["Government agencies", "Defense contractors", "Financial services", "Healthcare", "Enterprise"]
+talks = ["Zero Trust", "cybersecurity", "identity and access management", "security architecture", "incident response"]
+
 [[career]]
 role = "Senior Solutions Architect"
 org = "Enterprise security and identity solutions"
@@ -54,4 +60,4 @@ role = "IT operations"
 org = "US Army"
 from = 2003
 to = 2010
-note = "Including two deployments. Led a smart card PKI rollout."
+note = "I served two deployments and led a smart card PKI rollout."

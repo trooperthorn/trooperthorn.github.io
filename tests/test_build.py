@@ -1245,6 +1245,65 @@ class HomeLayoutTest(SiteCase):
         about = index.split('<section id="about"')[1].split("<p>")[1].split("</p>")[0]
         self.assertNotIn("smart card PKI rollout", about)
 
+    def real_index(self) -> str:
+        out = Path(self._tmp.name) / "real-dist"
+        self.assertEqual(run_build(REPO, "--out", str(out)), (0, []))
+        return (out / "index.html").read_text(encoding="utf-8")
+
+    def about_section(self, index: str) -> str:
+        return index.split('<section id="about"', 1)[1].split("</section>", 1)[0]
+
+    def test_expertise_dl_first_in_about(self):
+        about = self.about_section(self.real_index())
+        body = about.split("</h2>", 1)[1].lstrip()
+        self.assertTrue(body.startswith('<dl class="expertise spec">'), body[:80])
+        labels = re.findall(r"<dt>([^<]*)</dt>", body.split("</dl>", 1)[0])
+        self.assertEqual(labels, ["Domains", "Frameworks", "Sectors", "Talks"])
+
+    def test_talks_sentence_exact(self):
+        about = self.about_section(self.real_index())
+        talks = about.split("<dt>Talks</dt><dd>", 1)[1].split("</dd>", 1)[0]
+        mark = '<span class="mark"><a href="/#self-reported">(self-reported)</a></span>'
+        self.assertEqual(
+            talks,
+            "I have given talks and presentations on Zero Trust, cybersecurity, identity and "
+            "access management, security architecture and incident response. " + mark,
+        )
+
+    def test_no_certification_or_clearance_words(self):
+        text = self.real_index().lower()
+        self.assertNotIn("clearance", text)
+        self.assertEqual(re.findall(r"certif(?!icate)\w*", text), [])
+
+    def test_career_renders_as_ordered_record(self):
+        self.build_ok()
+        about = self.about_section(self.read("index.html"))
+        self.assertNotIn('<ul class="career">', about)
+        self.assertRegex(
+            about,
+            r'<ol class="record"><li><p class="years num">2003 to 2010</p>'
+            r'<div><p class="post"><strong>Engineer</strong>, Example Corp</p>',
+        )
+        self.assertIn('<p class="years num">2010 to present</p>', about)
+
+    def test_every_record_entry_marked_self_reported(self):
+        self.build_ok()
+        record = self.about_section(self.read("index.html")).split('<ol class="record">', 1)[1]
+        items = record.split("</ol>", 1)[0].split("<li>")[1:]
+        self.assertGreaterEqual(len(items), 2)
+        for item in items:
+            self.assertIn('<span class="mark">(self-reported)</span></p></div></li>', item)
+
+    def test_self_reported_explainer_still_present_once(self):
+        index = self.real_index()
+        self.assertEqual(index.count('id="self-reported"'), 1)
+        self.assertEqual(index.count('<p class="note" id="self-reported">'), 1)
+
+    def test_army_note_is_a_sentence(self):
+        index = self.real_index()
+        self.assertIn("I served two deployments and led a smart card PKI rollout.", index)
+        self.assertNotIn("Including two deployments", index)
+
     def test_index_has_one_h1_and_the_diagram_h2_inside_the_hero_diagram(self):
         self.build_ok()
         index = self.read("index.html")

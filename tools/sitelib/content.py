@@ -153,6 +153,18 @@ SITE_SPEC: Spec = {
         ("table", {"google": ("token", False), "bing": ("token", False)}),
         False,
     ),
+    "expertise": (
+        (
+            "table",
+            {
+                "domains": ("strlist", False),
+                "frameworks": ("strlist", False),
+                "sectors": ("strlist", False),
+                "talks": ("strlist", False),
+            },
+        ),
+        False,
+    ),
     "career": (
         (
             "tables",
@@ -422,7 +434,7 @@ def _site_prose(site: Any) -> Iterator[tuple[str, str, str]]:
     if isinstance(person, dict):
         yield from _strings("content/site.toml", "person.field", person.get("field"))
         yield from _strings("content/site.toml", "person.focus", person.get("focus"))
-    for table in ("copy", "headings"):
+    for table in ("copy", "headings", "expertise"):
         values = site.get(table)
         if isinstance(values, dict):
             for key, value in sorted(values.items()):

@@ -41,7 +41,7 @@ pinned commit.
 
 ```
 content/
-  site.toml              person, contact, AI disclosure mode, copy, career
+  site.toml              person, contact, AI disclosure mode, copy, expertise, career
   excluded.toml          public repos deliberately not shown, with a reason
   projects/<slug>.toml   one file per shown project
 data/
@@ -121,6 +121,12 @@ work = "..."                   # keys: work, claims, how, everything, about, con
 [verification]                 # optional; search console tokens (meta tag method)
 google = "..."                 # optional; letters, digits, dash, underscore only
 bing = "..."                   # optional; same character set
+
+[expertise]                    # optional; unknown keys are SCHEMA problems
+domains = ["..."]              # optional strlists; each is also prose, so the
+frameworks = ["..."]           # BARE-NUMBER and EM-DASH rules scan them
+sectors = ["..."]
+talks = ["..."]                # topics only: no venues, dates or counts
 
 [[career]]                     # self-reported; the only place number words and
 role = "..."                   # bare numbers are allowed outside tokens
@@ -243,7 +249,8 @@ yield more than one problem (a misspelled `why` is an unknown key and a missing
 `why`). Path fields (`docs`, `decisions`, claim `code` and `test`, `promote.when_paths`,
 `image`) must be relative with forward slashes, no `..` segment and no drive
 letter. `content.prose_fields(site, projects)` yields `(file, field_path, text)`
-for every prose field; `[[career]]` and `[verification]` are not prose.
+for every prose field, including the `[expertise]` lists; `[[career]]` and
+`[verification]` are not prose.
 
 `[verification]` is an optional top-level table (not under `[copy]`, so token digits
 never reach the `BARE-NUMBER` scan) with the optional keys `google` and `bing`. Each is
@@ -878,7 +885,7 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   first screen with H1 name, role line, pitch, three fact lines (one career sentence
   marked self-reported, the supply-chain line and the test-function line), a LinkedIn button and an Email
   link, and the hero diagram; About (the Experience section: the D10 statement heading,
-  paragraphs and career); Selected work (featured rows); five ranked
+  an expertise list, paragraphs and the career record); Selected work (featured rows); five ranked
   enforced claims linking to `security.html`; How I build (the AI disclosure, word for
   word); Everything else table; Contact (with the print note); footer ("Facts collected <date> from public default
   branches", Method, facts.json, site source).
@@ -891,6 +898,17 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   "technology"). The mark after it links to `/#self-reported`, the explainer paragraph
   (`p.note#self-reported`) that `career_html` writes under the career list in About;
   print.css drops the appended href on that mark.
+  About opens with `render.expertise_html`: `<dl class="expertise spec">` reusing the
+  `dl.spec` rules, with dt labels Domains, Frameworks, Sectors (items joined with
+  semicolons) and Talks. The Talks dd is the sentence "I have given talks and
+  presentations on {list}." (list joined by `render.join_words`) followed by the linked
+  self-reported mark. Rows with no items are omitted, and the whole list is omitted
+  without `[expertise]`. `career_html` renders the career as `<ol class="record">`: each
+  `li` holds the years in mono (`{from} to present` or `{from} to {to}`, numbers from
+  content) and the role in `strong`, the org, the note and the self-reported mark; the
+  `p.note#self-reported` explainer follows the list. `ol.record` is a ruled list (no
+  bullets; a 9rem years column from 40rem up) and print.css keeps each entry together
+  with `break-inside: avoid`. No page count is stated anywhere.
   The supply-chain fact line reads "{pinned} of {shown} shown repositories pin every
   GitHub Action they use to a commit SHA, and {attest} have a workflow step that attests
   or verifies build provenance." The numbers are the `actions_sha_pinned`, `shown_repos`
