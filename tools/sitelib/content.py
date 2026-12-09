@@ -72,11 +72,15 @@ _IMAGE: Spec = {
     "reviewed": ("bool", True),
 }
 # Statement headings. A featured project must have FEATURED_HEADINGS, plus
-# decisions when it lists decisions; site.toml must have all of SITE_HEADING_KEYS.
+# decisions when it lists decisions; site.toml must have all of SITE_HEADING_KEYS
+# and may have OPTIONAL_SITE_HEADING_KEYS.
 FEATURED_HEADINGS = ("problem", "built", "claims", "limits", "evidence")
 SITE_HEADING_KEYS = ("work", "claims", "how", "everything", "about", "contact")
 _PROJECT_HEADINGS: Spec = {key: ("heading", False) for key in (*FEATURED_HEADINGS, "decisions")}
-_SITE_HEADINGS: Spec = {key: ("heading", False) for key in SITE_HEADING_KEYS}
+OPTIONAL_SITE_HEADING_KEYS = ("diagram",)  # the renderer has a fallback for each
+_SITE_HEADINGS: Spec = {
+    key: ("heading", False) for key in (*SITE_HEADING_KEYS, *OPTIONAL_SITE_HEADING_KEYS)
+}
 PROJECT_SPEC: Spec = {
     "repo": ("reponame", True),
     "title": ("str", True),

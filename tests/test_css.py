@@ -87,6 +87,18 @@ class PrintCssTest(unittest.TestCase):
         css = assets._COMMENT.sub("", CSS)
         self.assertNotRegex(css, r"\.pd[\w-]*\s+h[1-6]\b")
 
+    def test_print_hides_the_hero_diagram_that_holds_its_heading(self):
+        css = assets._COMMENT.sub("", PRINT)
+        self.assertRegex(css, r"\.hero-diagram[^{}]*\{[^}]*display:\s*none")
+
+    def test_panel_tags_at_least_0_75rem(self):
+        css = assets._COMMENT.sub("", CSS)
+        rule = re.search(r"\.pd-opt,\s*\.pd-tag\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(rule)
+        size = re.search(r"font-size:\s*([\d.]+)rem", rule.group(1))
+        self.assertIsNotNone(size)
+        self.assertGreaterEqual(float(size.group(1)), 0.75)
+
     def test_matrix_header_is_not_sticky_in_print(self):
         css = assets._COMMENT.sub("", PRINT)
         self.assertRegex(css, r"\.matrix thead th[^{}]*\{[^}]*position:\s*static")

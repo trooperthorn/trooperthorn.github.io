@@ -303,7 +303,7 @@ dl.spec dd ul.assets { list-style: none; margin: 0; padding: 0; font-family: var
 .pd-far { font-weight: 600; color: var(--ink); display: block; }
 .pd-users { display: flex; flex-wrap: wrap; gap: 0.5rem 0.6rem; color: var(--muted); }
 .pd-users li:not(:last-child)::after, .pd-names li:not(:last-child)::after { content: '\00B7'; margin-left: 0.6rem; }
-.pd-opt, .pd-tag { font-size: 0.6875rem; color: var(--muted); border: 1px solid var(--rule-strong); padding: 0 0.25rem; margin-left: 0.25rem; }
+.pd-opt, .pd-tag { font-size: 0.75rem; color: var(--muted); border: 1px solid var(--rule-strong); padding: 0 0.25rem; margin-left: 0.25rem; }
 .pd-delivery { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: -0.25rem 0 0.75rem; color: var(--muted); }
 .pd-delivery li { display: flex; align-items: center; gap: 0.4rem; }
 .pd-sub { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin: 0 0 0.5rem; }

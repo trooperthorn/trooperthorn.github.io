@@ -313,10 +313,14 @@ def contact_links(ctx: Context) -> list[str]:
     return [first, second]
 
 
+DIAGRAM_HEADING = "Each featured project is drawn where it crosses a trust boundary"
+
+
 def diagram_html(ctx: Context, scope: str, top: int = 3) -> str:
     """The trust-boundary panel diagram and its text table for 'featured' or 'all' projects.
 
-    `top` is the panel's first heading level: 2 under the home page's h1, 3 under an h2.
+    `top` is the panel's first heading level: 3 under an h2 (the home page diagram heading and
+    the security page's).
     """
     mdl = diagram.model(ctx.projects, ctx.facts, scope)
     return diagram.diagram_html(mdl, ctx.projects, scope, top)
@@ -326,7 +330,11 @@ def hero_html(ctx: Context) -> str:
     person = ctx.site["person"]
     pitch = ctx.prose(ctx.site["copy"]["pitch"], "content/site.toml")
     facts = "".join(f"<li>{line}</li>" for line in fact_lines(ctx))
-    figure = f'<div class="hero-diagram">{diagram_html(ctx, "featured", top=2)}</div>'
+    heading = ctx.site_heading("diagram", DIAGRAM_HEADING)
+    figure = (
+        f'<div class="hero-diagram"><h2>{heading}</h2>\n'
+        f'{diagram_html(ctx, "featured", top=3)}</div>'
+    )
     return (
         '<section class="hero" aria-labelledby="top">\n<div class="hero-text">\n'
         f'<h1 id="top">{esc(person["name"])}</h1>\n'

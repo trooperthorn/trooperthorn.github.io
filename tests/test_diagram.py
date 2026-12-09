@@ -206,6 +206,7 @@ class Panel(HTMLParser):
         self.counts: dict[str, str] = {}
         self.links: list[str] = []
         self.headings: list[tuple[str, str]] = []
+        self.spoken: list[str] = []
         self._text: list[str] = []
         self._cur: dict | None = None
         self._far = ""
@@ -218,7 +219,7 @@ class Panel(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        cls = a.get("class") or ""
+        cls = a.get("class") or ("@hidden" if a.get("aria-hidden") == "true" else "")
         self.stack.append((tag, cls))
         if tag == "div" and "pd-combo" in cls.split():
             self.combos.append({"title": "", "count": "", "names": []})
@@ -235,6 +236,9 @@ class Panel(HTMLParser):
         self._text = []
 
     def handle_data(self, data):
+        if self.in_class("visually-hidden"):
+            self.spoken.append(data)
+            return
         self._text.append(data)
         if self._cur is not None:
             top_cls = self.stack[-1][1] if self.stack else ""
@@ -253,12 +257,13 @@ class Panel(HTMLParser):
         names = cls.split()
         if tag == "span" and "pd-far" in names:
             self._far = text
-        if tag == "span" and "pd-count" in names and self.combos and self.in_class("pd-combo"):
+        visual = tag == "span" and "@hidden" in names and self.in_class("pd-count")
+        if visual and self.combos and self.in_class("pd-combo"):
             self.combos[-1]["count"] = text
         if tag == "span" and "pd-title" in names and self.in_class("pd-combo"):
             self.combos[-1]["title"] = text
-        if tag == "span" and "pd-count" in names and self.in_class("pd-conn"):
-            kind = [c for c in self.classes("section") if "pd-conn-" in c][-1].split("pd-conn-")[1]
+        if visual and self.in_class("pd-conn"):
+            kind = [c for c in self.classes("div") if "pd-conn-" in c][-1].split("pd-conn-")[1]
             self.counts[kind] = text
         if tag == "li" and self._cur is not None:
             cur, self._cur = self._cur, None
@@ -270,7 +275,7 @@ class Panel(HTMLParser):
             elif self.in_class("pd-inside"):
                 self.inside.append({**cur, "far": self._far})
             else:
-                section = [c for c in self.classes("section") if "pd-conn-" in c][-1]
+                section = [c for c in self.classes("div") if "pd-conn-" in c][-1]
                 kind = section.split("pd-conn-")[1].split()[0]
                 self.users.append({**cur, "kind": kind, "far": self._far})
         self.stack.pop()
@@ -294,6 +299,50 @@ def expected_transports(projects: dict, scope: str, mdl: dict) -> Counter:
             title = projects[slug]["title"]
             found[(edge["kind"], nodes[edge["dst"]]["label"], title, edge["aux"])] += 1
     return found
+
+
+class AccessibleTextTest(unittest.TestCase):
+    def setUp(self):
+        ctx = real_context()
+        self.projects = ctx.projects
+        self.mdl = diagram.model(ctx.projects, ctx.facts, "all")
+        self.markup = diagram.panel_html(self.mdl, self.projects, "all")
+
+    def test_diagram_emits_no_region_landmarks(self):
+        self.assertNotIn("<section", self.markup)
+        self.assertNotIn("aria-labelledby", self.markup)
+        self.assertNotIn("<section", diagram.diagram_html(self.mdl, self.projects, "all"))
+
+    def test_combo_titles_are_not_headings(self):
+        self.assertIn('<p class="pd-h-combo">', self.markup)
+        for combo in re.findall(r'<div class="pd-combo">(.*?)</p>', self.markup, re.S):
+            self.assertNotRegex(combo, r"<h[1-6]")
+        self.assertNotRegex(self.markup, r'<h[1-6][^>]*class="pd-h-combo"')
+
+    def test_count_chips_have_spoken_text_and_aria_hidden_visuals(self):
+        chips = re.findall(r'<span class="pd-count">(.*?)</span></span>', self.markup)
+        self.assertTrue(chips)
+        for chip in chips:
+            self.assertRegex(
+                chip,
+                r'^<span aria-hidden="true">[^<]+</span>'
+                r'<span class="visually-hidden">, \d+ (connection|project)s?$',
+            )
+        conn = re.search(r'pd-h-conn.*?<span class="pd-count">(.*?)</span></span>', self.markup)
+        self.assertIn("×", conn.group(1).split("</span>")[0])
+        self.assertNotIn("×", conn.group(1).split("</span>")[1])
+
+    def test_chip_wording_is_singular_for_one(self):
+        self.assertEqual(
+            diagram.count_chip("1", diagram.counted(1, "project")),
+            '<span class="pd-count"><span aria-hidden="true">1</span>'
+            '<span class="visually-hidden">, 1 project</span></span>',
+        )
+        self.assertEqual(diagram.counted(2, "connection"), "2 connections")
+
+    def test_optional_and_tag_chips_have_a_spoken_separator(self):
+        self.assertRegex(self.markup, r'visually-hidden">, </span> <span class="pd-opt">optional')
+        self.assertRegex(self.markup, r'visually-hidden">, </span> <span class="pd-tag">')
 
 
 class PanelStructureTest(unittest.TestCase):
@@ -610,6 +659,12 @@ class PageTest(unittest.TestCase):
             self.assertEqual(rows, users + delivery, name)
             self.assertGreaterEqual(listed, 1, name)
 
+    def test_diagram_h2_is_inside_the_hero_diagram_and_panel_zones_are_h3(self):
+        text = (self.dist / "index.html").read_text(encoding="utf-8")
+        hero = re.search(r'<div class="hero-diagram">(.*?)</figure>', text, re.S).group(1)
+        self.assertEqual(len(re.findall(r"<h2[\s>]", hero)), 1)
+        self.assertEqual(len(re.findall(r"<h1[\s>]", text)), 1)
+
     def test_headings_never_skip_a_level(self):
         for name in ("index.html", "security.html"):
             text = (self.dist / name).read_text(encoding="utf-8")
@@ -618,8 +673,8 @@ class PageTest(unittest.TestCase):
             for before, after in zip(levels, levels[1:], strict=False):
                 self.assertLessEqual(after, before + 1, f"{name}: h{before} then h{after}")
 
-    def test_index_panel_starts_at_h2_and_security_at_h3(self):
-        for name, top in (("index.html", 2), ("security.html", 3)):
+    def test_index_panel_starts_at_h3_under_the_diagram_h2_and_security_at_h3(self):
+        for name, top in (("index.html", 3), ("security.html", 3)):
             text = (self.dist / name).read_text(encoding="utf-8")
             self.assertIn(f'<h{top} id="pd-', text, name)
             self.assertRegex(text, rf'<h{top} id="[^"]+" class="pd-h-host">', name)

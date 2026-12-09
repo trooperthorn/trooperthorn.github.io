@@ -53,6 +53,19 @@ COUNT_WORDS = {
 }  # fmt: skip
 NO_COMBO_TITLE = "No outside connection declared"
 PROJECT_TAGS = {"app": "app", "card": "card"}
+SR_COMMA = '<span class="visually-hidden">, </span>'
+
+
+def counted(n: int, noun: str) -> str:
+    return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
+
+
+def count_chip(visual: str, spoken: str) -> str:
+    """A count: the visual text is hidden from screen readers, the spoken text is read instead."""
+    return (
+        f'<span class="pd-count"><span aria-hidden="true">{visual}</span>'
+        f'<span class="visually-hidden">, {spoken}</span></span>'
+    )
 
 
 def esc(value: object) -> str:
@@ -290,7 +303,7 @@ def project_name(slug: str, projects: dict[str, Project]) -> str:
 
 
 def user_item(slug: str, aux: bool, projects: dict[str, Project]) -> str:
-    optional = ' <span class="pd-opt">optional</span>' if aux else ""
+    optional = f'{SR_COMMA} <span class="pd-opt">optional</span>' if aux else ""
     return f"<li>{project_name(slug, projects)}{optional}</li>"
 
 
@@ -323,13 +336,13 @@ def connection_section(
 ) -> str:  # fmt: skip
     ident = f"{prefix}-{kind.replace('_', '-')}-h"
     h = top + 1
-    count = f"{edge_users(edges)} × {COUNT_WORDS[kind]}"
+    n = edge_users(edges)
+    count = count_chip(f"{n} × {COUNT_WORDS[kind]}", counted(n, "connection"))
     return (
-        f'<section class="pd-conn pd-conn-{kind}" aria-labelledby="{ident}">'
+        f'<div class="pd-conn pd-conn-{kind}">'
         f'<h{h} id="{ident}" class="pd-h-conn">{line_sample(kind)}'
-        f'<span class="pd-title">{esc(SECTION_TITLES[kind])}'
-        f'</span><span class="pd-count">{count}</span></h{h}>'
-        f"{ends_list(edges, nodes, projects)}</section>"
+        f'<span class="pd-title">{esc(SECTION_TITLES[kind])}</span>{count}</h{h}>'
+        f"{ends_list(edges, nodes, projects)}</div>"
     )
 
 
@@ -347,8 +360,8 @@ def zone_section(
     if not sections:
         return ""
     return (
-        f'<section class="pd-zone pd-{zone}" aria-labelledby="{ident}">'
-        f'<h{top} id="{ident}" class="pd-h-zone">{esc(label)}</h{top}>{sections}</section>'
+        f'<div class="pd-zone pd-{zone}">'
+        f'<h{top} id="{ident}" class="pd-h-zone">{esc(label)}</h{top}>{sections}</div>'
     )
 
 
@@ -358,14 +371,14 @@ def combo_kinds(project: Project) -> tuple[str, ...]:
     return tuple(k for k in OUTSIDE_KINDS if k in declared)
 
 
-def combo_html(kinds: tuple[str, ...], items: list[tuple[str, Project]], top: int = 3) -> str:
+def combo_html(kinds: tuple[str, ...], items: list[tuple[str, Project]]) -> str:
     projects = dict(items)
     title = " + ".join(KIND_WORDS[k] for k in kinds) if kinds else NO_COMBO_TITLE
     samples = "".join(line_sample(k) for k in kinds)
     names = "".join(
         f"<li>{project_name(slug, projects)}"
         + (
-            f' <span class="pd-tag">{PROJECT_TAGS[p["kind"]]}</span>'
+            f'{SR_COMMA} <span class="pd-tag">{PROJECT_TAGS[p["kind"]]}</span>'
             if p.get("kind") in PROJECT_TAGS
             else ""
         )
@@ -373,14 +386,14 @@ def combo_html(kinds: tuple[str, ...], items: list[tuple[str, Project]], top: in
         for slug, p in sorted(items, key=lambda i: (str(i[1].get("title", i[0])).casefold(), i[0]))
     )
     return (
-        f'<div class="pd-combo"><h{top + 2} class="pd-h-combo">{samples}'
+        f'<div class="pd-combo"><p class="pd-h-combo">{samples}'
         f'<span class="pd-title">{esc(title)}</span>'
-        f'<span class="pd-count">{len(items)}</span></h{top + 2}>'
+        f"{count_chip(str(len(items)), counted(len(items), 'project'))}</p>"
         f'<ul class="pd-names">{names}</ul></div>'
     )
 
 
-def combos_html(items: list[tuple[str, Project]], top: int = 3) -> str:
+def combos_html(items: list[tuple[str, Project]]) -> str:
     groups: dict[tuple[str, ...], list[tuple[str, Project]]] = {}
     for slug, project in items:
         groups.setdefault(combo_kinds(project), []).append((slug, project))
@@ -388,7 +401,7 @@ def combos_html(items: list[tuple[str, Project]], top: int = 3) -> str:
         groups,
         key=lambda ks: (not ks, -len(ks), [OUTSIDE_KINDS.index(k) for k in ks]),
     )
-    return "".join(combo_html(ks, groups[ks], top) for ks in order)
+    return "".join(combo_html(ks, groups[ks]) for ks in order)
 
 
 def host_section(
@@ -411,13 +424,13 @@ def host_section(
     parts.append(
         f'<h{sub} class="pd-sub">Projects, grouped by the connections they make</h{sub}>'
     )
-    parts.append(f'<div class="pd-combos">{combos_html(items, top)}</div>')
+    parts.append(f'<div class="pd-combos">{combos_html(items)}</div>')
     if internal:
         parts.append(
             f'<details class="pd-inside"><summary>Inside the host ({edge_users(internal)} '
             f"connections)</summary>{ends_list(internal, nodes, projects)}</details>"
         )
-    return f'<section class="pd-host" aria-labelledby="{ident}">{"".join(parts)}</section>'
+    return f'<div class="pd-host">{"".join(parts)}</div>'
 
 
 def panel_html(mdl: Model, projects: dict[str, Project], scope: str, top: int = 3) -> str:

@@ -149,7 +149,8 @@ The file stem is the slug (lower-case letters, digits, dashes).
 
 `[headings]` (project) takes the string keys `problem`, `built`, `claims`,
 `limits`, `decisions` and `evidence`; `[headings]` in `site.toml` takes `work`,
-`claims`, `how`, `everything`, `about` and `contact`. Unknown keys and non-string
+`claims`, `how`, `everything`, `about` and `contact`, plus the optional `diagram` (the
+index diagram heading; the renderer has a fallback). Unknown keys and non-string
 values are `SCHEMA` problems, and so are a link and an em dash in a heading. A
 `featured` or promoted (`promote`) project must have `problem`, `built`, `claims`,
 `limits` and `evidence`, plus `decisions` when it lists decisions, and `site.toml` must
@@ -876,16 +877,26 @@ projects in scope (featured only on the index; all shown on `security.html`). It
 replaced the earlier SVG drawing (wide and narrow variants, edge routing, line key and a
 print-only table copy), which no longer exists.
 
+- The index shows the diagram under its own visible `h2` inside `div.hero-diagram`, so the
+  print rule that hides the hero diagram hides the heading too. The text is a
+  sentence-case statement from the optional `headings.diagram` key in `content/site.toml`
+  (renderer fallback `render.DIAGRAM_HEADING`, "Each featured project is drawn where it
+  crosses a trust boundary"). The panel is rendered with `top=3` there and on the security
+  page (under its own h2).
 - Layout, in DOM order (so the stacked phone layout reads top to bottom): `div.pd`
-  holding `section.pd-zone.pd-devices` (Serial, Bluetooth LE), `section.pd-host`,
-  `section.pd-zone.pd-lan` (LAN TCP, LAN UDP), `div.pd-boundary` (`role="separator"`,
-  label "Trust boundary"), `section.pd-zone.pd-cloud` (HTTPS to vendor clouds). The
+  holding `div.pd-zone.pd-devices` (Serial, Bluetooth LE), `div.pd-host`,
+  `div.pd-zone.pd-lan` (LAN TCP, LAN UDP), `div.pd-boundary` (`role="separator"`,
+  label "Trust boundary"), `div.pd-zone.pd-cloud` (HTTPS to vendor clouds). The panel
+  emits no `section` elements and no `aria-labelledby`, so it adds no region landmarks. The
   boundary lies between the LAN and the vendor cloud. A section with no transports is
   omitted, and so is a zone with no sections.
-- One connection section per kind, `section.pd-conn.pd-conn-<kind>`: a heading with a
+- One connection block per kind, `div.pd-conn.pd-conn-<kind>`: a heading with a
   `span.pd-line.pd-line-<kind>` sample (`aria-hidden`), the title (Serial (RS-232,
   USB-serial); Bluetooth LE; LAN, TCP; LAN, UDP; HTTPS to vendor clouds) and a count
-  "N × serial|BLE|TCP|UDP|HTTPS" equal to the number of transports listed. Below it
+  "N × serial|BLE|TCP|UDP|HTTPS" equal to the number of transports listed. Every count
+  chip is `span.pd-count` holding an `aria-hidden` visual ("N × word", or the bare combo
+  number) and a `span.visually-hidden` with the spoken text (", N connections", ", N
+  projects"). `span.pd-opt` and `span.pd-tag` are preceded by a visually-hidden ", ". Below it
   `ul.pd-ends` has one `li` per far end (most transports first, then name, case
   insensitive) holding the far end and `ul.pd-users`, one `li` per transport: the project
   title, linked to `/projects/<slug>.html` when the project has a page (tier `featured`,
@@ -897,16 +908,16 @@ print-only table copy), which no longer exists.
   fixed order serial, ble, lan_tcp, lan_udp, cloud_https. A transport with `reach = false`
   still counts (the diagram declares it); `internal` does not. Combos are ordered by number
   of kinds descending, then kind order; the empty combination is last, titled "No outside
-  connection declared". Each shows a line sample per kind, the kinds joined by " + ", a
-  project count, and `ul.pd-names` with the project names in case-insensitive order (a
+  connection declared". Each shows, in a `p.pd-h-combo` (not a heading), a line sample per kind, the kinds
+  joined by " + ", a project count, and `ul.pd-names` with the project names in case-insensitive order (a
   `span.pd-tag` "app" or "card" for those kinds). A `details.pd-inside` "Inside the host
   (N connections)" lists internal non-self edges as far end plus projects.
 - Self edges (source and far end the same node) appear only in the text table.
 - Zone and section headings are real elements; ids are `pd-<scope>-<zone>-h` and
   `pd-<scope>-<kind>-h`, so they are unique on a page. Heading levels continue the page
-  outline: zones and the host take level `top` (2 on the index, under the h1; 3 on the
-  security page, under an h2), sections and the host subheading `top + 1`, combos
-  `top + 2`. Styling uses the classes `pd-h-zone`, `pd-h-host`, `pd-h-conn`,
+  outline: zones and the host take level `top` (3 on both pages, under an h2), connection
+  headings and the host subheading `top + 1`. Combo titles are paragraphs, not headings.
+  Styling uses the classes `pd-h-zone`, `pd-h-host`, `pd-h-conn`,
   `pd-h-combo` and `pd-sub`, never the tag.
 - Project and user lists flow inline; the U+00B7 separator follows every item but the
   last (`li:not(:last-child)::after`), so a wrapped line never starts with a dot.

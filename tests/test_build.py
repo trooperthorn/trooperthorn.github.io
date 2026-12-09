@@ -682,6 +682,20 @@ class HomeLayoutTest(SiteCase):
         self.assertIn('<div class="hero-text">', index)
         self.assertLess(index.index("hero-text"), index.index('class="hero-diagram"'))
 
+    def test_index_has_one_h1_and_the_diagram_h2_inside_the_hero_diagram(self):
+        self.build_ok()
+        index = self.read("index.html")
+        self.assertEqual(len(re.findall(r"<h1[\s>]", index)), 1)
+        hero = re.search(r'<div class="hero-diagram">(.*?)</figure>', index, re.S).group(1)
+        self.assertTrue(
+            hero.startswith(
+                "<h2>Each featured project is drawn where it crosses a trust boundary</h2>"
+            )
+        )
+        self.assertEqual(hero.count("<h2"), 1)
+        self.assertRegex(hero, r'<h3 id="pd-featured-devices-h" class="pd-h-zone">')
+        self.assertNotIn("<h2", index.split('<div class="hero-diagram">')[0].split("</h1>")[1])
+
     def test_featured_row_lists_reaches_line_before_meta(self):
         self.build_ok()
         row = self.featured_row()
