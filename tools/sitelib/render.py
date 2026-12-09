@@ -264,6 +264,7 @@ def page(
     body: str,
     *,
     indexable: bool = True,
+    main_attrs: str = "",
 ) -> str:
     """Wrap a body in the base template. title and description are already escaped.
 
@@ -293,6 +294,7 @@ def page(
         icon_sizes=icons.FAVICON_SIZES,
         name=esc(person["name"]),
         nav=nav_html(path),
+        main_attrs=main_attrs,
         body=body,
         footer=footer_html(ctx),
     )
@@ -366,11 +368,15 @@ def contact_links(ctx: Context) -> list[str]:
     contact = ctx.site["contact"]
     linkedin, email = contact["linkedin"], contact["email"]
     if linkedin.startswith("https://www.linkedin.com/"):
-        first = f'<a class="button" href="{esc(linkedin)}">LinkedIn</a>'
+        first = f'<a class="button" href="{esc(linkedin)}" rel="me" itemprop="sameAs">LinkedIn</a>'
     else:
         first = f"LinkedIn: {esc(linkedin)}"
     second = f'<a href="mailto:{esc(email)}">{esc(email)}</a>' if "@" in email else esc(email)
-    return [first, second]
+    items = [first, second]
+    github = safe_url(contact.get("github"))
+    if github:
+        items.append(f'<a href="{esc(github)}" rel="me" itemprop="sameAs">GitHub</a>')
+    return items
 
 
 DIAGRAM_HEADING = "Each featured project is drawn where it crosses a trust boundary"
@@ -395,12 +401,21 @@ def hero_html(ctx: Context) -> str:
         f'<div class="hero-diagram"><h2>{heading}</h2>\n'
         f'{diagram_html(ctx, "featured", top=3)}</div>'
     )
-    terms = "".join(f"<span>{esc(term)}</span>" for term in person.get("focus", []))
+    focus_terms = person.get("focus", [])
+    terms = "".join(f"<span>{esc(term)}</span>" for term in focus_terms)
     focus = f'<p class="focus">{terms}</p>\n' if terms else ""
+    site_url = esc(person["site_url"].rstrip("/") + "/")
+    identity = (
+        f'<meta itemprop="alternateName" content="{esc(person["handle"])}">\n'
+        f'<link itemprop="url" href="{site_url}">\n'
+        + "".join(f'<meta itemprop="knowsAbout" content="{esc(t)}">\n' for t in focus_terms)
+    )
     return (
-        '<section class="hero" aria-labelledby="top">\n<div class="hero-text">\n'
-        f'<h1 id="top">{esc(person["name"])}</h1>\n'
-        f'<p class="role">{esc(person["role"])}</p>\n{focus}<p class="pitch">{pitch}</p>\n'
+        '<section class="hero" aria-labelledby="top" itemprop="mainEntity" itemscope '
+        'itemtype="https://schema.org/Person">\n<div class="hero-text">\n'
+        f'<h1 id="top" itemprop="name">{esc(person["name"])}</h1>\n'
+        f'<p class="role" itemprop="jobTitle">{esc(person["role"])}</p>\n{focus}'
+        f'<p class="pitch" itemprop="description">{pitch}</p>\n{identity}'
         f'<ul class="facts">{facts}</ul>\n'
         f'<p class="actions">{" ".join(contact_links(ctx))}</p>\n</div>\n{figure}\n</section>'
     )
@@ -549,7 +564,10 @@ def index_page(ctx: Context) -> str:
         "with the evidence behind every security claim."
     )
     title = copy.get("home_title") or f"{person['name']}, {person['role']}"
-    return page(ctx, esc(title), esc(description), "/", "\n".join(p for p in parts if p))
+    return page(
+        ctx, esc(title), esc(description), "/", "\n".join(p for p in parts if p),
+        main_attrs=' itemscope itemtype="https://schema.org/ProfilePage"',
+    )  # fmt: skip
 
 
 def not_found_page(ctx: Context) -> str:

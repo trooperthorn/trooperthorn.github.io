@@ -121,7 +121,13 @@ SITE_SPEC: Spec = {
         ),
         True,
     ),
-    "contact": (("table", {"linkedin": ("str", True), "email": ("str", True)}), True),
+    "contact": (
+        (
+            "table",
+            {"linkedin": ("str", True), "email": ("str", True), "github": ("str", False)},
+        ),
+        True,
+    ),
     "ai": (("table", {"disclosure": (("enum", AI_DISCLOSURE), True)}), True),
     "copy": (
         (

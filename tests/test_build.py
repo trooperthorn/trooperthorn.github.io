@@ -907,13 +907,84 @@ class HomeLayoutTest(SiteCase):
         index = self.read("index.html")
         focus = '<p class="focus"><span>Alpha term</span><span>Beta term</span></p>'
         self.assertIn(focus, index)
-        role = index.index('<p class="role">')
+        role = index.index('<p class="role"')
         self.assertLess(role, index.index(focus))
-        self.assertLess(index.index(focus), index.index('<p class="pitch">'))
+        self.assertLess(index.index(focus), index.index('<p class="pitch"'))
 
     def test_focus_line_absent_without_focus_key(self):
         self.build_ok()
         self.assertNotIn('class="focus"', self.read("index.html"))
+
+    GITHUB = 'github = "https://github.com/trooperthorn/"' + chr(10)
+
+    def with_github_and_focus(self) -> str:
+        self.edit("content/site.toml", 'email = "', self.GITHUB + 'email = "')
+        self.edit("content/site.toml", 'site_repo = "trooperthorn.github.io"' + chr(10),
+                  'site_repo = "trooperthorn.github.io"' + chr(10) + self.FOCUS)
+        self.build_ok()
+        return self.read("index.html")
+
+    def test_index_main_is_profile_page(self):
+        self.build_ok()
+        self.assertIn(
+            '<main id="main" itemscope itemtype="https://schema.org/ProfilePage">',
+            self.read("index.html"),
+        )
+
+    def test_other_pages_main_has_no_itemscope(self):
+        self.build_ok()
+        others = [p for p in self.html_files() if p != self.dist / "index.html"]
+        self.assertTrue(others)
+        for path in others:
+            text = path.read_text(encoding="utf-8")
+            self.assertIn('<main id="main">', text, path.name)
+            self.assertNotIn("itemscope", text, path.name)
+
+    def test_hero_is_person_main_entity(self):
+        index = self.with_github_and_focus()
+        self.assertIn(
+            '<section class="hero" aria-labelledby="top" itemprop="mainEntity" itemscope '
+            'itemtype="https://schema.org/Person">',
+            index,
+        )
+        self.assertIn('<meta itemprop="alternateName" content="trooperthorn">', index)
+        self.assertIn('<link itemprop="url" href="https://trooperthorn.github.io/">', index)
+
+    def test_person_name_and_job_title_itemprops(self):
+        self.build_ok()
+        index = self.read("index.html")
+        self.assertIn('<h1 id="top" itemprop="name">Pat Example</h1>', index)
+        self.assertIn('<p class="role" itemprop="jobTitle">Solutions Architect</p>', index)
+        self.assertIn('<p class="pitch" itemprop="description">', index)
+
+    def test_same_as_links_have_rel_me(self):
+        index = self.with_github_and_focus()
+        self.assertRegex(
+            index,
+            r'<a class="button" href="https://www\.linkedin\.com/in/example" rel="me" '
+            r'itemprop="sameAs">LinkedIn</a>',
+        )
+        self.assertIn(
+            '<a href="https://github.com/trooperthorn/" rel="me" itemprop="sameAs">GitHub</a>',
+            index,
+        )
+
+    def test_no_rel_me_link_in_head(self):
+        index = self.with_github_and_focus()
+        head = index[: index.index("</head>")]
+        self.assertNotIn("rel=\"me\"", head)
+        self.assertNotIn("itemprop", head)
+
+    def test_knows_about_matches_focus_terms(self):
+        index = self.with_github_and_focus()
+        found = re.findall(r'<meta itemprop="knowsAbout" content="([^"]*)">', index)
+        self.assertEqual(found, ["Alpha term", "Beta term"])
+
+    def test_github_contact_absent_when_key_absent(self):
+        self.build_ok()
+        index = self.read("index.html")
+        self.assertNotIn("github.com/trooperthorn/\"", index)
+        self.assertNotIn(">GitHub</a>", index)
 
     def test_pitch_leads_with_identity(self):
         pitch = self.real_site()["copy"]["pitch"]

@@ -101,6 +101,7 @@ focus = ["PKI", "Zero Trust"]  # optional; terms for the hero focus line (none: 
 [contact]
 linkedin = "__SET_ME__"        # deploy sentinel until Sean supplies it
 email = "__SET_ME__"
+github = "https://github.com/trooperthorn/"  # optional; trailing slash required (markup.link_allowed)
 
 [ai]
 disclosure = "process"         # process | summary | off
@@ -749,6 +750,15 @@ the summary does not carry:
   uses `all` shown projects. `Context` has no diagram field.
 - `static/site.css` defines the custom properties the `CONTRAST` rule reads and styles the
   page shell; later visual slices style the remaining components.
+- Identity markup: `contact_links` renders the optional `[contact].github` (through
+  `safe_url`) as a third item; the LinkedIn and GitHub anchors carry `rel="me"` and
+  `itemprop="sameAs"`. There is no `<link rel="me">` in the head (the head order has no slot
+  for it). `base.html` is `<main id="main"$main_attrs>`; `index_page` passes
+  `itemscope itemtype="https://schema.org/ProfilePage"` and no other page passes anything.
+  In `hero_html` the section is the Person (`itemprop="mainEntity"`), with `itemprop` name on
+  the h1, jobTitle on `p.role` and description on `p.pitch`, plus `meta alternateName` (the
+  handle), `link url` (the site URL) and one `meta knowsAbout` per `person.focus` term. It is
+  microdata, not JSON-LD, because `NO-SCRIPT` flags every script element.
 - Home layout: `hero_html` wraps the heading, role, pitch, facts and actions in
   `div.hero-text` and `div.hero-diagram`; the diagram sits full width below the text at
   every width (there is no two-track hero grid on `.hero`). When `[person].focus` is set,

@@ -10,6 +10,7 @@ focus = ["Identity and access management", "PKI", "Smart card and certificate au
 [contact]
 linkedin = "https://www.linkedin.com/in/seanmartinez/"
 email = "sean.martinez.net@gmail.com"
+github = "https://github.com/trooperthorn/"
 
 [ai]
 disclosure = "process"
@@ -39,7 +40,7 @@ claims = "A test backs each security claim shown here"
 how = "Agents draft much of the code inside a process I designed"
 everything = "These projects are grouped by kind, with what each one does"
 about = "My identity and PKI background shapes how I write Home Assistant code"
-contact = "You can reach me by email or on LinkedIn"
+contact = "You can reach me by email, on LinkedIn or on GitHub"
 
 [[career]]
 role = "Senior Solutions Architect"

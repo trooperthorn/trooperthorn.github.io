@@ -71,6 +71,12 @@ class MarkupTest(unittest.TestCase):
         html, _ = render("`*x* {n:agg.shown_repos}`")
         self.assertEqual(html, "<code>*x* {n:agg.shown_repos}</code>")
 
+    def test_github_profile_with_trailing_slash_allowed(self):
+        self.assertTrue(link_allowed("https://github.com/trooperthorn/"))
+
+    def test_github_profile_without_slash_rejected(self):
+        self.assertFalse(link_allowed("https://github.com/trooperthorn"))
+
     def test_github_dot_segments_refused(self):
         for url in (
             "https://github.com/trooperthorn/../evil/repo",

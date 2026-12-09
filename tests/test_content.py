@@ -236,6 +236,18 @@ class HeadingsSchemaTest(ContentCase):
         self.assertEqual([p.rule for p in problems], ["SCHEMA"], problems)
         self.assertIn("headings.contact", problems[0].message)
 
+    def test_contact_github_optional(self):
+        _, problems = load_content(self.root)
+        self.assertEqual(problems, [])
+        self.edit(
+            "content/site.toml",
+            'in/example"' + chr(10),
+            'in/example"' + chr(10) + 'github = "https://github.com/trooperthorn/"' + chr(10),
+        )
+        data, problems = load_content(self.root)
+        self.assertEqual(problems, [])
+        self.assertEqual(data["site"]["contact"]["github"], "https://github.com/trooperthorn/")
+
     def test_headings_are_prose_fields(self):
         data, _ = load_content(self.root)
         fields = {(f, p) for f, p, _ in prose_fields(data["site"], data["projects"])}
