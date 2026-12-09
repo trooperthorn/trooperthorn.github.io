@@ -725,8 +725,8 @@ the summary does not carry:
 - `static/site.css` defines the custom properties the `CONTRAST` rule reads and styles the
   page shell; later visual slices style the remaining components.
 - Home layout: `hero_html` wraps the heading, role, pitch, facts and actions in
-  `div.hero-text` beside `div.hero-diagram`; from 80rem `.hero` is a two-track grid
-  (5fr text, 7fr diagram), below that the diagram sits under the actions. The facts list
+  `div.hero-text` and `div.hero-diagram`; the diagram sits full width below the text at
+  every width (there is no two-track hero grid). The facts list
   is a ruled key-figure list. Each featured row (`article.row`) carries `p.why`,
   `p.summary`, an optional `p.reaches` line and `ul.meta`; from 64rem the row is a grid
   with `ul.meta` as a 16rem rail of hairline-separated items, below it the items are inline
@@ -899,10 +899,28 @@ Implemented in `sitelib/diagram.py`:
   `<figure class="diagram-figure">` with the figcaption "Each connection is listed once
   under its type; the text version gives every connection with its detail." The panel
   prints as it is; there is no print-only copy.
-- The markup uses classes only (no `style` attributes, scripts or handlers). Stylesheet
-  rules for the `.pd*` classes are a separate step: `static/site.css` still holds the
-  retired `.dg-*`, `.edge-*` and `.diagram-wide` / `.diagram-narrow` rules until that step
-  replaces them.
+- The markup uses classes only (no `style` attributes, scripts or handlers).
+- Styling (`static/site.css`): `.diagram-figure` is a container (`container-type:
+  inline-size`) and the layout queries it, not the viewport. Panels are 1px `--rule-strong`
+  boxes, the host 2px `--ink`; zone headings are small, muted, weight 600; a section
+  heading holds the line sample, the title and a right-aligned muted count; far ends are
+  weight 600 ink; project lists are muted and inline with a U+00B7 drawn by
+  `li + li::before`; `pd-opt` and `pd-tag` are small bordered labels. Line samples are CSS
+  borders on `.pd-line-<kind>`: serial 4px solid `--muted`, ble 2px dotted `--muted`,
+  lan_tcp 2px solid `--muted`, lan_udp 2px dashed `--muted`, cloud_https 5px double
+  `--ink`, hacs 2px dashed `--ink`, attested 2px solid `--ink`.
+- Below 56rem of figure width everything stacks in DOM order and the boundary is a
+  horizontal 2px dashed `--boundary` rule with its label right-aligned. In an
+  `@container (min-width: 56rem)` rule `.pd` is a grid of five tracks
+  (`minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.2fr) 1.25rem minmax(0,1.2fr)`, aligned start),
+  each part placed in its own column so an omitted zone leaves its track empty. One
+  connector per side panel is drawn by a pseudo-element across the gap toward the host
+  (devices and LAN 2px `--muted`; the cloud connector crosses the boundary to the LAN as
+  5px double `--ink`), and the boundary is a vertical 2px dashed `--boundary` line with
+  its label set vertically.
+- Forced colours: line samples, connectors and the boundary set `forced-color-adjust:
+  none` and `CanvasText` borders. The home hero shows the diagram full width; the
+  security page uses the full main width.
 
 ## Visual system
 
@@ -958,8 +976,8 @@ Implemented in `sitelib/diagram.py`:
     breadcrumb print nothing extra.
   - Project and security pages print as an evidence binder: one column, rails inline,
     claims `break-inside: avoid`, and each Code and Test permalink in full at 7pt mono.
-    The closed `<details>` text table is hidden; the panel prints as it is. The
-    `.print-only` rules remain in the stylesheets but nothing emits that class now.
+    The closed `<details>` text table is hidden; the panel prints as it is (no SVG or
+    print-only rules remain). The index hides the hero diagram to stay a two-page resume.
 
 ## Workflows
 

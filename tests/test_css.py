@@ -77,10 +77,6 @@ class PrintCssTest(unittest.TestCase):
         self.assertIn("margin: 15mm 16mm 16mm", page.group(1))
         self.assertNotIn("size", page.group(1))
 
-    def test_print_only_is_hidden_on_screen_and_shown_in_print(self):
-        self.assertRegex(CSS, r"\.print-only\s*\{\s*display:\s*none")
-        self.assertRegex(PRINT, r"\.print-only\s*\{\s*display:\s*block")
-
 
 class SiteCssTest(unittest.TestCase):
     def setUp(self):
@@ -155,15 +151,74 @@ class SiteCssTest(unittest.TestCase):
         for selector, body in rules:
             self.assertNotIn("background", body, selector)
 
-    def test_hero_two_track_grid_only_inside_80rem_media_query(self):
+    def test_no_hero_two_track_grid_remains(self):
         css = assets._COMMENT.sub("", CSS)
-        wide = [b for p, b in media_blocks(css) if re.fullmatch(r"\(min-width:\s*80rem\)", p)]
-        self.assertEqual(len(wide), 1)
-        self.assertRegex(wide[0], r"\.hero\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*5fr\)")
-        outside = css
-        for _prelude, body in media_blocks(css):
-            outside = outside.replace(body, "")
-        self.assertNotRegex(outside, r"\.hero\s*\{[^}]*grid-template-columns")
+        self.assertNotRegex(css, r"\.hero\s*\{[^}]*grid-template-columns")
+        self.assertNotRegex(css, r"\.hero\s*\{[^}]*display:\s*grid")
+        self.assertFalse([p for p, _b in media_blocks(css) if "80rem" in p])
+
+    def test_retired_svg_diagram_selectors_are_gone(self):
+        css = assets._COMMENT.sub("", CSS)
+        for pattern in (r"\.dg-", r"\.edge-", r"\.diagram-wide", r"\.diagram-narrow",
+                        r"\.print-only", r"\.diagram\s*[{,.]"):
+            self.assertNotRegex(css, pattern)
+        self.assertNotRegex(PRINT, r"\.print-only|\.dg-|\.diagram\s*[{,]")
+
+    def test_diagram_figure_is_an_inline_size_container(self):
+        css = assets._COMMENT.sub("", CSS)
+        self.assertRegex(css, r"\.diagram-figure\s*\{[^}]*container-type:\s*inline-size")
+
+    def container_blocks(self):
+        css = assets._COMMENT.sub("", CSS)
+        blocks = []
+        for match in re.finditer(r"@container([^{]*)\{", css):
+            end = assets._matching_brace(css, match.end() - 1)
+            outside = css[: match.start()] + css[end:]
+            blocks.append((match.group(1).strip(), css[match.end() : end], outside))
+        return blocks
+
+    def test_five_track_grid_only_inside_56rem_container_query(self):
+        blocks = self.container_blocks()
+        self.assertEqual(len(blocks), 1)
+        prelude, body, outside = blocks[0]
+        self.assertRegex(prelude, r"\(min-width:\s*56rem\)")
+        self.assertRegex(
+            body,
+            r"\.pd\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+minmax\(0,\s*1\.6fr\)"
+            r"\s+minmax\(0,\s*1\.2fr\)\s+1\.25rem\s+minmax\(0,\s*1\.2fr\)",
+        )
+        self.assertRegex(body, r"\.pd\s*\{[^}]*align-items:\s*start")
+        self.assertNotRegex(outside, r".pds*{[^}]*grid-template-columns:[^;}]*1.25rem")
+        self.assertNotRegex(outside, r"1\.6fr")
+
+    def test_line_samples_use_the_specified_borders(self):
+        css = assets._COMMENT.sub("", CSS)
+        expected = {
+            "serial": "4px solid var(--muted)", "ble": "2px dotted var(--muted)",
+            "lan_tcp": "2px solid var(--muted)", "lan_udp": "2px dashed var(--muted)",
+            "cloud_https": "5px double var(--ink)", "hacs": "2px dashed var(--ink)",
+            "attested": "2px solid var(--ink)",
+        }
+        for kind, border in expected.items():
+            self.assertRegex(
+                css, rf"\.pd-line-{kind}\s*\{{\s*border-top:\s*{re.escape(border)}\s*;?\s*\}}", kind
+            )
+
+    def test_boundary_uses_the_boundary_token_and_dashes(self):
+        css = assets._COMMENT.sub("", CSS)
+        rules = re.findall(r"\.pd-boundary\s*\{([^}]*)\}", css)
+        self.assertTrue(rules)
+        joined = " ".join(rules)
+        self.assertIn("2px dashed var(--boundary)", joined)
+        self.assertIn("writing-mode: vertical-rl", joined)
+
+    def test_connectors_and_forced_colours(self):
+        css = assets._COMMENT.sub("", CSS)
+        self.assertRegex(css, r"\.pd-cloud::before\s*\{[^}]*5px double var\(--ink\)")
+        forced = [b for p, b in media_blocks(css) if p == "(forced-colors: active)"]
+        text = " ".join(forced)
+        self.assertRegex(text, r"\.pd-line\s*\{[^}]*forced-color-adjust:\s*none[^}]*CanvasText")
+        self.assertRegex(text, r"\.pd-boundary\s*\{[^}]*CanvasText")
 
     def test_tokens_have_exact_values(self):
         for name, value in LIGHT.items():

@@ -99,10 +99,4 @@ dl.evidence dd a::after { font-size: 7pt; }
 pre { border-color: #000; background: none; font-size: 8.5pt; }
 table { font-size: 8.5pt; }
 tr { break-inside: avoid; }
-.diagram, .dg-key { display: none; }
-.print-only { display: block; }
 .diagram-table { display: none; }
-.print-only table { width: 100%; table-layout: auto; }
-.print-only th, .print-only td { padding: 2pt 4pt; overflow-wrap: anywhere; }
-.print-only caption { text-align: left; font-size: 8.5pt; padding-bottom: 2pt; }
-.print-only tbody th, .print-only tbody td { border-bottom: 1px solid #000; }
