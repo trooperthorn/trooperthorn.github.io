@@ -214,6 +214,17 @@ class ContentTest(SiteCase):
         self.assertIn('data-label="What it does"', index)
         self.assertIn("Demo Fork", index)
 
+    def test_diagram_text_table_is_not_given_the_index_table_class(self):
+        self.build_ok()
+        found = 0
+        for page in self.dist.rglob("*.html"):
+            html = page.read_text(encoding="utf-8")
+            for chunk in html.split('<details class="diagram-table">')[1:]:
+                found += 1
+                table = chunk.split("<table", 1)[1].split(">", 1)[0]
+                self.assertNotIn("index-table", table, page.name)
+        self.assertGreater(found, 0)
+
     def test_index_shows_numbers_from_facts_and_ranked_claim(self):
         self.build_ok()
         index = self.read("index.html")

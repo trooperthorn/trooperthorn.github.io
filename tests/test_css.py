@@ -59,7 +59,7 @@ class PrintCssTest(unittest.TestCase):
         css = assets._COMMENT.sub("", PRINT)
         for match in re.finditer(r"([^{}]*)\{([^}]*display:\s*none[^}]*)\}", css):
             for selector in match.group(1).split(","):
-                if re.search(r"#(claims|how|everything|contact)b", selector):
+                if re.search(r"#(claims|how|everything|contact)\b", selector):
                     self.assertTrue(selector.strip().startswith(".hero ~ "), selector)
 
     def test_diagram_details_print_open(self):
@@ -249,7 +249,9 @@ class SiteCssTest(unittest.TestCase):
         for selector, body in re.findall(r"([^{}]+)\{([^}]*)\}", css):
             if "diagram-table" in selector:
                 self.assertNotRegex(body, r"(?<![-\w])width:\s*11rem", selector)
-            if re.search(r"td:last-child|th:last-child", selector) and "width" in body:
+            if re.search(r"td:last-child|th:last-child", selector) and re.search(
+                r"(?<![-\w])width:", body
+            ):
                 self.assertIn("index-table", selector)
 
     def test_project_head_has_top_padding(self):
@@ -264,14 +266,16 @@ class SiteCssTest(unittest.TestCase):
     def test_boundary_label_offset_clears_connector(self):
         blocks = self.container_blocks()
         self.assertEqual(len(blocks), 1)
-        match = re.search(r"\.pd-boundary span\s*\{[^}]*top:\s*([\d.]+)rem", blocks[0][1])
+        match = re.search(
+            r"\.pd-boundary span\s*\{[^}]*(?<![-\w])top:\s*([\d.]+)rem", blocks[0][1]
+        )
         self.assertIsNotNone(match)
-        self.assertGreater(float(match.group(1)), 0)
+        self.assertGreater(float(match.group(1)), 2.5)
 
     def test_diagram_name_lists_have_target_spacing(self):
         css = assets._COMMENT.sub("", CSS)
         for name in ("pd-users", "pd-names"):
-            match = re.search(rf"\.{name}\s*\{{[^}}]*gap:\s*([\d.]+)rem", css)
+            match = re.search(rf"\.{name}\s*\{{[^}}]*(?<![-\w])gap:\s*([\d.]+)rem", css)
             self.assertIsNotNone(match, name)
             self.assertGreaterEqual(float(match.group(1)), 0.5, name)
         self.assertRegex(
