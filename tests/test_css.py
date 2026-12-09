@@ -104,11 +104,17 @@ class SiteCssTest(unittest.TestCase):
             self.assertNotIn("rule-strong", body, selector)
 
     def test_claims_list_is_not_capped_at_68ch(self):
+        # Project pages and the security register use the full width; only the
+        # home page's top-claims list (a sibling of .hero) keeps the prose cap.
         rules = self.rules(r"ul\.claims")
-        self.assertTrue(rules)
-        for selector, body in rules:
+        wide = [(s, b) for s, b in rules if ".hero" not in s]
+        home = [(s, b) for s, b in rules if ".hero" in s]
+        self.assertTrue(wide)
+        for selector, body in wide:
             self.assertNotIn("68ch", body, selector)
             self.assertRegex(body, r"max-width:\s*none")
+        self.assertEqual(len(home), 1)
+        self.assertRegex(home[0][1], r"max-width:\s*68ch")
 
     def test_claim_notes_have_no_explicit_grid_row(self):
         for selector, body in self.rules(r"\.claim.*\.note"):
