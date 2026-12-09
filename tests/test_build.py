@@ -411,9 +411,25 @@ class ContentTest(SiteCase):
     def test_ai_disclosure_off_hides_process_and_authorship(self):
         self.edit("content/site.toml", 'disclosure = "process"', 'disclosure = "off"')
         self.build_ok()
-        self.assertNotIn("How I build", self.read("index.html"))
-        self.assertNotIn("Authorship totals", self.read("method.html"))
-        self.assertNotIn("Commit authorship", self.read("projects/demo-panel.html"))
+        index = self.read("index.html")
+        method = self.read("method.html")
+        project = self.read("projects/demo-panel.html")
+        for page in (index, method):
+            self.assertNotIn('id="how"', page)
+            self.assertNotIn('id="how-h"', page)
+        self.assertNotIn('id="authorship"', method)
+        self.assertNotIn('id="authorship-h"', method)
+        self.assertNotIn("/method.html#authorship", index)
+        self.assertNotIn("<dt>Commit authorship</dt>", project)
+
+    def test_ai_disclosure_process_shows_process_and_authorship(self):
+        self.build_ok()
+        index = self.read("index.html")
+        method = self.read("method.html")
+        self.assertIn('id="how-h"', index)
+        self.assertIn('<section id="authorship" aria-labelledby="authorship-h">', method)
+        self.assertIn('id="authorship-h"', method)
+        self.assertIn("<dt>Commit authorship</dt>", self.read("projects/demo-panel.html"))
 
     def test_404_uses_root_absolute_links_only(self):
         self.build_ok()

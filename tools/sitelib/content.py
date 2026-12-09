@@ -386,7 +386,7 @@ def _project_prose(slug: str, project: Any) -> Iterator[tuple[str, str, str]]:
     if not isinstance(project, dict):
         return
     file = project_file(slug)
-    for key in ("summary", "problem", "why", "built", "known_limits"):
+    for key in ("summary", "upstream_ref", "problem", "why", "built", "known_limits"):
         yield from _strings(file, key, project.get(key))
     headings = project.get("headings")
     if isinstance(headings, dict):

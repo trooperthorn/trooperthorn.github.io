@@ -1,10 +1,14 @@
 """Content schema tests: the valid fixture loads clean; each violation is one SCHEMA problem."""
 
+import contextlib
+import io
+import re
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
 
+import build
 from sitelib import prerules
 from sitelib.content import (
     FEATURED_HEADINGS,
@@ -308,6 +312,27 @@ class RealContentHeadingsTest(unittest.TestCase):
                     self.assertNotIn("](", text)
                     self.assertNotIn("http", text)
                     self.assertLessEqual(len(text), 80, text)
+
+    def test_rendered_h2_text_has_no_digits_em_dash_or_question_mark(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "dist"
+            quiet = io.StringIO()
+            with contextlib.redirect_stdout(quiet), contextlib.redirect_stderr(quiet):
+                code = build.main(["--root", str(self.ROOT), "--out", str(out)])
+            self.assertEqual(code, 0)
+            pages = sorted(out.rglob("*.html"))
+            self.assertGreaterEqual(len(pages), 8)
+            seen = 0
+            for page in pages:
+                html = page.read_text(encoding="utf-8")
+                for raw in re.findall(r"<h2[^>]*>(.*?)</h2>", html, re.DOTALL):
+                    text = re.sub(r"<[^>]*>", "", raw)
+                    seen += 1
+                    with self.subTest(page=page.name, heading=text):
+                        self.assertFalse(any(ch.isdigit() for ch in text), text)
+                        self.assertNotIn("\u2014", text)
+                        self.assertNotIn("?", text)
+            self.assertGreater(seen, 20)
 
 
 if __name__ == "__main__":

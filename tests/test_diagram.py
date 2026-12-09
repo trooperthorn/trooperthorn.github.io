@@ -384,7 +384,7 @@ class FigureTest(unittest.TestCase):
         table = diagram.text_table(full_model())
         self.assertIn('<table class="stack">', table)
         body = table.split("<tbody>")[1]
-        cells = len(re.findall(r"<t[hd] ", body))
+        cells = len(re.findall(r"<t[hd][ >]", body))
         self.assertEqual(cells, len(re.findall(r"<t[hd] [^>]*data-label=", body)))
         self.assertIn('<th scope="row" data-label="From">', body)
 

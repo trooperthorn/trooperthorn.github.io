@@ -145,19 +145,18 @@ The file stem is the slug (lower-case letters, digits, dashes).
 | `probe` | list of table | no | Derived counts; see below. |
 | `claim` | list of table | no | Security claims; see below. |
 | `image` | list of table | no | `{path, alt, sha256, reviewed}` reviewed screenshots. |
-| `headings` | table | no | Statement headings for the section `<h2>`s; see below. |
+| `headings` | table | for `featured` and promoted | Statement headings for the section `<h2>`s; see below. |
 
 `[headings]` (project) takes the string keys `problem`, `built`, `claims`,
 `limits`, `decisions` and `evidence`; `[headings]` in `site.toml` takes `work`,
 `claims`, `how`, `everything`, `about` and `contact`. Unknown keys and non-string
 values are `SCHEMA` problems, and so are a link and an em dash in a heading. A
 `featured` or promoted (`promote`) project must have `problem`, `built`, `claims`,
-`limits` and `evidence`,
-plus `decisions` when it lists decisions, and `site.toml` must have all six; a missing
-required heading is a `SCHEMA` problem. A heading is a sentence-case
-statement of the point of its section, at most about 70 characters, with no digits
-(counts and versions belong in the section body), no question mark and no marketing
-words; the `claims` heading must be true of the claim statuses on that page. It is
+`limits` and `evidence`, plus `decisions` when it lists decisions, and `site.toml` must
+have all six; a missing required heading is a `SCHEMA` problem. A heading is a
+sentence-case statement of the point of its section, at most about 70 characters,
+with no digits (counts and versions belong in the section body), no question mark and
+no marketing words; the `claims` heading must be true of the claim statuses on that page. It is
 prose: it may hold `code`, is rendered through the prose markup, and is checked by the
 bare-number and em dash rules like any prose field. A section uses its content heading
 when present, otherwise its current label (a safety net that schema-valid content never
@@ -680,19 +679,20 @@ the summary does not carry:
   (status mark and word, then the text), an optional `<p class="note">` (scope or how it
   would be verified), and `<dl class="evidence">` with `<dt>Code</dt><dd>` and
   `<dt>Test</dt><dd>`, the `dl` (and the scope line, when present) wrapped in one
-  `<div class="evidence-rail">`. Each `dd` is a link to the pinned anchor, the path in `<code>`
-  followed by " (not resolved)", or the plain word "none" (`class="none"`, muted sans) when the
-  claim has no such evidence (never a status class). Displayed paths carry `<wbr>` after each `/`. The
-  security register passes `scope=True`, which inserts
-  `<p class="evidence-scope">` (project title, linked when it has a page, then "at" and
-  the pinned 7-character sha) at the top of the rail, before the `dl`. CSS: below 40rem the row is a plain
-  stack; from 40rem the status hangs in a 9.5rem left column; from 64rem the row is a
-  grid of the claim text and notes (column 1, auto rows, so notes stack) and an 18rem
-  evidence rail (column 2, one grid item spanning the rows). `ul.claims` uses the full
-  section width (prose stays at 68ch) with one strong rule at top and bottom, and the
-  home top-claims list shares this. The project `<header>` wraps the breadcrumb, `h1`
-  and summary in `<div class="head-text">`, so from 64rem the scope `dl` rail sits at
-  the top beside one column with no gaps. `li.claim:target` is outlined.
+  `<div class="evidence-rail">`. Each `dd` is a link to the pinned anchor, the path in
+  `<code>` followed by " (not resolved)", or the plain word "none" (`class="none"`,
+  muted sans) when the claim has no such evidence (never a status class). Displayed
+  paths carry `<wbr>` after each `/`. The security register passes `scope=True`, which
+  inserts `<p class="evidence-scope">` (project title, linked when it has a page, then
+  "at" and the pinned 7-character sha) at the top of the rail, before the `dl`. CSS:
+  below 40rem the row is a plain stack; from 40rem the status hangs in a 9.5rem left
+  column; from 64rem the row is a grid of the claim text and notes (column 1, auto rows,
+  so notes stack) and an 18rem evidence rail (column 2, one grid item spanning the
+  rows). `ul.claims` uses the full section width (prose stays at 68ch) with one strong
+  rule at top and bottom, and the home top-claims list shares this. The project
+  `<header>` wraps the breadcrumb, `h1` and summary in `<div class="head-text">`, so
+  from 64rem the scope `dl` rail sits at the top beside one column with no gaps.
+  `li.claim:target` is outlined.
 - Content or facts that fail to load, a missing template, a prose problem (`TOKEN`,
   `LINK`) or a `PROMOTE` problem fails the build and leaves no `dist/`. A pre-existing
   output folder is deleted and replaced only when it is a folder that is empty or holds
@@ -740,7 +740,8 @@ the summary does not carry:
   auxiliary: vendor cloud (HTTPS)". A project whose only transports are aux shows only
   the secondary part, "Reaches, optional or auxiliary: vendor cloud (HTTPS)".
   Group tables keep the stack behaviour, with a 15rem
-  project column from 40.0625rem up (clear of the 40rem stacking query) and a condensed Details column.
+  project column from 40.0625rem up (clear of the 40rem stacking query) and a condensed
+  Details column.
 
 ### `tools/drift.py`
 
@@ -852,9 +853,9 @@ projects in scope (featured only on the index; all shown on `security.html`).
   without colour; the line key uses the same classes.
 - Code-delivery edges: "HACS: code, unsigned" from a GitHub node into Core; for
   apps whose release is attested, "App image: attested" into the app container.
-- Two variants from one model: wide (viewBox 600 wide; height computed, see below) and narrow (viewBox 360
-  wide, zones stacked vertically, 14px labels). CSS shows one per breakpoint.
-  Each has `role="img"`, a `<title>`, `aria-labelledby`, and IDs prefixed by
+- Two variants from one model: wide (viewBox 600 wide; height computed, see below) and
+  narrow (viewBox 360 wide, zones stacked vertically, 14px labels). CSS shows one per
+  breakpoint. Each has `role="img"`, a `<title>`, `aria-labelledby`, and IDs prefixed by
   variant so markers do not collide. A `<details>` text table lists every edge.
 
 Implemented in `sitelib/diagram.py`:
@@ -915,11 +916,11 @@ Implemented in `sitelib/diagram.py`:
   filled triangle, intent a hollow diamond, unverified a hollow circle. The glyph
   span inside `.status` is hidden when CSS applies and is the no-CSS fallback
   (`STATUS_INFO` in `render.py`): ■ ◧ □ ▲ ◇ ○ in that order. The security legend
-  `<dt>` elements carry the same `status status-<key>` classes. Theme follows `prefers-color-scheme`. `--rule` (row separators) and
-  `--surface` (code blocks) are intentionally not gated by CONTRAST; `--rule-strong`
-  draws structural lines. The root font size steps from 100% to 106.25% at
-  `min-width: 64rem`. `tests/test_css.py` pins every token and checks contrast on
-  both `--bg` and `--surface`.
+  `<dt>` elements carry the same `status status-<key>` classes. Theme follows
+  `prefers-color-scheme`. `--rule` (row separators) and `--surface` (code blocks) are
+  intentionally not gated by CONTRAST; `--rule-strong` draws structural lines. The root
+  font size steps from 100% to 106.25% at `min-width: 64rem`. `tests/test_css.py` pins
+  every token and checks contrast on both `--bg` and `--surface`.
 - Type: IBM Plex Sans (`@ibm/plex-sans-variable` 1.0.0, one variable roman file,
   `IBMPlexSansVar-Roman-Latin1.woff2`, weights 100 to 700, widths 85% to 100%) and
   IBM Plex Mono (`@ibm/plex-mono` 2.5.0, `IBMPlexMono-Regular-Latin1.woff2`, weight
