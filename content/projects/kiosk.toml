@@ -2,10 +2,11 @@ repo = "ha_app_kiosk"
 title = "Wayland kiosk for Home Assistant OS"
 kind = "app"
 origin = "original"
-tier = "table"
-order = 10
-group = "apps"
+tier = "featured"
+order = 5
+discipline = "Least privilege and isolation"
 summary = "Runs a full-screen Home Assistant dashboard on Home Assistant OS by starting Chromium inside the Cage Wayland compositor, under a custom AppArmor profile, without host networking, and with the browser running as an unprivileged user."
+page_title = "Wayland kiosk app for Home Assistant OS"
 description = "A Home Assistant OS app that runs a full-screen dashboard in Chromium inside the Cage Wayland compositor, under its own AppArmor profile, as a non-root user."
 problem = "A wall-mounted touchscreen needs a full-screen browser that starts with the host, recovers from crashes and sends touch input to the right display. Earlier versions of this app got there with full device access, host networking and a browser running as root, which left a compromised dashboard page close to the host. The current version runs with Protection mode on: setup runs as root and the compositor as uid 1000 under the app's AppArmor profile, and the browser runs as uid 1000 under a separate child profile."
 why = "It shows a Home Assistant OS kiosk running under its own AppArmor profile, without host networking and with a non-root browser, with CI loading that profile and running the browser under it."
@@ -43,10 +44,6 @@ built = "I built a kiosk with its own AppArmor profile and a non-root browser"
 claims = "The control API, privilege drop and navigation lockdown are enforced"
 limits = "Headless CI cannot prove touch, rotation or wake on real hardware"
 evidence = "Every count here is read from the repository at the pinned commit"
-
-[promote]
-when_paths = ["README.md"]
-replaces = "local-mdm"
 
 [[claim]]
 id = "control-api-auth"

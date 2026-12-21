@@ -16,7 +16,7 @@ from pathlib import Path
 
 import build
 import check
-from sitelib import assets, content, htmlrules, icons, promote, render, render_policy
+from sitelib import assets, content, htmlrules, icons, prerules, promote, render, render_policy
 
 REPO = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "site_basic"
@@ -658,7 +658,7 @@ class ContentTest(SiteCase):
             if data.get("tier") == "featured":
                 featured.append(f'<a href="/projects/{path.stem}.html">')
         self.assertTrue(featured)
-        section = page.index('<section aria-labelledby="featured-h">')
+        section = page.index('<section id="featured" aria-labelledby="featured-h">')
         self.assertLess(section, page.index('id="everything"'))
         for link in featured:
             self.assertIn(link, page[section:page.index('id="everything"')])
@@ -678,16 +678,15 @@ class ContentTest(SiteCase):
     def test_projects_index_keeps_index_table_class_and_everything_id(self):
         self.build_ok()
         page = self.read("projects/index.html")
-        self.assertIn('<section id="everything" aria-labelledby="everything-h">', page)
+        self.assertIn('<section id="everything" aria-labelledby="everything-h" class="wide">', page)
         self.assertIn('<table class="stack index-table">', page)
 
-    def test_work_section_links_to_projects(self):
+    def test_work_section_links_to_projects_and_connections(self):
         self.build_ok()
         work = self.read("index.html").split('<section id="work"')[1].split("</section>")[0]
-        self.assertTrue(
-            work.rstrip().endswith(
-                '<p><a href="/projects/">All shown projects, grouped by kind</a></p>'
-            )
+        onward = work.split('<p class="onward">')[1]
+        self.assertEqual(
+            re.findall(r'href="([^"]+)"', onward), ["/projects/", "/security.html#diagram"]
         )
 
     def test_index_has_no_everything_section(self):
@@ -712,7 +711,7 @@ class ContentTest(SiteCase):
         index = self.read("index.html")
         self.assertIn(
             '<span class="num">1</span> of <span class="num">2</span> shown repositories pin',
-            index,
+            self.read("security.html"),
         )
         self.assertIn("/security.html#claim-demo-panel-ws-gating", index)
         self.assertIn("(self-reported)", index)
@@ -729,12 +728,12 @@ class ContentTest(SiteCase):
     def test_supply_chain_fact_uses_aggregates(self):
         self.set_aggregates(actions_sha_pinned=7, shown_repos=9, attestation=3)
         self.build_ok()
-        index = self.read("index.html")
+        page = self.read("security.html")
         self.assertIn(
             '<span class="num">7</span> of <span class="num">9</span> shown repositories pin '
             "every GitHub Action they use to a commit SHA, and "
             '<span class="num">3</span> have a workflow step',
-            index,
+            page,
         )
 
     def test_supply_chain_fact_omitted_when_aggregate_missing(self):
@@ -742,13 +741,12 @@ class ContentTest(SiteCase):
             with self.subTest(key=key):
                 self.set_aggregates(**{key: None})
                 self.build_ok()
-                self.assertNotIn("shown repositories pin", self.read("index.html"))
-                self.assertIn("test functions in the featured work", self.read("index.html"))
+                self.assertNotIn("shown repositories pin", self.read("security.html"))
                 self.save_facts(json.loads((FIXTURE / "data" / "facts.json").read_text("utf-8")))
 
     def test_supply_chain_fact_never_says_signed(self):
         self.build_ok()
-        line = re.search(r"<li>[^<]*<span[^>]*>1</span> of .*?</li>", self.read("index.html"), re.S)
+        line = re.search(r'<p class="supply">.*?</p>', self.read("security.html"), re.S)
         self.assertIsNotNone(line)
         self.assertNotIn("signed", line.group(0).lower())
 
@@ -764,11 +762,12 @@ class ContentTest(SiteCase):
     def test_claims_intro_absent_without_key(self):
         self.build_ok()
         section = self.read("index.html").split('id="claims"', 1)[1]
-        self.assertTrue(section.split("</h2>", 1)[1].lstrip().startswith('<ul class="claims">'))
+        body = section.split('<div class="section-body">', 1)[1].lstrip()
+        self.assertTrue(body.startswith('<ul class="claims">'), body[:80])
 
     def career_sentence(self) -> str:
         index = self.read("index.html")
-        match = re.search(r"<li>([^<]*?\.) <span class=\"mark\">", index)
+        match = re.search(r'<p class="career-line">([^<]*?\.) <span class="mark">', index)
         self.assertIsNotNone(match)
         return html.unescape(match.group(1))
 
@@ -820,7 +819,7 @@ class ContentTest(SiteCase):
         index = self.read("index.html")
         self.assertRegex(
             index,
-            r'<span class="mark"><a href="/#self-reported">\(self-reported\)</a></span></li>',
+            r'<span class="mark"><a href="/#self-reported">\(self-reported\)</a></span></p>',
         )
 
     def test_self_reported_explainer_present_once(self):
@@ -828,8 +827,8 @@ class ContentTest(SiteCase):
         index = self.read("index.html")
         self.assertEqual(index.count('id="self-reported"'), 1)
         self.assertIn(
-            '<p class="note" id="self-reported">Career entries and talks are self-reported: they '
-            "come from me, not from the repositories, so nothing on this site checks them.</p>",
+            '<p class="note" id="self-reported">Everything in this section is self-reported: it '
+            "comes from me, not from the repositories, so nothing on this site checks it.</p>",
             index,
         )
 
@@ -837,8 +836,8 @@ class ContentTest(SiteCase):
         self.edit("content/projects/demo-panel.toml", "Security notes", "Threat model")
         self.build_ok()
         page = self.read("security.html")
-        self.assertIn("<h3>Access control</h3>", page)
-        self.assertIn("<h3>Audit and logging</h3>", page)
+        self.assertIn('<h3 id="register-access">Access control</h3>', page)
+        self.assertIn('<h3 id="register-audit">Audit and logging</h3>', page)
         self.assertIn('<span class="visually-hidden">Yes</span>', page)
         self.assertIn('<span class="visually-hidden">No</span>', page)
         self.assertIn("Enforced", page)
@@ -849,7 +848,7 @@ class ContentTest(SiteCase):
     def test_security_diagram_section_has_a_visible_heading(self):
         self.build_ok()
         page = self.read("security.html")
-        self.assertIn('<section class="security-diagram" aria-labelledby="diagram-h">', page)
+        self.assertIn('<section id="diagram" aria-labelledby="diagram-h" class="wide">', page)
         heading = re.search(r'<h2 id="diagram-h">([^<]*)</h2>', page).group(1)
         self.assertLessEqual(len(heading), 70)
         self.assertNotRegex(heading, r"\d")
@@ -873,10 +872,10 @@ class ContentTest(SiteCase):
         marks = (
             'id="top"',
             'id="statuses"',
-            'class="security-diagram"',
             'id="register"',
             'id="threat-models"',
             'id="controls"',
+            'id="diagram"',
         )
         positions = [page.index(m) for m in marks]
         self.assertEqual(positions, sorted(positions))
@@ -1206,29 +1205,42 @@ class HomeLayoutTest(SiteCase):
         index = self.read("index.html")
         return index.split('<article class="row">')[1].split("</article>")[0]
 
-    def test_linkedin_link_is_a_button_and_hero_text_is_wrapped(self):
+    def test_cover_puts_words_and_evidence_on_two_sides_of_the_boundary(self):
         self.build_ok()
         index = self.read("index.html")
         self.assertRegex(index, r'<a class="button" href="https://www\.linkedin\.com/')
-        self.assertIn('<div class="hero-text">', index)
-        self.assertLess(index.index("hero-text"), index.index('class="hero-diagram"'))
+        marks = ('class="cover-said"', 'class="cover-line"', 'class="cover-shown"', 'id="about"')
+        positions = [index.index(m) for m in marks]
+        self.assertEqual(positions, sorted(positions))
+        self.assertEqual(len(re.findall(r"<h1[\s>]", index)), 1)
+
+    def test_register_map_counts_match_the_claims(self):
+        self.build_ok()
+        for name in ("index.html", "security.html"):
+            page = self.read(name)
+            rows = page.split('<ul class="register-map">', 1)[1].split("</ul>", 1)[0]
+            rows = [r for r in rows.split("<li>") if r]
+            self.assertEqual(len(rows), 2, name)
+            access, audit = rows
+            self.assertIn('href="/security.html#register-access"', access)
+            self.assertIn('>1</span> of <span class="num">1</span> enforced', access)
+            self.assertEqual(access.count('class="tick status-enforced"'), 1)
+            self.assertIn('>0</span> of <span class="num">2</span> enforced', audit)
+            self.assertEqual(audit.count('class="tick status-intent"'), 2)
+            self.assertIn(": 2 intent</span>", audit)
+            key = page.split('<ul class="map-key">', 1)[1].split("</ul>", 1)[0]
+            self.assertIn('<span class="num">1</span> enforced', key)
+            self.assertIn('<span class="num">2</span> intent', key)
 
     FOCUS = 'focus = ["Alpha term", "Beta term"]\n'
 
-    def test_focus_line_follows_role(self):
+    def test_focus_terms_are_metadata_only(self):
         self.edit("content/site.toml", 'site_repo = "trooperthorn.github.io"\n',
                   'site_repo = "trooperthorn.github.io"\n' + self.FOCUS)
         self.build_ok()
         index = self.read("index.html")
-        focus = '<p class="focus"><span>Alpha term</span><span>Beta term</span></p>'
-        self.assertIn(focus, index)
-        role = index.index('<p class="role"')
-        self.assertLess(role, index.index(focus))
-        self.assertLess(index.index(focus), index.index('<p class="pitch"'))
-
-    def test_focus_line_absent_without_focus_key(self):
-        self.build_ok()
-        self.assertNotIn('class="focus"', self.read("index.html"))
+        self.assertIn('<meta itemprop="knowsAbout" content="Alpha term">', index)
+        self.assertEqual(index.count("Alpha term"), 1)
 
     GITHUB = 'github = "https://github.com/trooperthorn/"' + chr(10)
 
@@ -1279,10 +1291,7 @@ class HomeLayoutTest(SiteCase):
             r'<a class="button" href="https://www\.linkedin\.com/in/example" rel="me" '
             r'itemprop="sameAs">LinkedIn</a>',
         )
-        self.assertIn(
-            '<a href="https://github.com/trooperthorn/" rel="me" itemprop="sameAs">GitHub</a>',
-            index,
-        )
+        self.assertIn('<link itemprop="sameAs" href="https://github.com/trooperthorn/">', index)
 
     def test_same_as_only_inside_person_scope(self):
         index = self.with_github_and_focus()
@@ -1342,9 +1351,8 @@ class HomeLayoutTest(SiteCase):
         nav = re.findall(r'<li><a href="([^"]*)"[^>]*>([^<]*)</a></li>', header)
         self.assertEqual(
             nav,
-            [("/#about", "Experience"), ("/#work", "Work"), ("/projects/", "Projects"),
-             ("/security.html", "Security"),
-             ("/method.html", "Method"), ("/#contact", "Contact")],
+            [("/#about", "Experience"), ("/#work", "Work"), ("/security.html", "Evidence"),
+             ("/#contact", "Contact")],
         )  # fmt: skip
 
     def test_how_section_text_unchanged(self):
@@ -1369,14 +1377,14 @@ class HomeLayoutTest(SiteCase):
     def test_print_resume_line_present_without_two_page(self):
         self.build_ok()
         index = self.read("index.html")
-        line = '<p class="note print-hide">This page prints as a resume from your browser.</p>'
-        contact = index.split('<section id="contact"')[1].split("</section>")[0]
-        self.assertIn(line, contact)
+        line = '<p class="note print-hide">Need a resume? Print this page or save it as a PDF.</p>'
+        self.assertIn(line, index.split('<div class="cover-said">')[1].split("</div>")[0])
+        self.assertEqual(index.count(line), 1)
         self.assertNotRegex(index.lower(), r"two[- ]page")
 
     def test_about_paragraphs_no_generalisation_about_other_integrations(self):
         about = [p for p in self.real_site()["copy"]["about"]]
-        self.assertTrue(about[2].startswith("Home Assistant is where I practise that in the open."))
+        self.assertTrue(about[0].startswith("I reason in NIST SP 800-53 control families"))
         self.assertNotIn("volunteers", " ".join(about))
         out = Path(self._tmp.name) / "real-dist"
         self.assertEqual(run_build(REPO, "--out", str(out)), (0, []))
@@ -1398,25 +1406,37 @@ class HomeLayoutTest(SiteCase):
     def about_section(self, index: str) -> str:
         return index.split('<section id="about"', 1)[1].split("</section>", 1)[0]
 
-    def test_expertise_dl_first_in_about(self):
+    def test_experience_leads_with_leadership_then_career_then_expertise(self):
         about = self.about_section(self.real_index())
-        body = about.split("</h2>", 1)[1].lstrip()
-        self.assertTrue(body.startswith('<dl class="expertise spec">'), body[:80])
-        labels = re.findall(r"<dt>([^<]*)</dt>", body.split("</dl>", 1)[0])
+        marks = (
+            '<dl class="leadership spec">', '<ol class="record">', '<dl class="expertise spec">',
+        )  # fmt: skip
+        positions = [about.index(m) for m in marks]
+        self.assertEqual(positions, sorted(positions))
+        expertise = about.split(marks[2], 1)[1].split("</dl>", 1)[0]
+        labels = re.findall(r"<dt>([^<]*)</dt>", expertise)
         self.assertEqual(labels, ["Domains", "Frameworks", "Sectors", "Talks"])
+
+    def test_leadership_claims_no_team_and_no_job_search(self):
+        """Sean confirmed program, briefing, and audit or incident work, not leading people."""
+        index = html.unescape(self.real_index()).lower()
+        for phrase in ("my team", "a team", "team of", "direct reports", "managed people"):
+            self.assertNotIn(phrase, index)
+        for phrase in ("ciso", "chief information security", "open to work", "seeking"):
+            self.assertNotIn(phrase, index)
 
     def test_talks_sentence_exact(self):
         about = self.about_section(self.real_index())
         talks = about.split("<dt>Talks</dt><dd>", 1)[1].split("</dd>", 1)[0]
-        mark = '<span class="mark"><a href="/#self-reported">(self-reported)</a></span>'
         self.assertEqual(
             talks,
             "I have given talks and presentations on Zero Trust, cybersecurity, identity and "
-            "access management, security architecture and incident response. " + mark,
+            "access management, security architecture and incident response.",
         )
 
     def test_no_certification_or_clearance_words(self):
-        text = self.real_index().lower()
+        # The crosswalk link says it is not a certification; nothing else may use the word.
+        text = self.real_index().lower().replace("(documentation, not a certification)", "")
         self.assertNotIn("clearance", text)
         self.assertEqual(re.findall(r"certif(?!icate)\w*", text), [])
 
@@ -1431,13 +1451,12 @@ class HomeLayoutTest(SiteCase):
         )
         self.assertIn('<p class="years num">2010 to present</p>', about)
 
-    def test_every_record_entry_marked_self_reported(self):
+    def test_self_reported_note_opens_the_experience_section(self):
         self.build_ok()
-        record = self.about_section(self.read("index.html")).split('<ol class="record">', 1)[1]
-        items = record.split("</ol>", 1)[0].split("<li>")[1:]
-        self.assertGreaterEqual(len(items), 2)
-        for item in items:
-            self.assertIn('<span class="mark">(self-reported)</span></p></div></li>', item)
+        about = self.about_section(self.read("index.html"))
+        body = about.split('<div class="section-body">', 1)[1].lstrip()
+        self.assertTrue(body.startswith('<p class="note" id="self-reported">'), body[:80])
+        self.assertLess(about.index('id="self-reported"'), about.index('<ol class="record">'))
 
     def test_self_reported_explainer_still_present_once(self):
         index = self.real_index()
@@ -1448,83 +1467,6 @@ class HomeLayoutTest(SiteCase):
         index = self.real_index()
         self.assertIn("I served two deployments and led a smart card PKI rollout.", index)
         self.assertNotIn("Including two deployments", index)
-
-    def test_index_has_one_h1_and_the_diagram_h2_inside_the_hero_diagram(self):
-        self.build_ok()
-        index = self.read("index.html")
-        self.assertEqual(len(re.findall(r"<h1[\s>]", index)), 1)
-        hero = re.search(r'<div class="hero-diagram">(.*?)</figure>', index, re.S).group(1)
-        self.assertTrue(
-            hero.startswith(
-                "<h2>Each featured project is drawn where it crosses a trust boundary</h2>"
-            )
-        )
-        self.assertEqual(hero.count("<h2"), 1)
-        self.assertRegex(hero, r'<h3 id="pd-featured-devices-h" class="pd-h-zone">')
-        self.assertNotIn("<h2", index.split('<div class="hero-diagram">')[0].split("</h1>")[1])
-
-    def test_featured_row_lists_reaches_line_before_meta(self):
-        self.build_ok()
-        row = self.featured_row()
-        want = "Reaches: devices (serial); optional or auxiliary: vendor cloud (HTTPS)"
-        self.assertIn(f'<p class="reaches">{want}</p>', row)
-        self.assertLess(row.index("reaches"), row.index('<ul class="meta">'))
-
-    def test_featured_row_orders_zones_and_kind_words(self):
-        extra = (
-            '[[transports]]\nkind = "cloud_https"\nto = "Cloud"\n\n'
-            '[[transports]]\nkind = "lan_udp"\nto = "Hub"\n\n'
-            '[[transports]]\nkind = "lan_tcp"\nto = "Hub"\n\n'
-        )
-        self.edit(
-            "content/projects/demo-panel.toml",
-            '[[transports]]\nkind = "serial"',
-            extra + '[[transports]]\nkind = "serial"',
-        )
-        self.build_ok()
-        want = (
-            "Reaches: devices (serial), LAN (TCP, UDP), vendor cloud (HTTPS); "
-            "optional or auxiliary: vendor cloud (HTTPS)"
-        )
-        self.assertIn(f'<p class="reaches">{want}</p>', self.featured_row())
-
-    def test_featured_row_with_only_aux_transports_shows_only_the_secondary_part(self):
-        path = self.root / "content" / "projects" / "demo-panel.toml"
-        text = path.read_text(encoding="utf-8")
-        text = text.replace('kind = "serial"', 'kind = "serial"\naux = true')
-        path.write_text(text, encoding="utf-8", newline="\n")
-        self.build_ok()
-        want = "Reaches, optional or auxiliary: devices (serial), vendor cloud (HTTPS)"
-        self.assertIn(f'<p class="reaches">{want}</p>', self.featured_row())
-        self.assertNotIn("Reaches:", self.featured_row())
-
-    def test_featured_row_never_lists_a_reach_false_aux_transport(self):
-        path = self.root / "content" / "projects" / "demo-panel.toml"
-        text = path.read_text(encoding="utf-8")
-        text = text.replace('kind = "cloud_https"', 'kind = "cloud_https"\nreach = false')
-        path.write_text(text, encoding="utf-8", newline="\n")
-        self.build_ok()
-        self.assertIn('<p class="reaches">Reaches: devices (serial)</p>', self.featured_row())
-
-    def test_featured_row_without_transports_has_no_reaches_line(self):
-        path = self.root / "content" / "projects" / "demo-panel.toml"
-        text = path.read_text(encoding="utf-8")
-        start = text.index("[[transports]]")
-        end = text.index("[[docs]]")
-        path.write_text(text[:start] + text[end:], encoding="utf-8", newline="\n")
-        self.build_ok()
-        self.assertNotIn("Reaches", self.read("index.html"))
-
-    def test_featured_row_with_only_opted_out_transports_has_no_reaches_line(self):
-        path = self.root / "content" / "projects" / "demo-panel.toml"
-        text = path.read_text(encoding="utf-8")
-        for kind in ("serial", "cloud_https"):
-            self.assertIn(f'kind = "{kind}"', text)
-            text = text.replace(f'kind = "{kind}"', f'kind = "{kind}"\nreach = false')
-        path.write_text(text, encoding="utf-8", newline="\n")
-        self.build_ok()
-        self.assertNotIn("Reaches", self.read("index.html"))
-
 
 class HeadingsTest(SiteCase):
     def test_content_headings_replace_labels_and_keep_ids(self):
@@ -1573,25 +1515,21 @@ class HeadingsTest(SiteCase):
 
 
 class NavCurrentTest(SiteCase):
-    def test_projects_in_nav_with_aria_current_only_there(self):
+    def test_each_inner_page_marks_its_section_in_the_nav(self):
         self.build_ok()
-        page = self.read("projects/index.html")
-        self.assertIn('<a href="/projects/" aria-current="page">Projects</a>', page)
-        self.assertNotIn('<a href="/projects/" aria-current', self.read("index.html"))
-        self.assertIn('<a href="/projects/">Projects</a>', self.read("method.html"))
-
-    def test_only_security_and_method_mark_a_current_link(self):
-        self.build_ok()
-        marked = {
-            "security.html": "Security", "method.html": "Method", "projects/index.html": "Projects",
-        }
         for page in self.html_files():
             rel = page.relative_to(self.dist).as_posix()
             text = self.read(rel)
-            self.assertEqual(text.count("aria-current"), 1 if rel in marked else 0, rel)
-            if rel in marked:
-                self.assertIn(f'aria-current="page">{marked[rel]}</a>', text)
-
+            found = re.findall(r'aria-current="(\w+)">([^<]*)</a>', text)
+            if rel == "security.html":
+                want = [("page", "Evidence")]
+            elif rel == "method.html":
+                want = [("true", "Evidence")]
+            elif rel.startswith("projects/"):
+                want = [("true", "Work")]
+            else:
+                want = []
+            self.assertEqual(found, want, rel)
 
 class BrandRoleTest(SiteCase):
     def test_brand_role_from_person_role(self):
@@ -1638,7 +1576,7 @@ class MethodSpecListTest(SiteCase):
 class KickerTocTest(SiteCase):
     INDEX_KICKERS = {
         "about": "Experience", "work": "Selected work", "claims": "Security claims",
-        "how": "Process", "contact": "Contact",
+        "how": "Governance", "contact": "Contact",
     }
 
     def test_kicker_precedes_each_index_h2(self):
@@ -1646,7 +1584,7 @@ class KickerTocTest(SiteCase):
         index = self.read("index.html")
         for ident, label in self.INDEX_KICKERS.items():
             self.assertIn(
-                f'<section id="{ident}" aria-labelledby="{ident}-h">\n'
+                f'<section id="{ident}" aria-labelledby="{ident}-h">\n<div class="section-head">\n'
                 f'<p class="kicker">{label}</p>\n<h2 id="{ident}-h">',
                 index,
                 ident,
@@ -2065,7 +2003,6 @@ class FooterContactTest(SiteCase):
         self.assertNotIn("<ul", contact)
         self.assertNotIn("<li", contact)
         self.assertIn('<p class="actions">', contact)
-        self.assertIn("print-hide", contact)
 
     def test_contact_links_keep_rel_me(self):
         self.edit(
@@ -2112,22 +2049,6 @@ class SecurityWeightTest(SiteCase):
     WRITING = 'contact = "You can reach me by email"\n'
     WRITING_KEY = WRITING + 'writing = "I publish threat models and reference guides"\n'
 
-    def add_writing_project(self, slug: str, repo: str, title: str) -> None:
-        """A featured copy of demo-panel, with its own repository and title."""
-        source = (self.root / "content" / "projects" / "demo-panel.toml").read_text(
-            encoding="utf-8"
-        )
-        text = source.replace('repo = "ha_int_demo"', f'repo = "{repo}"')
-        text = text.replace('title = "Demo Panel"', f'title = "{title}"', 1)
-        text = text.replace("rank = 1"+chr(10), "")  # ranks are unique across projects
-        (self.root / "content" / "projects" / f"{slug}.toml").write_text(
-            text, encoding="utf-8", newline=chr(10)
-        )
-        facts = self.load_facts()
-        facts["repos"][repo] = dict(facts["repos"]["ha_int_demo"])
-        facts["public_repos"].append(repo)
-        self.save_facts(facts)
-
     def test_evidence_link_text_unique_on_index(self):
         panel = "content/projects/demo-panel.toml"
         self.edit(
@@ -2160,32 +2081,22 @@ class SecurityWeightTest(SiteCase):
     def writing_section(self) -> str:
         return self.read("index.html").split('<section id="writing"')[1].split("</section>")[0]
 
-    def test_writing_links_resolve(self):
+    def test_writing_lists_the_documents_marked_record(self):
         self.edit("content/site.toml", self.WRITING, self.WRITING_KEY)
-        self.add_writing_project("hacs-red-team", "ha_int_red", "Red Team")
-        self.add_writing_project("solarwinds", "ha_int_swis", "Orion")
+        self.edit("content/projects/demo-panel.toml", 'path = "docs/security.md"\n',
+                  'path = "docs/security.md"\nrecord = true\n')
         self.build_ok()
         section = self.writing_section()
-        self.assertEqual(
-            re.findall(r'href="([^"]+)"', section),
-            [
-                "/projects/hacs-red-team.html",
-                "/projects/solarwinds.html",
-                "/security.html#threat-models",
-            ],
-        )
-        self.assertIn("Threat models on the security page", section)
-        self.assertTrue((self.dist / "projects" / "hacs-red-team.html").is_file())
-        self.assertTrue((self.dist / "projects" / "solarwinds.html").is_file())
-        self.assertIn('id="threat-models"', self.read("security.html"))
+        hrefs = re.findall(r'href="([^"]+)"', section)
+        self.assertEqual(len(hrefs), 2)
+        self.assertRegex(hrefs[0], r"^https://github\.com/trooperthorn/ha_int_demo/blob/[0-9a-f]+/")
+        self.assertTrue(hrefs[0].endswith("docs/security.md"))
+        self.assertEqual(hrefs[1], "/security.html#threat-models")
 
-    def test_writing_list_drops_links_to_projects_that_are_not_shown(self):
+    def test_writing_section_absent_without_records(self):
         self.edit("content/site.toml", self.WRITING, self.WRITING_KEY)
         self.build_ok()
-        self.assertEqual(
-            re.findall(r'href="([^"]+)"', self.writing_section()),
-            ["/security.html#threat-models"],
-        )
+        self.assertNotIn('id="writing"', self.read("index.html"))
 
     def test_writing_list_absent_without_heading(self):
         self.build_ok()
@@ -2198,10 +2109,132 @@ class SecurityWeightTest(SiteCase):
             site = tomllib.load(handle)
         self.assertEqual(
             site["headings"]["writing"],
-            "I publish threat models and reference guides alongside the code",
+            "I keep threat models, control mappings and decisions in the open",
         )
-        for slug in render.WRITING_PROJECTS:
-            self.assertTrue((REPO / "content" / "projects" / f"{slug}.toml").is_file(), slug)
+
+
+class CoverSheetTest(SiteCase):
+    """The leadership, risk and private tables of site.toml, and what they render."""
+
+    TABLES = """
+[[leadership]]
+area = "Program ownership"
+text = "I owned a program."
+
+[[risk]]
+risk = "A viewer could write."
+decision = "reduce"
+treatment = "The server refuses it."
+remains = "Owners still can."
+project = "demo-panel"
+claim = "ws-gating"
+
+[[risk]]
+risk = "One panel only."
+decision = "accept"
+treatment = "I accepted it."
+remains = "A second panel needs a second instance."
+project = "demo-panel"
+
+[[private]]
+slug = "quiet-tool"
+title = "Quiet Tool"
+description = "A private tool, described only."
+summary = "It answers questions offline."
+purpose = "It keeps names right."
+features = ["Lookup: it finds a name.", "Check: it refuses a wrong one."]
+"""
+
+    def add_tables(self) -> None:
+        path = self.root / "content" / "site.toml"
+        path.write_text(path.read_text("utf-8") + self.TABLES, encoding="utf-8", newline="\n")
+
+    def test_risk_rows_link_a_claim_or_the_known_limits(self):
+        self.add_tables()
+        self.build_ok()
+        section = self.read("index.html").split('<section id="approach"')[1].split("</section>")[0]
+        self.assertIn('<strong class="decision">Reduced</strong> The server refuses it.', section)
+        self.assertIn('<strong class="decision">Accepted</strong>', section)
+        self.assertEqual(
+            re.findall(r'href="([^"]+)"', section),
+            ["/security.html#claim-demo-panel-ws-gating", "/projects/demo-panel.html#limits"],
+        )
+        self.assertIn('id="claim-demo-panel-ws-gating"', self.read("security.html"))
+        self.assertIn('id="limits"', self.read("projects/demo-panel.html"))
+
+    def test_risk_link_rule_names_the_broken_row(self):
+        self.add_tables()
+        for old, new, message in (
+            ('claim = "ws-gating"', 'claim = "gone"', "risk[0] names claim 'gone'"),
+            ('project = "demo-panel"\nclaim', 'project = "gone"\nclaim', "names project 'gone'"),
+        ):
+            with self.subTest(new=new):
+                self.edit("content/site.toml", old, new)
+                site = tomllib.loads((self.root / "content" / "site.toml").read_text("utf-8"))
+                demo = self.root / "content" / "projects" / "demo-panel.toml"
+                projects = {"demo-panel": tomllib.loads(demo.read_text("utf-8"))}
+                found = prerules.check_risk_links(site, projects)
+                self.assertEqual([p.rule for p in found], ["RISK-LINK"])
+                self.assertIn(message, found[0].message)
+                self.edit("content/site.toml", new, old)
+
+    def test_private_project_is_described_without_links_or_status(self):
+        self.add_tables()
+        self.build_ok()
+        page = self.read("projects/quiet-tool.html")
+        main = page.split("<main", 1)[1].split("</main>", 1)[0]
+        self.assertIn("This repository is private", main)
+        self.assertIn("<li>Lookup: it finds a name.</li>", main)
+        self.assertEqual(re.findall(r'href="([^"]+)"', main), ["/#work"])
+        self.assertNotIn("status-", main)
+        self.assertIn("/projects/quiet-tool.html</loc>", self.read("sitemap.xml"))
+        for name in ("index.html", "projects/index.html"):
+            self.assertIn('<a href="/projects/quiet-tool.html">Quiet Tool</a>', self.read(name))
+        self.assertNotIn("quiet-tool", self.read("security.html"))
+
+    def test_private_slug_may_not_shadow_a_project(self):
+        self.add_tables()
+        self.edit("content/site.toml", 'slug = "quiet-tool"', 'slug = "demo-panel"')
+        code, lines = run_build(self.root)
+        self.assertEqual(code, 1)
+        self.assertTrue(any("demo-panel" in line for line in lines), lines)
+
+    def test_nav_links_risk_only_when_the_section_exists(self):
+        self.add_tables()
+        self.build_ok()
+        header = self.read("index.html").split("</header>")[0]
+        self.assertIn('<li><a href="/#approach">Risk</a></li>', header)
+
+    def test_cover_leadership_line_is_marked_self_reported(self):
+        self.edit("content/site.toml", "[copy]\n", '[copy]\nleadership = "I owned a budget."\n')
+        self.build_ok()
+        cover = self.read("index.html").split('class="cover-said"')[1].split("</div>")[0]
+        line = re.search(r'<p class="career-line">I owned a budget\. (.*?)</p>', cover)
+        self.assertIsNotNone(line)
+        self.assertIn('href="/#self-reported"', line.group(1))
+
+    def test_brief_is_shown_at_home_and_the_full_text_in_the_register(self):
+        self.edit("content/projects/demo-panel.toml", "rank = 1\n",
+                  'rank = 1\nbrief = "Only owners write."\n')  # fmt: skip
+        self.build_ok()
+        index, security = self.read("index.html"), self.read("security.html")
+        self.assertIn("Only owners write.", index)
+        self.assertNotIn("Write commands refuse non-owners", index)
+        self.assertIn("Write commands refuse non-owners", security)
+        self.assertNotIn("Only owners write.", security)
+
+    def test_leadership_rows_render_in_experience(self):
+        self.add_tables()
+        self.build_ok()
+        about = self.read("index.html").split('<section id="about"')[1].split("</section>")[0]
+        self.assertIn("<dt>Program ownership</dt><dd>I owned a program.</dd>", about)
+
+    def test_sections_absent_without_their_tables(self):
+        self.build_ok()
+        index = self.read("index.html")
+        self.assertNotIn('id="approach"', index)
+        self.assertNotIn('class="leadership', index)
+        self.assertNotIn('id="private"', self.read("projects/index.html"))
 
 
 if __name__ == "__main__":

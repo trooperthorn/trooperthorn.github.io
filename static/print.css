@@ -1,24 +1,37 @@
 /* Print: the home page prints as a resume; project and security pages are an evidence
    binder. This sheet loads with media=print, so the :root block below only affects paper.
    It repeats the light tokens of site.css (a test keeps them equal) so a reader in dark
-   mode still prints black on white. Every status colour is black: the mark shapes and
+   mode still prints black on white, and maps the home cover onto them. Every status colour is black: the mark shapes and
    words carry the status on paper. */
 :root {
   color-scheme: light;
   --bg: #ffffff;
-  --ink: #141414;
-  --muted: #5c5c5c;
-  --link: #0a3d8f;
+  --ink: #14181f;
+  --muted: #525a66;
+  --link: #0b4a7a;
   --boundary: #c8102e;
-  --rule-strong: #767676;
-  --rule: #dcdcdc;
-  --surface: #f4f4f4;
+  --rule-strong: #6b7380;
+  --rule: #d9dee4;
+  --surface: #f3f5f7;
   --status-enforced: #000;
   --status-best_effort: #000;
   --status-cosmetic: #000;
   --status-advisory: #000;
   --status-intent: #000;
   --status-unverified: #000;
+  --cover-bg: #ffffff;
+  --cover-ink: #14181f;
+  --cover-muted: #525a66;
+  --cover-link: #0b4a7a;
+  --cover-boundary: #c8102e;
+  --cover-rule-strong: #6b7380;
+  --cover-rule: #d9dee4;
+  --cover-status-enforced: #000;
+  --cover-status-best_effort: #000;
+  --cover-status-cosmetic: #000;
+  --cover-status-advisory: #000;
+  --cover-status-intent: #000;
+  --cover-status-unverified: #000;
 }
 
 @page { margin: 15mm 16mm 16mm; }
@@ -34,10 +47,10 @@ a, .site-footer a, .project-head .crumb a { color: #000; text-decoration: none; 
 h1, h2, h3 { color: #000; }
 h2, h3 { break-after: avoid; }
 thead th, .matrix thead th { position: static; }
-.muted, .meta, .row .summary, .row .reaches, .site-footer, th, dt, details summary { color: #000; }
+.muted, .meta, .hero .role, .hero .career-line, .record .years, .also-note, .site-footer, th, dt, details summary { color: #000; }
 
 /* Chrome that has no use on paper. */
-.site-header nav, .brand-role, .skip, .hero-diagram, footer nav, .site-footer ul.meta li + li, .toc { display: none; }
+.site-header nav, .brand-role, .skip, footer nav, .site-footer ul.meta li + li, .toc { display: none; }
 .site-header { min-height: 0; border-bottom: 1px solid #000; padding-block: 0 4pt; }
 .site-footer { padding-block: 6pt 0; font-size: 8pt; border-top: 1px solid #000; }
 .site-header, main, .site-footer { max-width: none; padding-inline: 0; margin-inline: 0; }
@@ -53,31 +66,45 @@ main section a[href^="/"]::after, main article a[href^="/"]::after {
   content: " https://trooperthorn.github.io" attr(href);
   font-family: var(--mono); font-size: 8pt; overflow-wrap: anywhere;
 }
-main a[href^="mailto:"]::after { content: none; }
+main a[href^="mailto:"]::after, main section .register-map a[href^="/"]::after { content: none; }
 .project-head .crumb a::after { content: none; }
 
-/* Home page: a resume. After the reorder the order is hero, about, work, claims,
-   how, contact; the rule below hides everything after work. */
-/* The hero exists only on the home page; project pages keep their own #claims. */
-.print-hide { display: none; }
-.hero ~ #claims, .hero ~ #how, .hero ~ #contact { display: none; }
-.hero h1 { font-size: 20pt; margin: 0 0 2pt; }
-.hero .role { font-size: 11pt; margin: 0 0 4pt; }
-.hero .pitch { font-size: 10pt; line-height: 1.38; margin: 0 0 4pt; }
-.hero { display: block; }
-.hero-text { display: block; }
-.focus { font-size: 9pt; margin: 0 0 4pt; }
-.facts { margin: 0 0 4pt; border-color: #000; }
-.facts > li { padding: 2pt 0; border-color: #000; }
-.facts .mark a::after { content: none; }
-.actions { display: block; margin: 0; }
-a.button { display: inline; min-height: 0; padding: 0; border: 0; color: #000; }
-.row { display: block; padding: 5pt 0; border-color: #000; break-inside: avoid; }
-.row h3 { font-size: 10.5pt; margin: 0 0 2pt; }
-.row .why, .row .summary, .row .reaches { font-size: 9.5pt; margin: 0 0 2pt; }
-.row .meta { display: block; font-size: 9.5pt; margin: 0; }
-.row .meta li { display: inline; padding: 0; border: 0; }
-.row .meta li + li::before { content: "\00B7"; margin-inline: 0.4em; }
+/* Home page: a resume. It keeps the cover's own words, experience, risk decisions and
+   work; the register map, claims, records and contact stay on screen. The hero exists
+   only on the home page, so project pages keep their own #claims. */
+.print-hide, .cover-line, .cover-shown, .onward, body:has(.hero) .site-header { display: none; }
+.hero ~ #claims, .hero ~ #writing, .hero ~ #how, .hero ~ #contact { display: none; }
+.hero ~ section a::after, .hero .mark a::after { content: none !important; }
+.hero ~ section .kicker, .hero .kicker { display: none; }
+#self-reported { font-size: 8.5pt; margin: 0 0 4pt; }
+.hero ~ #approach { break-before: page; border-top: 0; padding-top: 0; }
+.hero { box-shadow: none; clip-path: none; }
+main > section.hero { padding: 0 0 6pt; }
+.hero p { margin: 0 0 4pt; }
+.hero h1 { font-size: 22pt; margin: 0 0 2pt; }
+.hero .role { font-size: 11pt; margin: 0 0 6pt; }
+.hero .statement { max-width: none; font-size: 11pt; margin: 0 0 4pt; }
+.hero .pitch, .hero .career-line { max-width: none; font-size: 9.5pt; line-height: 1.38; }
+.hero .actions { display: block; margin: 4pt 0 0; }
+a.button, a.button.primary { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: #000; }
+.hero .actions a + a { margin-left: 8pt; }
+.section-head h2 { margin: 0 0 4pt; max-width: none; }
+.lead { font-size: 9.5pt; line-height: 1.38; margin: 0 0 4pt; }
+.row { padding: 3pt 0; border-color: #000; break-inside: avoid; }
+.row h3, .also-h { font-size: 10.5pt; margin: 0 0 2pt; }
+.row .why { font-size: 9.5pt; margin: 0 0 2pt; }
+.row .summary, .row .meta, .hero ~ #work .lead { display: none; }
+.also-h { padding-top: 5pt; border-color: #000; }
+.hero ~ #work .also { columns: 2; }
+.also > li { display: block; padding: 1pt 0; border: 0; break-inside: avoid; }
+.also-note { display: inline; font-size: 9pt; }
+.also-note::before { content: "\00B7"; margin-inline: 0.4em; }
+.risk-table th, .risk-table td, .risk-table tbody th { font-size: 8.5pt; line-height: 1.35; padding: 2pt 8pt 2pt 0; }
+.risk-table { table-layout: fixed; }
+.risk-table th:first-child { width: 21%; }
+.risk-table th:nth-child(2), .risk-table th:nth-child(3) { width: 30%; }
+.risk-table .decision { display: inline; }
+.risk-table .status { display: inline-flex; margin: 0; }
 h2 { font-size: 12pt; margin: 0 0 4pt; }
 
 /* Project and security pages: one column, rails inline, evidence in full. */
@@ -87,11 +114,11 @@ dl.scope, dl.spec, dl.legend {
   display: block; margin: 4pt 0 0; border-color: #000;
 }
 dl.scope dt, dl.spec dt { padding: 2pt 0 0; border: 0; font-weight: 600; }
+dl.scope dd, dl.spec dd { border: 0; }
 dl.legend dt { margin: 2pt 0 0; }
 dl.scope dd, dl.spec dd, dl.legend dd { padding: 0 0 2pt; font-size: 9.5pt; }
 ol.record { border-color: #000; }
 ol.record > li { break-inside: avoid; border-color: #000; }
-.expertise .mark a::after { content: none; }
 .claims, .claims > li { border-color: #000; }
 .claims > li, .claims > li.claim { display: block; padding: 4pt 0; break-inside: avoid; }
 .claims > li.claim { padding-left: 0; }
@@ -104,15 +131,16 @@ dl.evidence dd {
 }
 dl.evidence dd a::after { font-size: 7pt; }
 .status { color: #000; }
-.status::before { border-color: #000; }
+.status::before, .tick::before { border-color: #000; }
 .status-advisory::before { border-color: transparent transparent #000; }
 .matrix thead th, .matrix thead th:not(:first-child) { position: static; writing-mode: horizontal-tb; transform: none; max-block-size: none; white-space: normal; }
 pre { border-color: #000; background: none; font-size: 8.5pt; }
 table { font-size: 8.5pt; }
+caption { font-size: 10.5pt; padding: 4pt 0 2pt; }
 tr { break-inside: avoid; }
 /* The panel prints with its collapsed parts open: the text version carries ports and
    other detail, and "Inside the host" lists internal connections. */
-#register, #controls, .security-diagram .diagram-table { content-visibility: visible; }
+#diagram .diagram-table { content-visibility: visible; }
 .diagram-table, .pd-inside { display: block; }
 .diagram-table::details-content, .pd-inside::details-content { content-visibility: visible; display: block; }
 .diagram-table > summary, .pd-inside > summary { list-style: none; font-weight: 600; }

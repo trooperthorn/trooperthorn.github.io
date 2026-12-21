@@ -13,7 +13,6 @@ from sitelib.render import (
     collected_date,
     esc,
     is_count,
-    kicker_html,
     link,
     num,
     page,
@@ -177,7 +176,7 @@ def claims_section(ctx: Context, slug: str, project: Project) -> str:
     items = "\n".join(claim_item(ctx, slug, project, c) for c in claims)
     inner = f'<ul class="claims">\n{items}\n</ul>'
     heading = project_heading(ctx, slug, project, "claims", "Security claims")
-    return section("claims", heading, inner, "Claims")
+    return section("claims", heading, inner, "Claims", wide=True)
 
 
 def tests_line(facts: dict[str, Any]) -> str:
@@ -256,11 +255,7 @@ def evidence_html(ctx: Context, slug: str, project: Project) -> str:
     if ctx.site["ai"]["disclosure"] != "off" and authorship_line(facts):
         rows.append(("Commit authorship", authorship_line(facts)))
     items = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
-    return (
-        f'<section id="evidence" aria-labelledby="evidence-h">\n'
-        f'{kicker_html("Evidence")}<h2 id="evidence-h">{heading}</h2>\n'
-        f'<dl class="spec">{items}</dl>\n{command}\n</section>'
-    )
+    return section("evidence", heading, f'<dl class="spec">{items}</dl>\n{command}', "Evidence")
 
 
 def decisions_html(ctx: Context, slug: str, project: Project) -> str:
@@ -283,7 +278,7 @@ def images_html(project: Project) -> str:
     )
     if not figures:
         return ""
-    return section("images", IMAGES_HEADING, figures)
+    return section("images", IMAGES_HEADING, figures, "Screenshots")
 
 
 def credit_html(ctx: Context, project: Project) -> str:
@@ -296,7 +291,7 @@ def credit_html(ctx: Context, project: Project) -> str:
         return ""
     items = "".join(f"<li>{esc(h)}</li>" for h in holders)
     note = "<p>Copyright holders other than the author of this site:</p>"
-    return section("credit", CREDIT_HEADING, f"{note}<ul>{items}</ul>")
+    return section("credit", CREDIT_HEADING, f"{note}<ul>{items}</ul>", "Credit")
 
 
 def read_code_html(ctx: Context, project: Project) -> str:
@@ -306,6 +301,32 @@ def read_code_html(ctx: Context, project: Project) -> str:
         for d in project.get("docs", [])
     ]
     return section("code", CODE_HEADING, "<ul>" + "".join(items) + "</ul>", "Code")
+
+
+PRIVATE_NOTICE = (
+    "This repository is private, so its source, tests and history cannot be opened from here. "
+    "Everything on this page is my own description. It carries no claim status and counts toward "
+    "no number on this site."
+)
+
+
+def private_page(ctx: Context, entry: dict[str, Any]) -> str:
+    """The description page of a private project: no links into it, claims or counts."""
+    file = "content/site.toml"
+    features = "".join(f"<li>{ctx.prose(item, file)}</li>" for item in entry["features"])
+    purpose = ctx.prose(entry["purpose"], file)
+    parts = [
+        '<header class="project-head">\n<div class="head-text">\n'
+        '<p class="crumb"><a href="/#work">Selected work</a></p>\n'
+        f'<h1 id="top">{esc(entry["title"])}</h1>\n<p>{ctx.prose(entry["summary"], file)}</p>\n'
+        '</div>\n<dl class="scope"><dt>Repository</dt><dd>Private</dd>'
+        "<dt>Evidence</dt><dd>None published</dd></dl>\n</header>",
+        section("private", "You cannot check this page", f"<p>{PRIVATE_NOTICE}</p>", "Private"),
+        section("purpose", "What it is for", f"<p>{purpose}</p>", "Purpose"),
+        section("features", "What it does", f"<ul>{features}</ul>", "Features"),
+    ]
+    path = f"/projects/{entry['slug']}.html"
+    return page(ctx, esc(entry["title"]), esc(entry["description"]), path, "\n".join(parts))
 
 
 def project_page(ctx: Context, slug: str, project: Project) -> str:

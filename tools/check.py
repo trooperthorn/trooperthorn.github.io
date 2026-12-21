@@ -64,6 +64,7 @@ def run_pre(root: Path, strict: bool = False, now: datetime | None = None) -> li
     if facts is not None:
         problems += prerules.check_claim_enforced(projects, facts)
     problems += prerules.check_claim_scope(projects)
+    problems += prerules.check_risk_links(site, projects)
     problems += prerules.check_known_limits(projects)
     problems += prerules.check_description_length(site, projects)
     if facts is not None:

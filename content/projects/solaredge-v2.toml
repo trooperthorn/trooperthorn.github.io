@@ -3,7 +3,8 @@ title = "SolarEdge Monitoring API v2"
 kind = "integration"
 origin = "original"
 tier = "featured"
-order = 4
+order = 6
+discipline = "Credential handling"
 summary = "Reads a SolarEdge solar site into Home Assistant through the Monitoring API v2, with OAuth 2.0 Site Access or a Fleet Access API key, under a separate `solaredge_v2` domain that runs beside the core integration instead of replacing it."
 page_title = "SolarEdge Monitoring API v2 integration for Home Assistant"
 description = "Home Assistant integration that reads a SolarEdge solar site through the Monitoring API v2, beside the core integration instead of replacing it."
@@ -92,6 +93,7 @@ id = "api-key-never-logged"
 control = "secrets"
 status = "enforced"
 text = "The Fleet Access API key is sent only in the `X-API-Key` request header, never in a URL. A test fails the site overview call with an HTTP 503 in one run and a transport error in another, captures log records at DEBUG level, and asserts that the key is sent as `X-API-Key` on every call, that it appears in no log record, in the coordinator's last exception or in any request URL, and that the integration logs exactly one record at info level or above for the outage, which names the site ID: an error for the HTTP 503 and an info line for the transport error."
+brief = "The vendor API key travels only in a request header, never in a web address, and a failed call does not write it to the log."
 rank = 3
 
 [claim.code]

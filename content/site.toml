@@ -17,22 +17,24 @@ disclosure = "process"
 
 [copy]
 home_title = "Sean T. Martinez, Senior Solutions Architect: Identity, PKI and Zero Trust"
-share_alt = "Card reading Sean T. Martinez, Senior Solutions Architect: identity and access management, PKI and smart card authentication, Zero Trust and security architecture."
-home_description = "Identity and PKI architect: smart card and certificate authentication, Zero Trust and security architecture, with claims labelled by what code enforces."
-pitch = "I design identity and authentication systems: smart card and certificate authentication, PKI and the access controls built on them, for government agencies, defense contractors, financial services, healthcare and enterprise customers. Home Assistant is where I practise the same discipline in public: each security claim on this site says whether code enforces it, and links to that code and its test at a pinned commit."
-claims_intro = "I label each claim the way a control assessor would: Enforced only when a code path and a named test both hold at a pinned commit, and anything weaker says what it does not guarantee. The full register on the security page is grouped by control area."
+share_alt = "Card reading Sean T. Martinez, Senior Solutions Architect: I decide what a control must refuse, prove that it does, and write down the risk that remains. Identity, PKI, Zero Trust and security architecture."
+home_description = "Identity and PKI architect who records how each risk was treated and what risk remains, with security claims labeled by what the code enforces."
+pitch = "I design identity and authentication systems: smart card and certificate authentication, PKI and the access controls built on them, for government agencies, defense contractors, financial services, healthcare and enterprise customers. My public home automation projects, built on Home Assistant, apply the same discipline in the open: every claim marked Enforced links to the code and the test behind it."
+leadership = "I have owned a program or a budget, briefed executives or boards, and led audits or incident response."
+statement = "I decide what a control must refuse, prove that it does, and write down the risk that remains."
+claims_intro = "I label each claim so that you can check it: Enforced only when a code path and a named test both hold at a pinned commit, and anything weaker says what it does not guarantee. These are my own assessments, not an independent audit."
+risk_intro = "Every treatment leaves something behind, so I write down the residual risk as carefully as what was done. These decisions come from my own public Home Assistant projects, not from an employer's risk register."
+work_intro = "Home Assistant runs alarm panels, locks, water valves and cameras, which makes it a real security boundary inside a house. I use it to practice the discipline in public: find the boundary, decide what must be refused, and prove it."
 how_i_build = "Much of this code was drafted by AI coding agents working inside a process I designed: a written architecture and acceptance criteria for each piece of work, one small slice per agent, a separate agent that rebuilds and re-runs the tests before a slice is accepted, and an adversarial audit before release. I set the architecture and the threat model, write the gates, and decide what ships. Agent-drafted code passes the same CI as everything else, and each project page shows its commit authorship so you can see the mix for yourself."
 about = [
-  "I am a solutions architect who has spent my career on identity: smart card and certificate authentication, PKI design, and the authentication and authorization frameworks built on them, and the Zero Trust and security architecture work that depends on them.",
-  "That background shapes how I write software. I reason in NIST SP 800-53 control families and in the evaluated-configuration discipline of Common Criteria and DISA requirements, so I label each control by what it actually enforces, keep audit trails tamper-evident, and write down what I could not verify.",
-  "Home Assistant is where I practise that in the open. It runs alarm panels, locks, water valves and cameras, which makes it a real security boundary inside a house, and the projects here treat it as one.",
+  "I reason in NIST SP 800-53 control families and in the evaluated-configuration discipline of Common Criteria and DISA requirements, so I label each control by what it actually enforces, keep audit trails tamper-evident, and write down what I could not verify.",
 ]
 method = [
   { term = "Source", text = "Every number on this site is computed from the public default branch of each repository by the collector in this site's source, and written to `facts.json`, which is published with the pages. Nothing is read from my own machine, so unpublished work never counts." },
   { term = "Test counts", text = "Tests are counted by reading source, not by running it: Python test functions found with the `ast` module in the files pytest would collect, and JavaScript and TypeScript `it()` and `test()` calls found by pattern in test files. For forks, the tests the fork added are the count at its head minus the count where it diverged from upstream. These are counts of test functions, not pass results; the CI history in each repository is the record of passing." },
   { term = "Authorship", text = "Commit authorship is classified by author name into my own commits, AI coding agents, bots, upstream authors and others. For forks, commits inherited from upstream count as upstream." },
   { term = "Statuses", text = "Security claims carry one of six statuses. Enforced means a code path refuses or performs the action and a named test asserts it, both at the pinned commit. Anything weaker is labelled as weaker." },
-  { term = "Selection", text = "Every public repository I own is either shown here or listed in the site's exclusion file with a reason, and the build fails if one is missing." },
+  { term = "Selection", text = "Every public repository I own is either shown here or listed in the site's exclusion file with a reason, and the build fails if one is missing. A private project appears only as a description of mine, marked private, and never counts toward a number or a claim." },
 ]
 
 [headings]
@@ -42,7 +44,9 @@ how = "I govern agent-drafted code with written acceptance criteria, independent
 everything = "Every other shown project is listed by kind with what it does"
 about = "I design identity, PKI and certificate authentication for government, defense and regulated industries"
 contact = "You can reach me by email, on LinkedIn or on GitHub"
-writing = "I publish threat models and reference guides alongside the code"
+writing = "I keep threat models, control mappings and decisions in the open"
+approach = "I record how each risk was treated and what risk remains"
+private = "One project listed here is private, so it carries no claim or number"
 
 [expertise]
 domains = ["Identity and access management", "PKI design", "Smart card and certificate authentication", "Authentication and authorization frameworks", "Zero Trust and security architecture", "Defensive architecture"]
@@ -52,6 +56,80 @@ talks = ["Zero Trust", "cybersecurity", "identity and access management", "secur
 
 [security]
 private_reporting = true
+
+# What Sean confirmed doing professionally, in general terms. Self-reported like the career
+# entries. Never add a scale, outcome, employer, certification or clearance that Sean has not
+# supplied for publication.
+[[leadership]]
+area = "Program and budget"
+text = "I have owned a program or a budget."
+
+[[leadership]]
+area = "Executive communication"
+text = "I have briefed executives or boards."
+
+[[leadership]]
+area = "Assurance and response"
+text = "I have led audits or incident response."
+
+# Risk decisions shown on the home page. Each row restates a claim or a known limit of the
+# named project; with `claim` the row carries that claim's status, without it the row links
+# to the project's known limits.
+[[risk]]
+risk = "An alarm panel could be reached over the network."
+decision = "avoid"
+treatment = "I removed the network transport from the integration, and a saved network setting is refused instead of being brought back."
+remains = "The serial protocol has no authentication, so whoever controls the host controls the panel. A separate programming app still offers an unencrypted network option."
+project = "elkm1"
+claim = "network-entries-refused"
+
+[[risk]]
+risk = "An audit record could be changed without anyone noticing."
+decision = "reduce"
+treatment = "Each record is chained to the one before it by a hash, so an edited record fails verification."
+remains = "Someone with access to the files can rebuild the whole chain. Only a copy exported off the host resists that."
+project = "ha-soc"
+claim = "audit-chain"
+
+[[risk]]
+risk = "Home Assistant cannot require a second factor at sign-in."
+decision = "reduce"
+treatment = "An opt-in policy deactivates administrators, other than the owner, who still have no second factor after a grace period."
+remains = "It is off by default, and it acts on the account after the gap exists instead of blocking the sign-in. Administrators who sign in only through another authentication provider cannot be assessed and are left alone."
+project = "ha-soc"
+claim = "mfa-policy"
+
+[[risk]]
+risk = "A third-party package could make the community store delete files outside the folders the store manages."
+decision = "reduce"
+treatment = "In my fork of the store, the folder and file names a package declares are checked, and one that would leave the managed folders is refused."
+remains = "The fix is only in my fork, which has no release yet. A package can still name another integration's folder, and nothing yet compares a downloaded release with anything its maintainer signed. I rank that as the most valuable fix."
+project = "hacs-red-team"
+claim = "manifest-paths"
+
+[[risk]]
+risk = "Tablet policy and its access token cross the local network unencrypted."
+decision = "accept"
+treatment = "I accepted this for now, documented an isolated tablet network as the mitigation, and put TLS in the backlog."
+remains = "Anyone who can capture that traffic can read the token."
+project = "local-mdm"
+
+# Private repositories that Sean chose to describe. The text is Sean's description: no link,
+# number, claim or status may appear, because a reader cannot check any of them.
+[[private]]
+slug = "solarwinds"
+title = "SolarWinds Orion guides, schema data and SWIS tools"
+description = "A private reference and toolset for the SolarWinds Orion SWIS API: schema data, offline query validation, checked guides and client tools."
+summary = "A schema-grounded reference for the SWIS API of SolarWinds Orion, now sold as SolarWinds Observability Self-Hosted, with offline lookup and query validation tools and client tools built on the same contract."
+purpose = "Automating SolarWinds Orion means calling its SWIS API, where entity names, property names and the order of verb arguments are easy to get subtly wrong, and a mistake often shows up only on a live server. This repository turns the schema SolarWinds publishes into data, checks its own guides and sample queries against that data, and lists what it cannot verify instead of guessing."
+features = [
+  "Schema extraction: scripts turn the published schema pages and API contract into structured data, and record each place where the sources disagree.",
+  "Offline lookup and query validation: tools answer which entity holds a property, what a verb takes and returns, and how two entities join, and they check the names in a query without a server, network or credentials.",
+  "Checked guides: a continuous integration gate compares names, counts and verb signatures, where the documentation writes them in a form its checkers recognize, with the schema data, so a wrong one fails the build instead of failing in a reader's automation.",
+  "Configuration porter: a Windows app moves dashboards, alerts, reports and templates between installations in packages whose files are checked against a manifest of hashes and can be encrypted.",
+  "DISA STIG conversion: a tool imports STIG content as configuration compliance policies and redacts passwords and tokens from its run log.",
+  "Grafana data source: a plugin whose backend refuses a verb call that is not on an allowlist or that comes from a user below the Editor role.",
+]
 
 [[career]]
 role = "Senior Solutions Architect"
@@ -64,4 +142,4 @@ role = "IT operations"
 org = "US Army"
 from = 2003
 to = 2010
-note = "I served two deployments and led a smart card PKI rollout."
+note = "I served two deployments and led a smart card PKI rollout. The overlap with my architect role was a deployment to Iraq in an IT role."

@@ -195,19 +195,27 @@ def _check_theme(theme: str, props: dict[str, str]) -> list[str]:
     return messages
 
 
+def _check_cover(theme: str, props: dict[str, str]) -> list[str]:
+    """The same pairs for the --cover-* tokens, which replace the plain names on the cover."""
+    prefix = "cover-"
+    cover = {n.removeprefix(prefix): v for n, v in props.items() if n.startswith(prefix)}
+    return _check_theme(f"{theme} cover", cover) if cover else []
+
+
 def check_contrast(root: Path) -> list[Problem]:
-    """Text token pairs reach 4.5:1 and graphic pairs 3:1 in the light and dark themes."""
+    """Text pairs reach 4.5:1 and graphic pairs 3:1, light and dark, on the page and the cover."""
     try:
         css = (root / CSS_FILE).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         return [Problem("CONTRAST", CSS_FILE, f"cannot read file: {exc}")]
     light_css, dark_css = _split_dark(_COMMENT.sub("", css))
     light = _properties(light_css)
-    messages = _check_theme("light", light)
+    messages = _check_theme("light", light) + _check_cover("light", light)
     if dark_css is None:
         messages.append("dark: no @media (prefers-color-scheme: dark) block")
     else:
-        messages.extend(_check_theme("dark", {**light, **_properties(dark_css)}))
+        dark = {**light, **_properties(dark_css)}
+        messages.extend(_check_theme("dark", dark) + _check_cover("dark", dark))
     return [Problem("CONTRAST", CSS_FILE, message) for message in messages]
 
 

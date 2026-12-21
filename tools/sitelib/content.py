@@ -20,11 +20,12 @@ TRANSPORT_KINDS = frozenset({"serial", "ble", "lan_tcp", "lan_udp", "cloud_https
 PROBE_METHODS = frozenset({"ast_decorated", "ast_call_count", "regex_count", "literal_count"})
 CONTROLS = frozenset({"access", "audit", "secrets", "input", "transport", "supply_chain"})
 STATUSES = frozenset({"enforced", "best_effort", "cosmetic", "advisory", "intent", "unverified"})
+RISK_DECISIONS = frozenset({"avoid", "reduce", "transfer", "accept"})
 EXCLUDE_REASONS = frozenset(
     {
         "scaffold", "not-ready", "untested", "unverified", "sanitize", "auth-bypass",
         "trivial-fork", "library-fork", "reference-clone", "non-ha", "self",
-        "upstream-mirror", "docs-only",
+        "upstream-mirror", "docs-only", "not-reviewed",
     }
 )  # fmt: skip
 
@@ -50,9 +51,8 @@ _TRANSPORT: Spec = {
     "to": ("str", True),
     "label": ("str", False),
     "aux": ("bool", False),
-    "reach": ("bool", False),
 }
-_DOC: Spec = {"label": ("str", True), "path": ("path", True)}
+_DOC: Spec = {"label": ("str", True), "path": ("path", True), "record": ("bool", False)}
 _DECISION: Spec = {"label": ("str", True), "path": ("path", True), "anchor": ("str", False)}
 _PROMOTE: Spec = {"when_paths": ("pathlist", True), "replaces": ("slug", True)}
 _PROBE: Spec = {
@@ -66,6 +66,7 @@ _CLAIM: Spec = {
     "control": (("enum", CONTROLS), True),
     "status": (("enum", STATUSES), True),
     "text": ("str", True),
+    "brief": ("str", False),
     "code": (("table", _CODE), False),
     "test": (("table", _TEST), False),
     "scope": ("str", False),
@@ -84,7 +85,7 @@ _IMAGE: Spec = {
 FEATURED_HEADINGS = ("problem", "built", "claims", "limits", "evidence")
 SITE_HEADING_KEYS = ("work", "claims", "how", "everything", "about", "contact")
 _PROJECT_HEADINGS: Spec = {key: ("heading", False) for key in (*FEATURED_HEADINGS, "decisions")}
-OPTIONAL_SITE_HEADING_KEYS = ("diagram", "writing")  # the renderer has a fallback for each
+OPTIONAL_SITE_HEADING_KEYS = ("approach", "private", "writing")  # the renderer has a fallback
 _SITE_HEADINGS: Spec = {
     key: ("heading", False) for key in (*SITE_HEADING_KEYS, *OPTIONAL_SITE_HEADING_KEYS)
 }
@@ -98,6 +99,7 @@ PROJECT_SPEC: Spec = {
     "order": ("int", True),
     "group": (("enum", GROUPS), False),
     "summary": ("str", True),
+    "discipline": ("plain", False),
     "page_title": ("plain", False),
     "description": ("plain", False),
     "problem": ("str", False),
@@ -112,6 +114,23 @@ PROJECT_SPEC: Spec = {
     "claim": (("tables", _CLAIM), False),
     "headings": (("table", _PROJECT_HEADINGS), False),
     "image": (("tables", _IMAGE), False),
+}
+_LEADERSHIP: Spec = {"area": ("plain", True), "text": ("plain", True)}
+_RISK: Spec = {
+    "risk": ("str", True),
+    "decision": (("enum", RISK_DECISIONS), True),
+    "treatment": ("str", True),
+    "remains": ("str", True),
+    "project": ("slug", True),
+    "claim": ("str", False),
+}
+_PRIVATE: Spec = {
+    "slug": ("slug", True),
+    "title": ("plain", True),
+    "description": ("plain", True),
+    "summary": ("plain", True),
+    "purpose": ("plain", True),
+    "features": ("plainlist", True),
 }
 SITE_SPEC: Spec = {
     "person": (
@@ -149,6 +168,10 @@ SITE_SPEC: Spec = {
                 "home_description": ("plain", False),
                 "share_alt": ("plain", False),
                 "claims_intro": ("str", False),
+                "statement": ("plain", False),
+                "leadership": ("plain", False),
+                "risk_intro": ("str", False),
+                "work_intro": ("str", False),
             },
         ),
         True,
@@ -170,6 +193,9 @@ SITE_SPEC: Spec = {
         ),
         False,
     ),
+    "leadership": (("tables", _LEADERSHIP), False),
+    "risk": (("tables", _RISK), False),
+    "private": (("tables", _PRIVATE), False),
     "security": (("table", {"private_reporting": ("bool", False)}), False),
     "career": (
         (
@@ -395,8 +421,25 @@ def load_content(root: Path) -> tuple[dict[str, Any], list[Problem]]:
             continue
         projects[path.stem] = _load_checked(path, rel, PROJECT_SPEC, _tier_errors, problems)
     problems.extend(rank_problems(projects))
+    problems.extend(private_problems(site, projects))
     data = {"site": site, "projects": projects, "excluded": excluded.get("repo", [])}
     return data, problems
+
+
+def private_problems(site: dict[str, Any], projects: dict[str, Any]) -> list[Problem]:
+    """A private project's slug names one page, so no other project may use it."""
+    entries = site.get("private")
+    seen = set(projects) | {RESERVED_SLUG}
+    problems = []
+    for entry in entries if isinstance(entries, list) else []:
+        slug = entry.get("slug") if isinstance(entry, dict) else None
+        if not isinstance(slug, str):
+            continue  # reported by the table check
+        if slug in seen:
+            message = f"private slug '{slug}' is already used by another project page"
+            problems.append(Problem(RULE, "content/site.toml", message))
+        seen.add(slug)
+    return problems
 
 
 def _ranked_claims(projects: dict[str, Any]) -> Iterator[tuple[str, dict[str, Any]]]:
@@ -465,6 +508,11 @@ def _site_prose(site: Any) -> Iterator[tuple[str, str, str]]:
                     yield from _method_prose(value)
                     continue
                 yield from _strings("content/site.toml", f"{table}.{key}", value)
+    for table in ("leadership", "risk", "private"):
+        entries = site.get(table)
+        for index, entry in enumerate(entries if isinstance(entries, list) else []):
+            for key, value in sorted(entry.items()) if isinstance(entry, dict) else []:
+                yield from _strings("content/site.toml", f"{table}[{index}].{key}", value)
 
 
 def _project_prose(slug: str, project: Any) -> Iterator[tuple[str, str, str]]:
@@ -472,8 +520,8 @@ def _project_prose(slug: str, project: Any) -> Iterator[tuple[str, str, str]]:
         return
     file = project_file(slug)
     for key in (
-        "summary", "page_title", "description", "upstream_ref", "problem", "why", "built",
-        "known_limits",
+        "summary", "discipline", "page_title", "description", "upstream_ref", "problem", "why",
+        "built", "known_limits",
     ):  # fmt: skip
         yield from _strings(file, key, project.get(key))
     headings = project.get("headings")
@@ -483,7 +531,7 @@ def _project_prose(slug: str, project: Any) -> Iterator[tuple[str, str, str]]:
     claims = project.get("claim")
     for index, claim in enumerate(claims if isinstance(claims, list) else []):
         if isinstance(claim, dict):
-            for key in ("text", "scope", "verify"):
+            for key in ("text", "brief", "scope", "verify"):
                 yield from _strings(file, f"claim[{index}].{key}", claim.get(key))
 
 

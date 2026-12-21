@@ -3,7 +3,8 @@ title = "Local MDM for Android tablets"
 kind = "integration"
 origin = "original"
 tier = "featured"
-order = 5
+order = 4
+discipline = "Endpoint policy"
 
 summary = "A Home Assistant integration and an Android Device Owner app that apply device policy (single-app kiosk mode, camera and app-install blocks, and more) to wall tablets over the local network with no cloud service in the path."
 page_title = "Local MDM for Android tablets in Home Assistant"
@@ -126,6 +127,7 @@ control = "input"
 status = "enforced"
 rank = 5
 text = "The integration's policy validator refuses any policy document that contains one of the {n:ha_int_mdm.probes.forbidden_keys} keys that could cut the tablet's network or adb access, even when the key's value is false, so a typo in a value cannot turn a forbidden key into an accepted one."
+brief = "A tablet policy that contains a listed setting able to cut the tablet's network or debugging (adb) access is refused."
 code = { path = "custom_components/local_mdm/policy.py", anchor = "forbidden = FORBIDDEN_KEYS.intersection(policy)" }
 test = { path = "tests/test_policy.py", name = "test_every_forbidden_key_is_refused_even_when_false" }
 

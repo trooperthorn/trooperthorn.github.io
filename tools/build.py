@@ -124,6 +124,10 @@ def write_pages(ctx: render.Context, out: Path) -> None:
         write_text(
             out / "projects" / f"{slug}.html", render_project.project_page(ctx, slug, project)
         )
+    for entry in render.private_projects(ctx):
+        write_text(
+            out / "projects" / f"{entry['slug']}.html", render_project.private_page(ctx, entry)
+        )
 
 
 def sitemap_paths(ctx: render.Context) -> list[str]:
@@ -131,6 +135,7 @@ def sitemap_paths(ctx: render.Context) -> list[str]:
     paths = ["/", "/security.html", "/method.html", "/projects/"]
     for slug, _project in render.ordered(ctx.projects, "featured"):
         paths.append(f"/projects/{slug}.html")
+    paths += [f"/projects/{entry['slug']}.html" for entry in render.private_projects(ctx)]
     return paths
 
 

@@ -67,14 +67,19 @@ KIND_LABELS = {
 }  # fmt: skip
 NAV = (
     ("Experience", "/#about"),
+    ("Risk", "/#approach"),
     ("Work", "/#work"),
-    ("Projects", "/projects/"),
-    ("Security", "/security.html"),
-    ("Method", "/method.html"),
+    ("Evidence", "/security.html"),
     ("Contact", "/#contact"),
 )
-PRINT_NOTE = '<p class="note print-hide">This page prints as a resume from your browser.</p>'
+PRINT_NOTE = (
+    '<p class="note print-hide">Need a resume? Print this page or save it as a PDF.</p>'
+)
 TOP_CLAIMS = 5
+LEAD_PROJECTS = 3  # featured projects shown in full on the home page; the rest are listed
+RISK_LABELS = {
+    "avoid": "Avoided", "reduce": "Reduced", "transfer": "Transferred", "accept": "Accepted",
+}  # fmt: skip
 THREAT_MODEL = "threat model"
 
 
@@ -213,13 +218,28 @@ def project_line(ctx: Context, project: Project) -> list[str]:
 # ----- page frame ----------------------------------------------------------------------
 
 
-def nav_html(path: str = "") -> str:
-    """The primary nav; the link whose href equals the current page path is marked current."""
-    items = "".join(
-        f'<li><a href="{href}"{" aria-current=\"page\"" if href == path else ""}>{label}</a></li>'
-        for label, href in NAV
-    )
-    return f"<ul>{items}</ul>"
+def nav_parent(path: str) -> str:
+    """The nav target a page belongs under when it is not in the nav itself."""
+    if path.startswith("/projects/"):
+        return "/#work"
+    return "/security.html" if path == "/method.html" else ""
+
+
+def nav_html(path: str = "", *, risk: bool = True) -> str:
+    """The primary nav. The current page is marked "page"; the section a page sits under, "true".
+
+    Without risk rows the home page has no #approach section, so `risk=False` drops its link.
+    """
+    parent = nav_parent(path)
+    items = []
+    for label, href in NAV:
+        if href == "/#approach" and not risk:
+            continue
+        current = ' aria-current="page"' if href == path else ""
+        if parent and href == parent:
+            current = ' aria-current="true"'
+        items.append(f'<li><a href="{href}"{current}>{label}</a></li>')
+    return f"<ul>{''.join(items)}</ul>"
 
 
 def footer_html(ctx: Context) -> str:
@@ -322,7 +342,7 @@ def page(
         icon_sizes=icons.FAVICON_SIZES,
         name=esc(person["name"]),
         brand_role=esc(person["role"]),
-        nav=nav_html(path),
+        nav=nav_html(path, risk=bool(ctx.site.get("risk"))),
         main_attrs=main_attrs,
         body=body,
         footer=footer_html(ctx),
@@ -334,29 +354,39 @@ def kicker_html(label: str) -> str:
     return f'<p class="kicker">{esc(label)}</p>\n' if label else ""
 
 
-def section(ident: str, heading: str, inner: str, kicker: str = "") -> str:
+def section(ident: str, heading: str, inner: str, kicker: str = "", wide: bool = False) -> str:
+    """A section with its heading beside its body on wide screens, or above it when wide."""
+    css = ' class="wide"' if wide else ""
     return (
-        f'<section id="{ident}" aria-labelledby="{ident}-h">\n'
-        f'{kicker_html(kicker)}<h2 id="{ident}-h">{heading}</h2>\n{inner}\n</section>'
+        f'<section id="{ident}" aria-labelledby="{ident}-h"{css}>\n<div class="section-head">\n'
+        f'{kicker_html(kicker)}<h2 id="{ident}-h">{heading}</h2>\n</div>\n'
+        f'<div class="section-body">\n{inner}\n</div>\n</section>'
     )
 
 
 TOC_ENTRY = re.compile(
-    r'<section id="([^"]+)" aria-labelledby="[^"]+">\n(?:<p class="kicker">[^<]*</p>\n)?'
+    r'<section id="([^"]+)" aria-labelledby="[^"]+"(?: class="wide")?>\n'
+    r'<div class="section-head">\n(?:<p class="kicker">([^<]*)</p>\n)?'
     r'<h2 id="[^"]+">(.*?)</h2>'
 )
 
 
 def toc_html(parts: list[str]) -> str:
-    """A contents strip linking each rendered section that has an id; empty when none."""
+    """A contents strip linking each rendered section that has an id; empty when none.
+
+    The label is the section's short kicker, or its heading when it has no kicker.
+    """
     items = []
     for part in parts:
-        for ident, heading in TOC_ENTRY.findall(part):
-            text = re.sub(r"<[^>]+>", "", heading)
+        for ident, kicker, heading in TOC_ENTRY.findall(part):
+            text = kicker or re.sub(r"<[^>]+>", "", heading)
             items.append(f'<li><a href="#{ident}">{text}</a></li>')
     if not items:
         return ""
-    return f'<nav class="toc" aria-label="On this page">\n<ul>{"".join(items)}</ul>\n</nav>'
+    return (
+        '<nav class="toc" aria-label="On this page">\n<p class="kicker">On this page</p>\n'
+        f'<ul>{"".join(items)}</ul>\n</nav>'
+    )
 
 
 # ----- index ---------------------------------------------------------------------------
@@ -400,127 +430,269 @@ def career_line(site: dict[str, Any], facts: dict[str, Any]) -> str:
     return f"{sentence} {MARK_LINK}"
 
 
-def fact_lines(ctx: Context) -> list[str]:
-    aggregates = (
-        ctx.facts.get("aggregates") if isinstance(ctx.facts.get("aggregates"), dict) else {}
-    )
-    lines = [career_line(ctx.site, ctx.facts)]
+def supply_line(ctx: Context) -> str:
+    """The supply-chain count sentence, or '' unless every aggregate it needs is a number."""
+    aggregates = ctx.facts.get("aggregates")
+    aggregates = aggregates if isinstance(aggregates, dict) else {}
     supply = ("actions_sha_pinned", "shown_repos", "attestation")
-    if all(is_count(aggregates.get(key)) for key in supply):
-        lines.append(
-            f"{num(aggregates['actions_sha_pinned'])} of {num(aggregates['shown_repos'])} shown "
-            "repositories pin every GitHub Action they use to a commit SHA, and "
-            f"{num(aggregates['attestation'])} have a workflow step that attests or verifies "
-            "build provenance."
-        )
-    if is_count(aggregates.get("featured_test_functions")):
-        lines.append(
-            f"{num(aggregates['featured_test_functions'])} test functions in the featured work."
-        )
-    return [line for line in lines if line]
+    if not all(is_count(aggregates.get(key)) for key in supply):
+        return ""
+    return (
+        f"{num(aggregates['actions_sha_pinned'])} of {num(aggregates['shown_repos'])} shown "
+        "repositories pin every GitHub Action they use to a commit SHA, and "
+        f"{num(aggregates['attestation'])} have a workflow step that attests or verifies "
+        "build provenance."
+    )
 
 
-def contact_links(ctx: Context, same_as: bool = True) -> list[str]:
-    """Contact anchors; sameAs is only valid inside the Person scope, so the contact
-    section (outside it) passes same_as=False and keeps rel="me" only."""
-    prop = ' itemprop="sameAs"' if same_as else ""
-    contact = ctx.site["contact"]
-    linkedin, email = contact["linkedin"], contact["email"]
-    if linkedin.startswith("https://www.linkedin.com/"):
-        first = f'<a class="button" href="{esc(linkedin)}" rel="me"{prop}>LinkedIn</a>'
-    else:
-        first = f"LinkedIn: {esc(linkedin)}"
-    second = f'<a href="mailto:{esc(email)}">{esc(email)}</a>' if "@" in email else esc(email)
-    items = [first, second]
-    github = safe_url(contact.get("github"))
+def family_claims(ctx: Context, family: str) -> list[tuple[str, Project, dict[str, Any]]]:
+    """(slug, project, claim) for every claim of one control family, in shown order."""
+    return [
+        (slug, project, claim)
+        for slug, project in shown(ctx.projects)
+        for claim in project.get("claim", [])
+        if claim.get("control") == family
+    ]
+
+
+def status_counts(claims: list[dict[str, Any]]) -> list[tuple[str, int]]:
+    """(status, count) for each status in use, in STATUS_INFO order."""
+    found = [claim.get("status") for claim in claims]
+    return [(status, found.count(status)) for status in STATUS_INFO if status in found]
+
+
+def register_map_html(ctx: Context) -> str:
+    """One row per control area with a mark per claim, then a key that counts each status.
+
+    Every number is counted from the loaded claims, so the map cannot drift from the register.
+    """
+    rows, everything = [], []
+    for family, title in CONTROL_FAMILIES:
+        claims = [claim for _, _, claim in family_claims(ctx, family)]
+        if not claims:
+            continue
+        everything += claims
+        counts = status_counts(claims)
+        ticks = "".join(f'<i class="tick status-{esc(s)}"></i>' * n for s, n in counts)
+        spoken = join_words([f"{n} {STATUS_INFO[s][0].lower()}" for s, n in counts])
+        rows.append(
+            f'<li><a href="/security.html#register-{family}">{esc(title)}</a> '
+            f'<span class="map-count">{num(dict(counts).get("enforced", 0))} of '
+            f"{num(len(claims))} enforced</span>"
+            f'<span class="ticks" aria-hidden="true">{ticks}</span>'
+            f'<span class="visually-hidden">: {spoken}</span></li>'
+        )
+    if not rows:
+        return ""
+    key = "".join(
+        f'<li><i class="tick status-{esc(s)}" aria-hidden="true"></i>{num(n)} '
+        f"{esc(STATUS_INFO[s][0].lower())}</li>"
+        for s, n in status_counts(everything)
+    )
+    return f'<ul class="register-map">{"".join(rows)}</ul>\n<ul class="map-key">{key}</ul>'
+
+
+def linkedin_link(ctx: Context, prop: str = "") -> str:
+    url = ctx.site["contact"]["linkedin"]
+    if not url.startswith("https://www.linkedin.com/"):
+        return f"LinkedIn: {esc(url)}"
+    return f'<a class="button" href="{esc(url)}" rel="me"{prop}>LinkedIn</a>'
+
+
+def email_link(ctx: Context) -> str:
+    email = ctx.site["contact"]["email"]
+    if "@" not in email:
+        return esc(email)
+    return f'<a class="button primary" href="mailto:{esc(email)}">{esc(email)}</a>'
+
+
+def contact_links(ctx: Context) -> list[str]:
+    """Email, LinkedIn and GitHub for the contact section, which is outside the Person scope."""
+    items = [email_link(ctx), linkedin_link(ctx)]
+    github = safe_url(ctx.site["contact"].get("github"))
     if github:
-        items.append(f'<a href="{esc(github)}" rel="me"{prop}>GitHub</a>')
+        items.append(f'<a href="{esc(github)}" rel="me">GitHub</a>')
     return items
-
-
-DIAGRAM_HEADING = "Each featured project is drawn where it crosses a trust boundary"
 
 
 def diagram_html(ctx: Context, scope: str, top: int = 3) -> str:
     """The trust-boundary panel diagram and its text table for 'featured' or 'all' projects.
 
-    `top` is the panel's first heading level: 3 under an h2 (the home page diagram heading and
-    the security page's).
+    `top` is the panel's first heading level: 3 under the security page's h2.
     """
     mdl = diagram.model(ctx.projects, ctx.facts, scope)
     return diagram.diagram_html(mdl, ctx.projects, scope, top)
 
 
-def hero_html(ctx: Context) -> str:
+def identity_html(ctx: Context) -> str:
+    """Person microdata that has no visible text of its own on the cover."""
     person = ctx.site["person"]
-    pitch = ctx.prose(ctx.site["copy"]["pitch"], "content/site.toml")
-    facts = "".join(f"<li>{line}</li>" for line in fact_lines(ctx))
-    heading = ctx.site_heading("diagram", DIAGRAM_HEADING)
-    figure = (
-        f'<div class="hero-diagram"><h2>{heading}</h2>\n'
-        f'{diagram_html(ctx, "featured", top=3)}</div>'
-    )
-    focus_terms = person.get("focus", [])
-    terms = "".join(f"<span>{esc(term)}</span>" for term in focus_terms)
-    focus = f'<p class="focus">{terms}</p>\n' if terms else ""
     site_url = esc(person["site_url"].rstrip("/") + "/")
-    identity = (
+    github = safe_url(ctx.site["contact"].get("github"))
+    same = f'<link itemprop="sameAs" href="{esc(github)}">\n' if github else ""
+    return (
         f'<meta itemprop="alternateName" content="{esc(person["handle"])}">\n'
-        f'<link itemprop="url" href="{site_url}">\n'
-        + "".join(f'<meta itemprop="knowsAbout" content="{esc(t)}">\n' for t in focus_terms)
+        f'<link itemprop="url" href="{site_url}">\n{same}'
+        + "".join(
+            f'<meta itemprop="knowsAbout" content="{esc(term)}">\n'
+            for term in person.get("focus", [])
+        )
+    )
+
+
+def cover_checked_html(ctx: Context) -> str:
+    """The checkable side of the cover: the register map."""
+    register = register_map_html(ctx)
+    if not register:
+        return ""
+    return (
+        '<p class="cover-line"><span>Trust boundary</span></p>\n<div class="cover-shown">\n'
+        f"{kicker_html('What you can check')}"
+        "<h2>Every security claim, by control area and status</h2>\n"
+        '<p class="note">These are claims about my public home automation projects, not about '
+        "an employer's systems.</p>\n"
+        f"{register}\n"
+        '<p class="note"><a href="/security.html#statuses">What each status does and does not '
+        "guarantee</a></p>\n</div>\n"
+    )
+
+
+def hero_html(ctx: Context) -> str:
+    """The cover: what Sean says on one side of the trust boundary, what a reader can check
+    on the other."""
+    person, copy = ctx.site["person"], ctx.site["copy"]
+    statement = copy.get("statement")
+    lead = f'<p class="statement">{esc(statement)}</p>\n' if statement else ""
+    career = career_line(ctx.site, ctx.facts)
+    career = f'<p class="career-line">{career}</p>\n' if career else ""
+    if copy.get("leadership"):
+        career = f'<p class="career-line">{esc(copy["leadership"])} {MARK_LINK}</p>\n{career}'
+    actions = " ".join(
+        (
+            email_link(ctx),
+            linkedin_link(ctx, ' itemprop="sameAs"'),
+            '<a href="/security.html">Review the evidence</a>',
+        )
     )
     return (
         '<section class="hero" aria-labelledby="top" itemprop="mainEntity" itemscope '
-        'itemtype="https://schema.org/Person">\n<div class="hero-text">\n'
+        'itemtype="https://schema.org/Person">\n<div class="cover-said">\n'
+        f"{kicker_html('What I tell you')}"
         f'<h1 id="top" itemprop="name">{esc(person["name"])}</h1>\n'
-        f'<p class="role" itemprop="jobTitle">{esc(person["role"])}</p>\n{focus}'
-        f'<p class="pitch" itemprop="description">{pitch}</p>\n{identity}'
-        f'<ul class="facts">{facts}</ul>\n'
-        f'<p class="actions">{" ".join(contact_links(ctx))}</p>\n</div>\n{figure}\n</section>'
+        f'<p class="role" itemprop="jobTitle">{esc(person["role"])}</p>\n{lead}'
+        f'<p class="pitch" itemprop="description">{ctx.prose(copy["pitch"], "content/site.toml")}'
+        f"</p>\n{identity_html(ctx)}{career}"
+        f'<p class="actions">{actions}</p>\n{PRINT_NOTE}\n</div>\n'
+        f"{cover_checked_html(ctx)}</section>"
     )
 
 
 def featured_row(ctx: Context, slug: str, project: Project) -> str:
     file = content.project_file(slug)
     meta = "".join(f"<li>{item}</li>" for item in project_line(ctx, project))
-    reach = diagram.reach_line(project)
-    reaches = f'\n<p class="reaches">{esc(reach)}</p>' if reach else ""
     return (
-        f'<article class="row">\n<h3><a href="{project_href(slug)}">'
-        f"{esc(project['title'])}</a></h3>\n"
+        f'<article class="row">\n{kicker_html(project.get("discipline", ""))}'
+        f'<h3><a href="{project_href(slug)}">{esc(project["title"])}</a></h3>\n'
         f'<p class="why">{ctx.prose(project["why"], file)}</p>\n'
-        f'<p class="summary">{ctx.prose(project["summary"], file)}</p>{reaches}\n'
+        f'<p class="summary">{ctx.prose(project["summary"], file)}</p>\n'
         f'<ul class="meta">{meta}</ul>\n</article>'
     )
 
 
+def private_projects(ctx: Context) -> list[dict[str, Any]]:
+    """The private repositories Sean describes; they have no facts, claims or links."""
+    return ctx.site.get("private", [])
+
+
+def also_item(slug: str, title: str, note_html: str) -> str:
+    note = f' <span class="also-note">{note_html}</span>' if note_html else ""
+    return f'<li><a href="{project_href(slug)}">{esc(title)}</a>{note}</li>'
+
+
+def also_html(ctx: Context, rows: list[tuple[str, Project]]) -> str:
+    """The featured projects not shown in full, then the private ones, as one compact list."""
+    items = [also_item(s, p["title"], esc(p.get("discipline", ""))) for s, p in rows]
+    items += [
+        also_item(entry["slug"], entry["title"], "Private repository, described only")
+        for entry in private_projects(ctx)
+    ]
+    if not items:
+        return ""
+    return f'<h3 class="also-h">Also featured</h3>\n<ul class="also">{"".join(items)}</ul>'
+
+
 def work_html(ctx: Context) -> str:
-    rows = "\n".join(featured_row(ctx, s, p) for s, p in ordered(ctx.projects, "featured"))
+    featured = ordered(ctx.projects, "featured")
+    rows = "\n".join(featured_row(ctx, s, p) for s, p in featured[:LEAD_PROJECTS])
+    intro = ctx.site["copy"].get("work_intro")
+    lead = f'<p class="lead">{ctx.prose(intro, "content/site.toml")}</p>' if intro else ""
+    links = (
+        '<p class="onward"><a href="/projects/">All shown projects, grouped by kind</a> '
+        '<a href="/security.html#diagram">Every connection and the trust boundary it crosses</a>'
+        "</p>"
+    )
+    parts = [
+        lead, rows or "<p>No featured projects yet.</p>",
+        also_html(ctx, featured[LEAD_PROJECTS:]), links,
+    ]  # fmt: skip
     heading = ctx.site_heading("work", "Selected work")
-    link_all = '<p><a href="/projects/">All shown projects, grouped by kind</a></p>'
-    body = (rows or "<p>No featured projects yet.</p>") + "\n" + link_all
-    return section("work", heading, body, "Selected work")
+    return section("work", heading, "\n".join(p for p in parts if p), "Selected work")
 
 
-WRITING_PROJECTS = ("hacs-red-team", "solarwinds")
-WRITING_SECURITY_LINK = ("/security.html#threat-models", "Threat models on the security page")
+def risk_evidence(ctx: Context, entry: dict[str, Any]) -> str:
+    """The claim a risk row rests on, with its status, or the project's known limits."""
+    slug = entry["project"]
+    project = ctx.projects.get(slug, {})
+    title = esc(project.get("title", slug))
+    for claim in project.get("claim", []):
+        if claim["id"] == entry.get("claim"):
+            href = f"/security.html#{claim_anchor(slug, claim['id'])}"
+            return (
+                f"{status_html(claim['status'])} "
+                f'<a href="{esc(href)}">{title}: <code>{esc(claim["id"])}</code></a>'
+            )
+    return f'<a href="{project_href(slug)}#limits">{title}: known limits</a>'
+
+
+def risk_html(ctx: Context) -> str:
+    """The risk decisions: each risk, what was decided and done, and what remains."""
+    file = "content/site.toml"
+    rows = "\n".join(
+        f'<tr><th scope="row" data-label="Risk">{ctx.prose(e["risk"], file)}</th>'
+        f'<td data-label="Decision"><strong class="decision">{RISK_LABELS[e["decision"]]}</strong> '
+        f"{ctx.prose(e['treatment'], file)}</td>"
+        f'<td data-label="Residual risk">{ctx.prose(e["remains"], file)}</td>'
+        f'<td data-label="Evidence">{risk_evidence(ctx, e)}</td></tr>'
+        for e in ctx.site.get("risk", [])
+    )
+    if not rows:
+        return ""
+    intro = ctx.site["copy"].get("risk_intro")
+    lead = f'<p class="lead">{ctx.prose(intro, file)}</p>\n' if intro else ""
+    table = (
+        '<table class="stack risk-table">\n<thead><tr><th scope="col">Risk</th>'
+        '<th scope="col">Decision</th><th scope="col">Residual risk</th>'
+        f'<th scope="col">Evidence</th></tr></thead>\n<tbody>\n{rows}\n</tbody>\n</table>'
+    )
+    heading = ctx.site_heading("approach", "Risk decisions")
+    return section("approach", heading, lead + table, "Risk decisions", wide=True)
 
 
 def writing_html(ctx: Context) -> str:
-    """A short list of linked analysis pages; '' without the optional headings.writing key."""
+    """The governance documents content marks record = true; '' without headings.writing."""
     heading = ctx.site_heading("writing", "")
-    if not heading:
+    items = "\n".join(
+        f'<li><span class="project-name">{esc(project["title"])}</span> '
+        f"{link(blob_url(ctx, project, doc['path']), esc(doc['label']))}</li>"
+        for _, project in shown(ctx.projects)
+        for doc in project.get("docs", [])
+        if doc.get("record") is True
+    )
+    if not heading or not items:
         return ""
-    present = dict(ordered(ctx.projects, "featured"))  # only featured projects have pages
-    items = [
-        f'<li><a href="{project_href(slug)}">{esc(present[slug]["title"])}</a></li>'
-        for slug in WRITING_PROJECTS
-        if slug in present
-    ]
-    href, label = WRITING_SECURITY_LINK
-    items.append(f'<li><a href="{href}">{esc(label)}</a></li>')
-    body = "\n".join(items)
-    return section("writing", heading, f"<ul>\n{body}\n</ul>", "Writing")
+    more = '<p><a href="/security.html#threat-models">All published threat models</a></p>'
+    body = f'<ul class="threats">\n{items}\n</ul>\n{more}'
+    return section("writing", heading, body, "Governance records")
 
 
 def ranked_claims(ctx: Context) -> list[tuple[str, Project, dict[str, Any]]]:
@@ -539,7 +711,7 @@ def top_claims_html(ctx: Context) -> str:
     items = []
     areas = dict(CONTROL_FAMILIES)
     for slug, project, claim in ranked_claims(ctx):
-        text = ctx.prose(claim["text"], content.project_file(slug))
+        text = ctx.prose(claim.get("brief") or claim["text"], content.project_file(slug))
         href = f"/security.html#{claim_anchor(slug, claim['id'])}"
         items.append(
             f"<li>{status_html(claim['status'])} {text} "
@@ -550,7 +722,8 @@ def top_claims_html(ctx: Context) -> str:
         return ""
     intro = ctx.site["copy"].get("claims_intro")
     lead = f"<p>{ctx.prose(intro, 'content/site.toml')}</p>" if intro else ""
-    inner = f'{lead}<ul class="claims">{"".join(items)}</ul>'
+    more = '<p><a href="/security.html#register">Every claim, including the weaker ones</a></p>'
+    inner = f'{lead}<ul class="claims">{"".join(items)}</ul>\n{more}'
     return section(
         "claims", ctx.site_heading("claims", "Security claims that a test backs"), inner,
         "Security claims",
@@ -564,7 +737,8 @@ def how_html(ctx: Context) -> str:
     more = ""
     if ctx.site["ai"]["disclosure"] == "process":
         more = ' <a href="/method.html#authorship">Authorship totals</a>'
-    return section("how", ctx.site_heading("how", "How I build"), f"<p>{text}{more}</p>", "Process")
+    heading = ctx.site_heading("how", "How I build")
+    return section("how", heading, f"<p>{text}{more}</p>", "Governance")
 
 
 def table_row(ctx: Context, slug: str, project: Project) -> str:
@@ -615,6 +789,8 @@ def everything_html(ctx: Context) -> str:
         "everything",
         ctx.site_heading("everything", "Everything else I publish"),
         "\n".join(tables) or "<p>None.</p>",
+        "All projects",
+        wide=True,
     )
 
 
@@ -639,29 +815,38 @@ def expertise_html(site: dict[str, Any]) -> str:
     talks = [esc(item) for item in table.get("talks") or []]
     if talks:
         sentence = f"I have given talks and presentations on {join_words(talks)}."
-        rows.append(f"<dt>Talks</dt><dd>{sentence} {MARK_LINK}</dd>")
+        rows.append(f"<dt>Talks</dt><dd>{sentence}</dd>")
     if not rows:
         return ""
     return f'<dl class="expertise spec">{"".join(rows)}</dl>'
+
+
+def leadership_html(site: dict[str, Any]) -> str:
+    """The optional [[leadership]] rows as a spec list."""
+    rows = "".join(
+        f"<dt>{esc(entry['area'])}</dt><dd>{esc(entry['text'])}</dd>"
+        for entry in site.get("leadership", [])
+    )
+    return f'<dl class="leadership spec">{rows}</dl>' if rows else ""
 
 
 def career_html(site: dict[str, Any]) -> str:
     items = []
     for entry in site.get("career", []):
         end = esc(entry["to"]) if "to" in entry else "present"
-        note = f"{esc(entry['note'])} " if entry.get("note") else ""
+        note = f"<p>{esc(entry['note'])}</p>" if entry.get("note") else ""
         items.append(
             f'<li><p class="years num">{esc(entry["from"])} to {end}</p>'
             f'<div><p class="post"><strong>{esc(entry["role"])}</strong>, {esc(entry["org"])}</p>'
-            f'<p>{note}<span class="mark">(self-reported)</span></p></div></li>'
+            f"{note}</div></li>"
         )
-    if not items:
-        return ""
-    explainer = (
-        '<p class="note" id="self-reported">Career entries and talks are self-reported: '
-        "they come from me, not from the repositories, so nothing on this site checks them.</p>"
-    )
-    return f'<ol class="record">{"".join(items)}</ol>\n{explainer}'
+    return f'<ol class="record">{"".join(items)}</ol>' if items else ""
+
+
+SELF_REPORTED = (
+    '<p class="note" id="self-reported">Everything in this section is self-reported: it comes '
+    "from me, not from the repositories, so nothing on this site checks it.</p>"
+)
 
 
 def about_html(ctx: Context) -> str:
@@ -669,21 +854,23 @@ def about_html(ctx: Context) -> str:
         f"<p>{ctx.prose(text, 'content/site.toml')}</p>" for text in ctx.site["copy"]["about"]
     )
     heading = ctx.site_heading("about", "About")
-    parts = [expertise_html(ctx.site), paragraphs, career_html(ctx.site)]
+    parts = [
+        SELF_REPORTED, leadership_html(ctx.site), career_html(ctx.site),
+        expertise_html(ctx.site), paragraphs,
+    ]  # fmt: skip
     return section("about", heading, "\n".join(p for p in parts if p), "Experience")
 
 
 def contact_html(ctx: Context) -> str:
-    links = " ".join(contact_links(ctx, same_as=False))
-    inner = f'<p class="actions">{links}</p>\n{PRINT_NOTE}'
+    inner = f'<p class="actions">{" ".join(contact_links(ctx))}</p>'
     return section("contact", ctx.site_heading("contact", "Contact"), inner, "Contact")
 
 
 def index_page(ctx: Context) -> str:
     person = ctx.site["person"]
     parts = [
-        hero_html(ctx), about_html(ctx), work_html(ctx), writing_html(ctx), top_claims_html(ctx),
-        how_html(ctx), contact_html(ctx),
+        hero_html(ctx), about_html(ctx), risk_html(ctx), work_html(ctx), top_claims_html(ctx),
+        writing_html(ctx), how_html(ctx), contact_html(ctx),
     ]  # fmt: skip
     copy = ctx.site["copy"]
     description = copy.get("home_description") or (
@@ -698,18 +885,27 @@ def index_page(ctx: Context) -> str:
     )  # fmt: skip
 
 
-def featured_list_html(ctx: Context, heading_id: str, heading: str) -> str:
-    """A linked list of the featured projects in a section, or '' when there are none."""
-    items = "\n".join(
-        f'<li><a href="{project_href(slug)}">{esc(project["title"])}</a></li>'
+def featured_list_html(ctx: Context, heading: str) -> str:
+    """The featured projects with the discipline each one shows, or '' when there are none."""
+    items = "".join(
+        also_item(slug, project["title"], esc(project.get("discipline", "")))
         for slug, project in ordered(ctx.projects, "featured")
     )
     if not items:
         return ""
-    return (
-        f'<section aria-labelledby="{heading_id}">\n<h2 id="{heading_id}">{esc(heading)}</h2>\n'
-        f"<ul>\n{items}\n</ul>\n</section>\n"
+    return section("featured", esc(heading), f'<ul class="also">{items}</ul>', "Featured") + "\n"
+
+
+def private_list_html(ctx: Context) -> str:
+    """The private projects Sean describes, each linked to its description; '' when none."""
+    items = "".join(
+        also_item(e["slug"], e["title"], ctx.prose(e["summary"], "content/site.toml"))
+        for e in private_projects(ctx)
     )
+    if not items:
+        return ""
+    heading = ctx.site_heading("private", "Private projects")
+    return section("private", heading, f'<ul class="also">{items}</ul>', "Private") + "\n"
 
 
 def projects_index_description(name: str, projects: dict[str, Project]) -> str:
@@ -724,12 +920,8 @@ def projects_index_page(ctx: Context) -> str:
     """The full project table, served as /projects/ (dist/projects/index.html)."""
     description = projects_index_description(ctx.site["person"]["name"], ctx.projects)
     intro = '<section aria-labelledby="top">\n<h1 id="top">All shown projects</h1>\n</section>'
-    featured = featured_list_html(
-        ctx,
-        "featured-h",
-        "The featured projects are drawn on the home page and have their own pages",
-    )
-    body = f"{intro}\n{featured}{everything_html(ctx)}"
+    featured = featured_list_html(ctx, "These projects have their own evidence pages")
+    body = f"{intro}\n{featured}{private_list_html(ctx)}{everything_html(ctx)}"
     return page(ctx, "All shown projects", esc(description), "/projects/", body)
 
 
@@ -740,7 +932,7 @@ def not_found_page(ctx: Context) -> str:
         '<a href="/security.html">security page</a> or the <a href="/method.html">method</a>.'
         "</p>\n</section>"
     )
-    featured = featured_list_html(ctx, "featured-h", "Featured projects")
+    featured = featured_list_html(ctx, "Featured projects")
     if featured:
         body += "\n" + featured.rstrip("\n")
     return page(

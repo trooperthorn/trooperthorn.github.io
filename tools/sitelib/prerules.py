@@ -172,6 +172,34 @@ def check_claim_scope(projects: Any) -> list[Problem]:
     return problems
 
 
+def check_risk_links(site: Any, projects: Any) -> list[Problem]:
+    """Each risk row names a shown project and, when it names a claim, one of its claims.
+
+    A row without a claim links to the known limits on the project's page, so that project
+    must be featured.
+    """
+    rows = site.get("risk") if isinstance(site, dict) else None
+    known = projects if isinstance(projects, dict) else {}
+    problems = []
+    for index, row in enumerate(rows if isinstance(rows, list) else []):
+        row = row if isinstance(row, dict) else {}
+        slug, claim = row.get("project"), row.get("claim")
+        if not isinstance(slug, str) or not isinstance(claim, (str, type(None))):
+            continue  # reported by SCHEMA
+        project = known.get(slug)
+        ids = [c.get("id") for _s, _r, _p, c in _claims({slug: project} if project else {})]
+        if not isinstance(project, dict):
+            message = f"risk[{index}] names project '{slug}', which is not shown"
+        elif claim is not None and claim not in ids:
+            message = f"risk[{index}] names claim '{claim}', which '{slug}' does not have"
+        elif claim is None and project.get("tier") != "featured":
+            message = f"risk[{index}] needs a claim, because '{slug}' has no page of its own"
+        else:
+            continue
+        problems.append(Problem("RISK-LINK", "content/site.toml", message))
+    return problems
+
+
 def check_known_limits(projects: Any) -> list[Problem]:
     problems: list[Problem] = []
     for slug in sorted(projects if isinstance(projects, dict) else {}):
@@ -198,6 +226,7 @@ def check_description_length(site: Any, projects: Any) -> list[Problem]:
     """Report any effective meta description over MAX_DESCRIPTION characters.
 
     Covers copy.home_description when set, the /projects/ description the renderer builds,
+    each private project's description,
     and each featured or promotable project's description, or its summary when it has
     none (the length
     of the source text, before any token is resolved).
@@ -210,6 +239,11 @@ def check_description_length(site: Any, projects: Any) -> list[Problem]:
         problems += _description_problems(
             "content/site.toml", "copy.home_description", copy.get("home_description")
         )
+    private = site.get("private")
+    for index, entry in enumerate(private if isinstance(private, list) else []):
+        text = entry.get("description") if isinstance(entry, dict) else None
+        field = f"private[{index}].description"
+        problems += _description_problems("content/site.toml", field, text)
     person = site.get("person")
     name = person.get("name") if isinstance(person, dict) else None
     clean = {s: p for s, p in projects.items() if isinstance(p, dict)}

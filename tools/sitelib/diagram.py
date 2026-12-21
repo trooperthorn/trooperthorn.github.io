@@ -1,4 +1,4 @@
-"""Hero trust-boundary diagram: a model from project transports, an HTML panel and a text table.
+"""Trust-boundary diagram: a model from project transports, an HTML panel and a text table.
 
 The panel is plain HTML with classes only (no style attributes, no scripts) so the CSP holds.
 Nothing is placed by hand: every list is built from the model in a fixed order.
@@ -144,57 +144,6 @@ def source_node(project: Project) -> tuple[str, str, str]:
     if kind == "card":
         return "browser", "lan", "Browser (dashboard cards)"
     return "core", "host", "Home Assistant Core"
-
-
-REACH_ZONES = {"devices": "devices", "lan": "LAN", "cloud": "vendor cloud"}
-REACH_WORDS = {
-    "serial": "serial", "ble": "Bluetooth LE", "lan_tcp": "TCP", "lan_udp": "UDP",
-    "cloud_https": "HTTPS",
-}  # fmt: skip
-
-
-AUX_REACH_LABEL = "optional or auxiliary"
-
-
-def zone_words(transports: list[Any]) -> str:
-    """Zone groups such as "LAN (TCP, UDP)" in diagram order, for the given transports."""
-    kinds = {str(t.get("kind")) for t in transports}
-    parts = []
-    for zone, _ in ZONES:
-        words = [
-            REACH_WORDS[kind] for kind in REACH_WORDS if kind in kinds and KIND_ZONE[kind] == zone
-        ]
-        if words:
-            parts.append(f"{REACH_ZONES[zone]} ({', '.join(words)})")
-    return ", ".join(parts)
-
-
-def reach_summary(project: Project) -> str:
-    """Where a project's main (non-aux) transports reach, by zone in diagram order.
-
-    Aux transports, internal transports, unknown kinds and transports that opt out with
-    `reach = false` are left out; empty means nothing to show.
-    """
-    shown = [t for t in project.get("transports", []) if t.get("reach") is not False]
-    return zone_words([t for t in shown if t.get("aux") is not True])
-
-
-def reach_aux_summary(project: Project) -> str:
-    """The same grouping for aux transports (optional or auxiliary paths) that are not opted out."""
-    shown = [t for t in project.get("transports", []) if t.get("reach") is not False]
-    return zone_words([t for t in shown if t.get("aux") is True])
-
-
-def reach_line(project: Project) -> str:
-    """The home page Reaches line text: main part, then the secondary aux part; or empty."""
-    main, aux = reach_summary(project), reach_aux_summary(project)
-    if main and aux:
-        return f"Reaches: {main}; {AUX_REACH_LABEL}: {aux}"
-    if main:
-        return f"Reaches: {main}"
-    if aux:
-        return f"Reaches, {AUX_REACH_LABEL}: {aux}"
-    return ""
 
 
 def add_transports(builder: Builder, items: list[tuple[str, Project]]) -> None:
@@ -366,7 +315,7 @@ def zone_section(
 
 
 def combo_kinds(project: Project) -> tuple[str, ...]:
-    """Outside connection kinds a project declares, in fixed order; `reach = false` still counts."""
+    """Outside connection kinds a project declares, in fixed order."""
     declared = {t.get("kind") for t in project.get("transports", [])}
     return tuple(k for k in OUTSIDE_KINDS if k in declared)
 

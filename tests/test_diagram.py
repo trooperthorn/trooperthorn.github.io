@@ -1,4 +1,4 @@
-"""Hero diagram tests: model, panel, text table and the pages that embed it."""
+"""Trust-boundary diagram tests: model, panel, text table and the pages that embed it."""
 
 import contextlib
 import io
@@ -11,7 +11,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import build
-from sitelib import content, diagram, htmlrules
+from sitelib import diagram, htmlrules
 
 REPO = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "site_basic"
@@ -482,7 +482,7 @@ class PanelStructureTest(unittest.TestCase):
             "a": project(title="Alpha", transports=[
                 {"kind": "serial", "to": "Panel", "label": "RS-232 9600"},
                 {"kind": "cloud_https", "to": "Vendor", "aux": True},
-                {"kind": "lan_tcp", "to": "Box", "reach": False},
+                {"kind": "lan_tcp", "to": "Box"},
             ]),
             "b": project("app", order=2, repo="ha_app_y", title="beta app", transports=[
                 {"kind": "internal", "to": "Home Assistant Core"},
@@ -518,7 +518,6 @@ class PanelStructureTest(unittest.TestCase):
         mdl = diagram.model(items, facts_, "all")
         markup = diagram.panel_html(mdl, items, "all")
         panel = parse_panel(markup)
-        # a transport with reach = false is listed in its section and counted in the combo
         self.assertIn(("lan_tcp", "Box", "Alpha", False), {
             (u["kind"], u["far"], u["name"], u["optional"]) for u in panel.users})  # fmt: skip
         combo_of = {n["name"]: c["title"] for c in panel.combos for n in c["names"]}
@@ -630,8 +629,8 @@ class PageTest(unittest.TestCase):
             self.assertEqual(build.main(["--root", str(self.root)]), 0)
         self.dist = self.root / "dist"
 
-    def test_index_and_security_embed_the_panel_and_the_table(self):
-        for name in ("index.html", "security.html"):
+    def test_security_embeds_the_panel_and_the_table(self):
+        for name in ("security.html",):
             text = (self.dist / name).read_text(encoding="utf-8")
             self.assertEqual(text.count('<div class="pd">'), 1, name)
             self.assertIn('class="diagram-table"', text, name)
@@ -642,7 +641,7 @@ class PageTest(unittest.TestCase):
                 self.assertTrue((self.dist / href.lstrip("/")).is_file(), href)
 
     def test_table_has_one_row_per_transport_and_matches_the_panel(self):
-        for name in ("index.html", "security.html"):
+        for name in ("security.html",):
             text = (self.dist / name).read_text(encoding="utf-8")
             shown = re.search(r'<details class="diagram-table">.*?</details>', text, re.S).group(0)
             panel = text[
@@ -659,11 +658,12 @@ class PageTest(unittest.TestCase):
             self.assertEqual(rows, users + delivery, name)
             self.assertGreaterEqual(listed, 1, name)
 
-    def test_diagram_h2_is_inside_the_hero_diagram_and_panel_zones_are_h3(self):
-        text = (self.dist / "index.html").read_text(encoding="utf-8")
-        hero = re.search(r'<div class="hero-diagram">(.*?)</figure>', text, re.S).group(1)
-        self.assertEqual(len(re.findall(r"<h2[\s>]", hero)), 1)
-        self.assertEqual(len(re.findall(r"<h1[\s>]", text)), 1)
+    def test_panel_is_on_the_security_page_only(self):
+        index = (self.dist / "index.html").read_text(encoding="utf-8")
+        security = (self.dist / "security.html").read_text(encoding="utf-8")
+        self.assertNotIn('class="pd"', index)
+        self.assertIn('<section id="diagram" aria-labelledby="diagram-h" class="wide">', security)
+        self.assertIn('href="/security.html#diagram"', index)
 
     def test_headings_never_skip_a_level(self):
         for name in ("index.html", "security.html"):
@@ -673,8 +673,8 @@ class PageTest(unittest.TestCase):
             for before, after in zip(levels, levels[1:], strict=False):
                 self.assertLessEqual(after, before + 1, f"{name}: h{before} then h{after}")
 
-    def test_index_panel_starts_at_h3_under_the_diagram_h2_and_security_at_h3(self):
-        for name, top in (("index.html", 3), ("security.html", 3)):
+    def test_panel_starts_at_h3_under_the_diagram_h2(self):
+        for name, top in (("security.html", 3),):
             text = (self.dist / name).read_text(encoding="utf-8")
             self.assertIn(f'<h{top} id="pd-', text, name)
             self.assertRegex(text, rf'<h{top} id="[^"]+" class="pd-h-host">', name)
@@ -695,7 +695,7 @@ class RealPagesTest(unittest.TestCase):
             self.assertEqual(len(found), len(set(found)), name)
 
     def test_real_panel_links_point_to_built_pages(self):
-        for name in ("index.html", "security.html"):
+        for name in ("security.html",):
             text = self.page(name)
             start = text.index('<div class="pd">')
             panel = text[start : text.index('<details class="diagram-table">')]
@@ -705,7 +705,7 @@ class RealPagesTest(unittest.TestCase):
                 self.assertTrue((real_dist() / href.lstrip("/")).is_file(), href)
 
     def test_real_pages_have_the_panel_and_no_svg_diagram(self):
-        for name in ("index.html", "security.html"):
+        for name in ("security.html",):
             text = self.page(name)
             self.assertEqual(text.count('<div class="pd">'), 1, name)
             self.assertNotIn('<svg class="diagram', text, name)
@@ -719,86 +719,6 @@ class RealPagesTest(unittest.TestCase):
             self.assertNotIn("<svg", text)
             found = ids_of(text)
             self.assertEqual(len(found), len(set(found)), scope)
-
-
-class ReachSummaryTest(unittest.TestCase):
-    def reach(self, *kinds: str) -> str:
-        return diagram.reach_summary(project(transports=[{"kind": k, "to": "x"} for k in kinds]))
-
-    def test_zones_follow_diagram_order_not_declaration_order(self):
-        self.assertEqual(
-            self.reach("cloud_https", "lan_tcp", "serial"),
-            "devices (serial), LAN (TCP), vendor cloud (HTTPS)",
-        )
-
-    def test_kinds_in_one_zone_are_grouped_and_deduplicated(self):
-        self.assertEqual(self.reach("ble", "serial", "serial"), "devices (serial, Bluetooth LE)")
-        self.assertEqual(self.reach("lan_udp", "lan_tcp"), "LAN (TCP, UDP)")
-
-    def test_internal_only_and_no_transports_are_empty(self):
-        self.assertEqual(self.reach("internal"), "")
-        self.assertEqual(self.reach(), "")
-        self.assertEqual(diagram.reach_summary(project()), "")
-
-    def test_aux_transports_are_not_in_the_main_summary(self):
-        transports = [
-            {"kind": "serial", "to": "x"},
-            {"kind": "lan_tcp", "to": "x", "aux": True},
-            {"kind": "cloud_https", "to": "x", "aux": True},
-        ]
-        proj = project(transports=transports)
-        self.assertEqual(diagram.reach_summary(proj), "devices (serial)")
-        self.assertEqual(diagram.reach_aux_summary(proj), "LAN (TCP), vendor cloud (HTTPS)")
-        self.assertEqual(
-            diagram.reach_line(proj),
-            "Reaches: devices (serial); optional or auxiliary: LAN (TCP), vendor cloud (HTTPS)",
-        )
-
-    def test_only_aux_transports_give_only_the_secondary_part(self):
-        proj = project(transports=[{"kind": "cloud_https", "to": "x", "aux": True}])
-        self.assertEqual(diagram.reach_summary(proj), "")
-        want = "Reaches, optional or auxiliary: vendor cloud (HTTPS)"
-        self.assertEqual(diagram.reach_line(proj), want)
-
-    def test_main_only_line_has_no_secondary_part(self):
-        proj = project(transports=[{"kind": "lan_tcp", "to": "x"}])
-        self.assertEqual(diagram.reach_line(proj), "Reaches: LAN (TCP)")
-        self.assertEqual(diagram.reach_line(project()), "")
-
-    def test_reach_false_opts_a_transport_out(self):
-        transports = [
-            {"kind": "serial", "to": "x"},
-            {"kind": "lan_tcp", "to": "x", "aux": True, "reach": False},
-            {"kind": "cloud_https", "to": "x", "reach": True},
-        ]
-        got = diagram.reach_summary(project(transports=transports))
-        self.assertEqual(got, "devices (serial), vendor cloud (HTTPS)")
-        self.assertEqual(diagram.reach_aux_summary(project(transports=transports)), "")
-        transports[0]["reach"] = False
-        transports[2]["reach"] = False
-        self.assertEqual(diagram.reach_line(project(transports=transports)), "")
-
-
-class RealReachesTest(unittest.TestCase):
-    def test_main_part_lists_only_zones_of_non_aux_transports(self):
-        projects = content.load_content(REPO)[0]["projects"]
-        featured = [p for p in projects.values() if p.get("tier") == "featured"]
-        self.assertTrue(featured)
-        for proj in featured:
-            main_zones = {
-                diagram.REACH_ZONES[diagram.KIND_ZONE[str(t["kind"])]]
-                for t in proj.get("transports", [])
-                if t.get("aux") is not True
-                and t.get("reach") is not False
-                and t["kind"] in diagram.REACH_WORDS
-            }
-            listed = re.findall(r"(?:^|, )([^,(]+) \(", diagram.reach_summary(proj))
-            self.assertEqual(set(listed), main_zones, proj["title"])
-            line = diagram.reach_line(proj)
-            if main_zones:
-                self.assertTrue(line.startswith("Reaches: "), line)
-            elif line:
-                self.assertTrue(line.startswith("Reaches, optional or auxiliary: "), line)
 
 
 if __name__ == "__main__":
