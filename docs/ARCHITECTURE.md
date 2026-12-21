@@ -96,7 +96,7 @@ role = "Senior Solutions Architect"
 site_url = "https://trooperthorn.github.io"
 site_repo = "trooperthorn.github.io"
 field = "identity and PKI"     # optional; the career line field (default: technology)
-focus = ["PKI", "Zero Trust"]  # optional; terms for the hero focus line (none: no line)
+focus = ["PKI", "Zero Trust"]  # optional; `knowsAbout` metadata, not shown as text
 
 [contact]
 linkedin = "__SET_ME__"        # deploy sentinel until Sean supplies it
@@ -111,6 +111,10 @@ home_title = "..."             # optional; home <title>, og:title (default: name
 home_description = "..."       # optional; home meta description (default: built-in line)
 claims_intro = "..."           # optional; lead paragraph of the home claims section (none when absent)
 pitch = "..."                  # first-screen paragraph
+leadership = "..."             # optional; one plain sentence on the cover, marked self-reported
+statement = "..."              # optional; one plain sentence under the role on the cover
+risk_intro = "..."             # optional; lead paragraph of the home risk decisions section
+work_intro = "..."             # optional; lead paragraph of the home work section
 how_i_build = "..."            # AI and process paragraph
 about = ["paragraph", "..."]
 method = [                     # method.html spec list, one { term, text } table per entry
@@ -163,10 +167,11 @@ The file stem is the slug (lower-case letters, digits, dashes).
 | `summary` | string | yes | One sentence: what it does. |
 | `problem` | string | featured | Two or three plain sentences for a hiring manager. |
 | `why` | string | featured | One sentence: why it matters (index row). |
+| `discipline` | string | no | The security discipline the project shows, as a short plain label on the index and `/projects/`. |
 | `built` | list of string | featured | "What I built": mechanisms, not adjectives. |
 | `known_limits` | list of string | featured | Required and non-empty for featured projects. |
-| `transports` | list of table | no | `{kind, to, label?, aux?, reach?}`; see the hero diagram. |
-| `docs` | list of table | no | `{label, path}` links for "Read the code". |
+| `transports` | list of table | no | `{kind, to, label?, aux?}`; see Trust-boundary diagram. |
+| `docs` | list of table | no | `{label, path, record?}` links for "Read the code"; `record = true` also lists the document under Governance records on the index. |
 | `decisions` | list of table | no | `{label, path, anchor?}` links into decision records. |
 | `promote` | table | no | `{when_paths = [...], replaces = "<slug>"}`: becomes featured, taking the named project's slot, once every path exists at the pinned SHA. |
 | `probe` | list of table | no | Derived counts; see below. |
@@ -176,9 +181,9 @@ The file stem is the slug (lower-case letters, digits, dashes).
 
 `[headings]` (project) takes the string keys `problem`, `built`, `claims`,
 `limits`, `decisions` and `evidence`; `[headings]` in `site.toml` takes `work`,
-`claims`, `how`, `everything`, `about` and `contact`, plus the optional `diagram` (the
-index diagram heading; the renderer has a fallback) and `writing` (the heading of the
-index writing list; with no key the list is omitted). Unknown keys and non-string
+`claims`, `how`, `everything`, `about` and `contact`, plus the optional `approach` (the
+risk decisions), `private` (the private list on `/projects/`) and `writing` (the governance
+records on the index; with no key that list is omitted). Unknown keys and non-string
 values are `SCHEMA` problems, and so are a link and an em dash in a heading. A
 `featured` or promoted (`promote`) project must have `problem`, `built`, `claims`,
 `limits` and `evidence`, plus `decisions` when it lists decisions, and `site.toml` must
@@ -200,11 +205,7 @@ Transport kinds: `serial`, `ble`, `lan_tcp`, `lan_udp`, `cloud_https`,
 `internal`. `to` is the far end (for example "Elk-M1 panel"). `aux = true` marks
 an edge that the manifest's `iot_class` would not imply, such as HA SOC calling
 the NVD API or Phyn controlling its valve over the LAN while its manifest says
-`cloud_push`. On the home page `aux = true` also marks a path that is optional,
-off by default, used only when a token is set, build time only, or another app's path:
-such transports are listed after the main ones under "optional or auxiliary" (see the
-Reaches line below). `reach = false` keeps a transport out of the home page "Reaches"
-line (for a path only a companion app uses); it does not change the diagram.
+`cloud_push`. The diagram tags such a transport "optional".
 
 Probe: `{id, path, method, arg}` where `method` is one of
 
@@ -214,7 +215,7 @@ Probe: `{id, path, method, arg}` where `method` is one of
 - `regex_count`: number of matches of the regular expression `arg` in `path`.
 - `literal_count`: number of occurrences of the literal string `arg` in `path`.
 
-Claim: `{id, control, status, text, code?, test?, scope?, verify?, rank?}`
+Claim: `{id, control, status, text, brief?, code?, test?, scope?, verify?, rank?}`
 
 - `control`: `access`, `audit`, `secrets`, `input`, `transport`, `supply_chain`.
 - `status`: see the vocabulary below.
@@ -227,6 +228,8 @@ Claim: `{id, control, status, text, code?, test?, scope?, verify?, rank?}`
   either quote style).
 - `scope`: required for `advisory` and `intent`; states the limit of the claim.
 - `verify`: required for `unverified`; states how it would be verified.
+- `brief`: optional shorter wording of `text` for the index, which shows ranked claims only;
+  the register and the project page always show `text`. It must not claim more than `text`.
 - `rank`: optional 1 to 5; ranked `enforced` claims appear on the index. Only
   `enforced` claims may carry a rank, and each rank is used by at most one claim
   across all projects. A rank on any other status, or a rank shared by two claims,
@@ -274,6 +277,25 @@ verification method, copy only the `content` value of the
 property). Use the meta tag method only: a verification HTML file in `dist` would fail
 `HTML-BASICS`. Then rebuild and deploy; the tags appear on `index.html` only.
 
+`[[leadership]]` is an optional list of `{area, text}` rows, both plain text. They are
+self-reported career facts, so they render in Experience, under the self-reported note;
+`copy.leadership` repeats them as one sentence on the cover, with the self-reported mark. Write only what Sean
+has confirmed; as of the first version that is program or budget ownership, executive or
+board briefing, and leading audits or incidents, and not leading people.
+
+`[[risk]]` is an optional list of risk decisions: `{risk, decision, treatment, remains,
+project, claim?}`. `decision` is `avoid`, `reduce`, `transfer` or `accept`; the other text
+fields are prose. The evidence cell links the named claim in the security register with its
+status, or the project's known limits when no claim is named. `RISK-LINK` checks both.
+
+`[[private]]` is an optional list of private repositories that Sean describes:
+`{slug, title, description, summary, purpose, features}`. Each gets
+`/projects/<slug>.html`, an entry in the sitemap, and a mention on the home page and
+`/projects/`. The page says that nothing on it can be checked. A private entry has no
+repository name, link, claim, status or count (its fields are plain text, so `SCHEMA` refuses a
+link or a token), and `facts.json` never holds it. Its slug
+must not be a project's slug.
+
 ### `content/excluded.toml`
 
 ```toml
@@ -284,8 +306,9 @@ reason = "scaffold"
 
 Reasons: `scaffold`, `not-ready`, `untested`, `unverified`, `sanitize`,
 `auth-bypass`, `trivial-fork`, `library-fork`, `reference-clone`, `non-ha`,
-`self`, `upstream-mirror`, `docs-only`. Only public repositories may appear
-here; private repositories are never named anywhere in the site repository.
+`self`, `upstream-mirror`, `docs-only`, `not-reviewed`. Only public repositories may appear
+here; the name of a private repository never appears in the site repository (a `[[private]]`
+entry gives a title and a description, not the repository name).
 
 On the method page the Excluded repositories table shows, for each entry, a plain
 sentence from `REASON_TEXT` in `render_policy.py` followed by the reason code in
@@ -293,8 +316,7 @@ sentence from `REASON_TEXT` in `render_policy.py` followed by the reason code in
 (a test enforces equal key sets); each sentence has no digits and no em dash and must
 be true of every repository that carries the reason. Adding a reason means adding its
 sentence. `non-ha` states only that the repository is not a Home Assistant integration, app or
-card; it does not claim a rule that all non-Home Assistant work is hidden, because the
-SolarWinds guides project is shown. `trivial-fork` covers forks whose own changes are small or
+card; it does not claim a rule that all non-Home Assistant work is hidden. `trivial-fork` covers forks whose own changes are small or
 have no tests.
 
 ## Tokens and prose markup
@@ -327,7 +349,7 @@ or immediately followed by an allowlisted unit (`baud`, `bit`, `bits`, `byte`,
 `bytes`, `KB`, `KiB`, `MB`, `MiB`, `GB`, `ms`, `s`, `seconds`, `minute`,
 `minutes`, `hour`, `hours`, `day`, `days`, `digits`, `px`, `%`) or preceded by
 an allowlisted prefix (`port`, `uid`, `HTTP`, `v`). Integers below 10 are
-allowed. `[[career]]` entries are exempt and render with a "self-reported" mark.
+allowed. `[[career]]` entries are exempt; the self-reported note that opens Experience covers them.
 
 ## `data/facts.json`
 
@@ -476,7 +498,7 @@ Field rules:
   (``` or ~~~) are ignored. The key is `{}` when no decision has an anchor.
 - `paths`: existence at the pinned SHA of every path the content references
   (`docs`, `decisions`, claim paths, `promote.when_paths`, images), plus `hacs.json` for
-  every `integration` and `card` project (read by the hero diagram).
+  every `integration` and `card` project (read by the trust-boundary diagram).
 - `hygiene`: findings from scanning text files at the pinned SHA, by rule and
   path only, never the matched text. Rules: `rfc1918`, `cgnat`, `link_local`,
   `ula`, `internal_host` (`.local`, `.lan`, `.internal`, `.home.arpa`, except
@@ -656,15 +678,16 @@ Pre-build rules:
 | `BARE-NUMBER` | The bare-number rule above. |
 | `CLAIM-ENFORCED` | An `enforced` claim has `code` and `test`, and both anchors resolved in `facts.json`. |
 | `CLAIM-SCOPE` | `advisory` and `intent` claims have `scope`; `unverified` claims have `verify`. |
+| `RISK-LINK` | Each `[[risk]]` row names a shown project and, when it names a claim, one of that project's claims; a row without a claim names a featured project, whose page holds its known limits. |
 | `KNOWN-LIMITS` | Featured projects have non-empty `known_limits`. |
-| `DESCRIPTION-LENGTH` | No effective meta description is over 160 characters: `copy.home_description` when set, the `/projects/` description the renderer builds (`render.projects_index_description`), and each featured project's `description`, or its `summary` when it has none (measured on the source text, before tokens resolve). |
+| `DESCRIPTION-LENGTH` | No effective meta description is over 160 characters: `copy.home_description` when set, the `/projects/` description the renderer builds (`render.projects_index_description`), each `[[private]]` description, and each featured project's `description`, or its `summary` when it has none (measured on the source text, before tokens resolve). |
 | `COMPLETE` | Every repository in `facts.public_repos` is either shown or in `excluded.toml`; nothing is both; nothing in `excluded.toml` is absent from `public_repos`, except an entry with reason `self` whose name equals `person.site_repo` (the site's own repository before its first publish). |
 | `LINK` | No link targets an excluded repository, a path missing at the pinned SHA, a path with a hygiene finding, or a decision anchor that is not a heading; markup links use allowlisted hosts. |
 | `DIAGRAM` | For integrations with a manifest: a `cloud_*` iot_class needs a `cloud_https` transport; a `local_*` iot_class has no `cloud_https` transport unless `aux = true`; `serialx` or `pyserial` in requirements needs a `serial` transport; `bluetooth_adapters` in dependencies needs a `ble` transport. |
 | `IMAGE-HASH` | Each `[[image]]` sha256 equals the hash in `facts.json`. |
 | `FONT-HASH` | Every file in `static/fonts/` other than `OFL.txt` and `LOCK` is listed in `LOCK` with a matching sha256. |
 | `OG-IMAGE` | Every PNG in `static/` is listed in `static/IMAGES.LOCK` with a matching sha256, is 1200x630 and is at most 5 MB; lock entries without a file fail. |
-| `CONTRAST` | Text token pairs in `static/site.css` reach 4.5:1 and graphic tokens 3:1, in light and dark. |
+| `CONTRAST` | Text token pairs in `static/site.css` reach 4.5:1 and graphic tokens 3:1, in light and dark, on the page ground and, when `--cover-*` tokens exist, on the cover ground. |
 | `AUTHORSHIP` | Prose does not contain sole-authorship wording: "hand-written", "handwritten", "every line", "single-handedly", "I review every", "entirely by me". |
 | `FRESH` | With `--strict` only: `collected_at` is no older than 21 days. |
 
@@ -729,7 +752,7 @@ not trip the repository-wide rules on themselves. `tests/fixtures/` and
 Offline. Reads content, facts, templates and static files and writes `dist/`:
 `index.html`, `security.html`, `method.html`, `404.html`, `projects/index.html` (the full
 project table, served as `/projects/`),
-`projects/<slug>.html` for featured projects, `robots.txt`, `sitemap.xml`, `.well-known/security.txt`
+`projects/<slug>.html` for featured projects and `[[private]]` entries, `robots.txt`, `sitemap.xml`, `.well-known/security.txt`
 (only with `[security] private_reporting = true`), `static/` (CSS, favicon, fonts),
 `images/` (reviewed images only, see Output below), `facts.json`, `.nojekyll`, and
 `SHA256SUMS` (sha256 of every other file, sorted by path, excluding itself).
@@ -766,19 +789,16 @@ the summary does not carry:
   `<header>` wraps the breadcrumb, `h1` and summary in `<div class="head-text">`, so
   from 64rem the scope `dl` rail sits at the top beside one column with no gaps.
   `li.claim:target` is outlined.
-- Section kickers and the contents strip. `render.section()` takes an optional fixed
-  label and emits `<p class="kicker">` immediately before the H2 (`render.kicker_html`,
-  escaped with `esc()`); a kicker is a paragraph, never a heading, so the outline is
-  unchanged. Home labels: Experience (`#about`), Selected work (`#work`), Security
-  claims (`#claims`), Process (`#how`), Contact (`#contact`). Project page labels:
-  Problem, Built, Claims, Known limits, Evidence, Decisions, Code, on whichever of those
-  sections exist (images and credit have none). `.kicker` is mono, 0.75rem, uppercase
-  and muted. `render.toc_html(sections)` builds `<nav class="toc" aria-label="On this
-  page">` from the rendered sections that carry an id (it reads each section's `id` and
-  H2 text, so it can only link what exists), placed after the intro on `method.html`
-  and `security.html` and after the header on project pages. It is absent from the home
-  page and the projects index, and `print.css` hides `.toc`. The `.hero` and
-  `section.security-diagram` get no kicker and no sidehead grid.
+- Sections. `render.section(ident, heading, inner, kicker, wide)` emits `div.section-head`
+  (the kicker and the H2) and `div.section-body`. From 64rem the head is a sticky column of
+  4 of 12 and the body takes the other 8; `wide=True` keeps the head above a full-width body
+  (risk table, register, controls matrix, diagram, project claims, project tables). A kicker
+  is `<p class="kicker">` (escaped with `esc()`), never a heading, so the outline is
+  unchanged; it is mono, 0.75rem, uppercase and muted. `render.toc_html(sections)` builds
+  `<nav class="toc" aria-label="On this page">` from the rendered sections that carry an id,
+  labelled with each section's kicker, or its H2 when it has none, so it can only link what
+  exists. It sits after the intro on `method.html` and `security.html` and after the header
+  on project pages; the home page and the projects index have none, and print hides it.
 - Content or facts that fail to load, a missing template, a prose problem (`TOKEN`,
   `LINK`) or a `PROMOTE` problem fails the build and leaves no `dist/`. A pre-existing
   output folder is deleted and replaced only when it is a folder that is empty or holds
@@ -795,7 +815,7 @@ the summary does not carry:
 - Pages: featured projects get `projects/<slug>.html`; table and footnote projects appear
   only in `projects/index.html` (`render.projects_index_page`, path `/projects/`; an h1 "All shown
   projects" section, then the `#everything` section; the home page has no `#everything` and ends
-  `#work` with a link to it). A project slug `index` is a `SCHEMA` problem because it would
+  `#work` with links to it and to `/security.html#diagram`). A project slug `index` is a `SCHEMA` problem because it would
   overwrite that page. The everything-else table is one table per group with `data-label`
   attributes on cells and the CSS classes `stack index-table`: `stack` stacks rows as definition-like
   blocks under 40rem, and `index-table` (emitted by `group_table`, so it follows the tables to
@@ -812,9 +832,9 @@ the summary does not carry:
   outside `data/images/` or is not a file is skipped, so nothing else under
   `data/images/` is published; `facts.json` is a copy of `data/facts.json`; `SHA256SUMS` uses the
   `sha256sum -c` format, sorted by path, and does not list itself.
-- The hero diagram (`sitelib/diagram.py`, see Hero diagram below) is embedded by
-  `render.diagram_html(ctx, scope)`: the index hero uses scope `featured`, `security.html`
-  uses `all` shown projects. `Context` has no diagram field.
+- The trust-boundary diagram (`sitelib/diagram.py`, see below) is embedded by
+  `render.diagram_html(ctx, scope)` on `security.html` only, with scope `all`. The index
+  links to it. `Context` has no diagram field.
 - `static/site.css` defines the custom properties the `CONTRAST` rule reads and styles the
   page shell; later visual slices style the remaining components.
 - Footer layout: from 40rem `.site-footer` is a wrapping flex row (`justify-content:
@@ -822,16 +842,17 @@ the summary does not carry:
   `padding-block: 0.5rem`; these rules extend the shell rules below.
 - Page shell: `.site-header` and `.site-footer` have `max-width: 68rem` and
   `margin-inline: max(2rem, (100% - 68rem) / 2)` (1.5rem under 64rem, 1rem under 40rem), so
-  their rules line up with the section rules of `main` at every width. `body` has a 3px
-  `--ink` top border. `base.html` renders `<span class="brand-role">` with `person.role`
+  their rules line up with the section rules of `main` at every width. `body` has a 6px
+  `--cover-bg` top border. `base.html` renders `<span class="brand-role">` with `person.role`
   (escaped) inside the brand link; it is hidden under 40rem and in print. Under 40rem the
-  brand is tighter, `nav ul` uses `justify-content: space-between` and the current page
-  (`aria-current="page"`) is marked with a 2px `--ink` bottom border. Nav links keep
-  `min-height: 2.75rem`. No `box-shadow` is used anywhere.
-- Identity markup: `contact_links` renders the optional `[contact].github` (through
-  `safe_url`) as a third item; the LinkedIn and GitHub anchors carry `rel="me"`, and the
-  hero copies (inside the Person scope) also carry `itemprop="sameAs"`; the contact section
-  calls `contact_links(ctx, same_as=False)` so sameAs never attaches to the ProfilePage.
+  brand is tighter, `nav ul` uses `justify-content: flex-start` and the current page
+  (any `aria-current`) is marked with a 2px `--ink` bottom border. Nav links keep
+  `min-height: 2.75rem`. The only `box-shadow` is the spread that carries
+  the cover ground to the window edges.
+- Identity markup: on the cover the LinkedIn button carries `rel="me"` and
+  `itemprop="sameAs"`, and GitHub is a `<link itemprop="sameAs">` with no visible text. The
+  contact section (`contact_links`) shows email, LinkedIn and the optional
+  `[contact].github` with `rel="me"` and no `sameAs`, which would attach to the ProfilePage.
   SCHEMA accepts `contact.github` only as `https://github.com/<handle>/` (one path segment,
   trailing slash). There is no `<link rel="me">` in the head (the head order has no slot
   for it). `base.html` is `<main id="main"$main_attrs>`; `index_page` passes
@@ -840,26 +861,18 @@ the summary does not carry:
   the h1, jobTitle on `p.role` and description on `p.pitch`, plus `meta alternateName` (the
   handle), `link url` (the site URL) and one `meta knowsAbout` per `person.focus` term. It is
   microdata, not JSON-LD, because `NO-SCRIPT` flags every script element.
-- Home layout: `hero_html` wraps the heading, role, pitch, facts and actions in
-  `div.hero-text` and `div.hero-diagram`; the diagram sits full width below the text at
-  every width (there is no two-track hero grid on `.hero`). When `[person].focus` is set,
-  `p.focus` follows `p.role` with one `span` per term (a `headinglist`: each term is
-  validated like a heading, no em dash and no link, and it is scanned as prose for bare
-  numbers and sole-authorship wording); CSS draws a U+00B7 between terms. From 64rem
-  `.hero-text` (not `.hero`) is a two-column grid with the facts list in the right
-  column, and print.css sets `.hero-text` back to block. The facts list
-  is a ruled key-figure list. Each featured row (`article.row`) carries `p.why`,
-  `p.summary`, an optional `p.reaches` line and `ul.meta`; from 64rem the row is a grid
-  with `ul.meta` as a 16rem rail of hairline-separated items, below it the items are inline
-  with a U+00B7 drawn by `li + li::before`. `diagram.reach_line(project)` builds the
-  text from the declared transports, grouped by zone in diagram order (devices, LAN,
-  vendor cloud; the host zone is omitted, so internal-only transports give no line; a
-  transport with `reach = false` is skipped), with kind words serial, Bluetooth LE, TCP,
-  UDP and HTTPS. Non-aux transports form the main part (`reach_summary`), for example
-  "Reaches: devices (serial), LAN (TCP)". Aux transports (`reach_aux_summary`) follow
-  after a semicolon under the secondary wording, "Reaches: LAN (TCP); optional or
-  auxiliary: vendor cloud (HTTPS)". A project whose only transports are aux shows only
-  the secondary part, "Reaches, optional or auxiliary: vendor cloud (HTTPS)".
+- Cover: `hero_html` puts Sean's own words in `div.cover-said` and what a reader can check in
+  `div.cover-shown`, with `p.cover-line` between them: the red dashed trust-boundary line,
+  horizontal on narrow screens and vertical from 64rem. `register_map_html` draws the
+  checkable side, one row per control family with an "N of M enforced" count and one
+  `i.tick` per claim in the status shapes, then a key that counts each status. It is counted
+  from the loaded claims at build time, a visually hidden sentence gives screen readers the
+  same numbers, and the security page repeats it above the register. The cover and the home
+  header sit on a dark ground in both themes: `.hero` maps the `--cover-*` tokens onto the
+  plain names, so components inside it need no second set of rules.
+- Featured rows (`article.row`) show the discipline, title, `p.why`, `p.summary` and
+  `ul.meta`. The first three (`render.LEAD_PROJECTS`) are shown in full; `also_html` lists the
+  other featured projects and the private ones by name and discipline.
   Group tables keep the stack behaviour, with a 15rem
   project column from 40.0625rem up (clear of the 40rem stacking query) and a condensed
   Details column.
@@ -925,32 +938,29 @@ href equals `og:url` and the sitemap `<loc>` (`render.page` builds both from
 carries `<meta name="robots" content="noindex">` instead, has no canonical and no
 `og:url`, and lists the featured project links so a lost reader can continue.
 
-- **Header nav and shell**: `render.nav_html(path)` takes the page path and marks the
-  link whose href equals it with `aria-current="page"`. Only `/projects/`, `/security.html` and
-  `/method.html` match; the index, project pages and 404 mark none, because Experience,
-  Work and Contact are in-page anchors. The nav order is Experience (`/#about`), Work,
-  Projects (`/projects/`), Security, Method, Contact. The header and footer share the
+- **Header nav and shell**: the nav order is Experience (`/#about`), Risk (`/#approach`, only with `[[risk]]`), Work
+  (`/#work`), Evidence (`/security.html`) and Contact (`/#contact`). `render.nav_html(path)`
+  marks the link whose href equals the path with `aria-current="page"`. Pages that are not in
+  the nav mark their section with `aria-current="true"` (`nav_parent`): Work for everything
+  under `/projects/`, Evidence for `/method.html`. The index and the 404 mark none. The header and footer share the
   68rem content column (see Page shell); `main` is a 72rem centred container with inline
   padding of 2rem (1.5rem under 64rem, 1rem under 40rem), a header bar at least 3.5rem
   tall with a `--rule-strong` bottom border, nav links with 44px touch targets that are
   underlined only on hover, focus or when current, and a footer with a top border and
   muted underlined links.
 
-- **index.html**: header bar (name; Experience, Work, Projects, Security, Method, Contact);
-  first screen with H1 name, role line, focus line, pitch, three fact lines (one career sentence
-  marked self-reported, the supply-chain line and the test-function line), a LinkedIn button and an Email
-  link, and the hero diagram; About (the Experience section: the D10 statement heading,
-  an expertise list, paragraphs and the career record); Selected work (featured rows); an optional
-  Writing list (section `#writing`, only when `headings.writing` is set: links to the
-  `hacs-red-team` and `solarwinds` project pages when those are shown, then "Threat models
-  on the security page" to `/security.html#threat-models`); five ranked
-  enforced claims linking to `security.html`, each link reading "Evidence for <project
-  title>: <control area title>" so no two evidence links share a text (other repeated
-  texts on the index always point to the same address); How I build (the AI disclosure, word for
-  word); Contact (the links as one inline `<p class="actions">`, keeping `rel="me"`, with the
-  print note); footer (`<p class="colophon">` with the name and role, then `<ul class="meta">`:
-  "Facts collected <date> from public default branches", Method, "Verify this site"
-  (`/method.html#verify`), facts.json, SHA256SUMS, Attestations (the site repo's
+- **index.html**, in order: the cover (H1 name, role, statement, pitch, the leadership and
+  career sentences marked self-reported, an email button, a LinkedIn button, a link to the evidence and the
+  print note; then the register map, under a line that says whose systems it covers); Experience (`#about`: the
+  self-reported note, leadership rows, career record, expertise list, one paragraph); Risk
+  decisions (`#approach`, only with `[[risk]]`); Selected work (`#work`); Security claims
+  (`#claims`: five ranked enforced claims, each link reading "Evidence for <project title>:
+  <control area title>" so no two evidence links share a text); Governance records
+  (`#writing`, only with `headings.writing` and at least one `record = true` document);
+  Governance (`#how`: the AI disclosure, word for word); Contact (the links as one inline
+  `<p class="actions">`); footer (`<p class="colophon">` with the name and role, then
+  `<ul class="meta">`: "Facts collected <date> from public default branches", Method, "Verify
+  this site" (`/method.html#verify`), facts.json, SHA256SUMS, Attestations (the site repo's
   `/attestations` page, through `link()`) and Site source).
   The career sentence is computed by `render.career_line`: the career entry with the
   earliest `from`, and the year of `facts.json` `collected_at` minus that year floored to
@@ -958,21 +968,16 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   {words} years in {field}, beginning in {org} {role} in {from}." Under ten years, or
   without `collected_at`, it reads "Working in {field} since {from}, beginning in {org}
   {role}." `{field}` is the optional `person.field` (scanned like other prose; default
-  "technology"). The mark after it links to `/#self-reported`, the explainer paragraph
-  (`p.note#self-reported`) that `career_html` writes under the career list in About;
-  print.css drops the appended href on that mark.
-  About opens with `render.expertise_html`: `<dl class="expertise spec">` reusing the
-  `dl.spec` rules, with dt labels Domains, Frameworks, Sectors (items joined with
-  semicolons) and Talks. The Talks dd is the sentence "I have given talks and
-  presentations on {list}." (list joined by `render.join_words`) followed by the linked
-  self-reported mark. Rows with no items are omitted, and the whole list is omitted
-  without `[expertise]`. `career_html` renders the career as `<ol class="record">`: each
-  `li` holds the years in mono (`{from} to present` or `{from} to {to}`, numbers from
-  content) and the role in `strong`, the org, the note and the self-reported mark; the
-  `p.note#self-reported` explainer follows the list. `ol.record` is a ruled list (no
-  bullets; a 9rem years column from 40rem up) and print.css keeps each entry together
-  with `break-inside: avoid`. No page count is stated anywhere.
-  The supply-chain fact line reads "{pinned} of {shown} shown repositories pin every
+  "technology"). The mark after it links to `/#self-reported`, the note
+  (`p.note#self-reported`) that opens Experience and covers everything in that section.
+  `render.expertise_html` writes `<dl class="expertise spec">` with dt labels Domains,
+  Frameworks, Sectors (items joined with semicolons) and Talks ("I have given talks and
+  presentations on {list}."). Rows with no items are omitted, and the whole list is omitted
+  without `[expertise]`. `career_html` renders the career as `<ol class="record">`: each `li`
+  holds the years in mono (`{from} to present` or `{from} to {to}`, numbers from content),
+  the role in `strong`, the org and the note; print.css keeps each entry together with
+  `break-inside: avoid`. No page count is stated anywhere.
+  The supply-chain fact line opens the Controls section of `security.html` and reads "{pinned} of {shown} shown repositories pin every
   GitHub Action they use to a commit SHA, and {attest} have a workflow step that attests
   or verifies build provenance." The numbers are the `actions_sha_pinned`, `shown_repos`
   and `attestation` aggregates, each a count of shown repositories with facts whose
@@ -997,10 +1002,11 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   and reviewed screenshots are full-width figures with a muted caption.
 - **security.html**: H1 and intro, status definitions (`dl.legend`: 4 columns of
   10rem, 1fr, 10rem, 1fr from 64rem, 2 columns from 40rem, stacked below, strong rules
-  top and bottom only), the full diagram and its text table, the claims register
-  grouped by control family (each `h3` has a strong top rule; rows carry the evidence
+  top and bottom only), the claims register, opened by the register map and
+  grouped by control family (each `h3#register-<family>` has a strong top rule; rows carry the evidence
   scope line), the threat-model index (`ul.threats`, project name in weight 600 then the
-  linked document title), and the controls matrix. Each matrix `td` has one of
+  linked document title), the controls matrix, then the diagram and its text table
+  (`#diagram`). Each matrix `td` has one of
   `ctl-yes`, `ctl-no`, `ctl-na`; CSS hides the glyph span and draws the mark with
   borders only (check, cross, dash), and the visually hidden Yes, No or Not applicable
   text stays. The matrix is `table-layout: fixed` (name column 7rem, control columns
@@ -1016,10 +1022,10 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   Fixed headings that describe content fall back to a neutral label when the section
   is empty: "Repository controls", "Threat models" and "Claims register".
   Each matrix row-header repository link ends in a visually hidden " repository on
-  GitHub" so link text names its destination. `#register`, `#controls` and
-  `.security-diagram .diagram-table` use `content-visibility: auto` with
-  `contain-intrinsic-size: auto 80rem` in `site.css`; `print.css` sets them back to
-  `content-visibility: visible` so the whole binder prints.
+  GitHub" so link text names its destination. `#diagram .diagram-table` uses
+  `content-visibility: auto` with `contain-intrinsic-size: auto 80rem` in `site.css`;
+  `print.css` sets it back to `visible` so the whole binder prints. No section that holds link
+  targets uses it, because a fragment link would land on the placeholder height.
 - **method.html**: a `<dl class="spec">` under the H1 (one `<dt>`/`<dd>` per
   `copy.method` entry: the term through `esc()`, the text through `ctx.prose`; the
   `dl.spec` rules are shared with the project Evidence list), how facts are collected and counted, authorship totals,
@@ -1053,7 +1059,7 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
 - **robots.txt and sitemap.xml**: `build.write_discovery(ctx, out)` runs after `write_pages`.
   `robots.txt` is `User-agent: *`, `Allow: /` and `Sitemap: <site_url>/sitemap.xml`. `sitemap.xml`
   is a `urlset` with one `<loc>` each for `/`, `/security.html`, `/method.html`, `/projects/` and every
-  featured `/projects/<slug>.html`, in that order. Every URL is built from `person.site_url`
+  featured `/projects/<slug>.html`, then every `[[private]]` page, in that order. Every URL is built from `person.site_url`
   (escaped with `esc()`). There is no `<lastmod>` (it would have to come from `collected_at`,
   which says when facts were read, not when a page changed) and `404.html` is never listed.
   Both files are in `SHA256SUMS`, and the `SITEMAP` post rule checks them against `dist/`.
@@ -1074,19 +1080,15 @@ carries `<meta name="robots" content="noindex">` instead, has no canonical and n
   result. `SECURITY.md` at the repository root tells reporters to use the Security tab and points
   to the `#disclosure` section; it makes no response-time promise.
 
-## Hero diagram
+## Trust-boundary diagram
 
 An HTML panel generated by `sitelib/diagram.py` from the `transports` of the shown
-projects in scope (featured only on the index; all shown on `security.html`). It
+projects in scope (`featured` or `all`; `security.html` uses `all`). It
 replaced the earlier SVG drawing (wide and narrow variants, edge routing, line key and a
 print-only table copy), which no longer exists.
 
-- The index shows the diagram under its own visible `h2` inside `div.hero-diagram`, so the
-  print rule that hides the hero diagram hides the heading too. The text is a
-  sentence-case statement from the optional `headings.diagram` key in `content/site.toml`
-  (renderer fallback `render.DIAGRAM_HEADING`, "Each featured project is drawn where it
-  crosses a trust boundary"). The panel is rendered with `top=3` there and on the security
-  page (under its own h2).
+- The panel is rendered with `top=3` under the security page's own H2, in the wide section
+  `#diagram`.
 - Layout, in DOM order (so the stacked phone layout reads top to bottom): `div.pd`
   holding `div.pd-zone.pd-devices` (Serial, Bluetooth LE), `div.pd-host`,
   `div.pd-zone.pd-lan` (LAN TCP, LAN UDP), `div.pd-boundary` (`role="separator"`,
@@ -1109,8 +1111,8 @@ print-only table copy), which no longer exists.
   edge, such as "HACS: code, unsigned, into Home Assistant Core"), the subheading
   "Projects, grouped by the connections they make", and `div.pd-combos`: one
   `div.pd-combo` per distinct combination of outside kinds a project declares, kinds in the
-  fixed order serial, ble, lan_tcp, lan_udp, cloud_https. A transport with `reach = false`
-  still counts (the diagram declares it); `internal` does not. Combos are ordered by number
+  fixed order serial, ble, lan_tcp, lan_udp, cloud_https. `internal`
+  does not count. Combos are ordered by number
   of kinds descending, then kind order; the empty combination is last, titled "No outside
   connection declared". Each shows, in a `p.pd-h-combo` (not a heading), a line sample per kind, the kinds
   joined by " + ", a project count, and `ul.pd-names` with the project names in case-insensitive order (a
@@ -1119,12 +1121,13 @@ print-only table copy), which no longer exists.
 - Self edges (source and far end the same node) appear only in the text table.
 - Zone and section headings are real elements; ids are `pd-<scope>-<zone>-h` and
   `pd-<scope>-<kind>-h`, so they are unique on a page. Heading levels continue the page
-  outline: zones and the host take level `top` (3 on both pages, under an h2), connection
+  outline: zones and the host take level `top` (3 on `security.html`, under an h2), connection
   headings and the host subheading `top + 1`. Combo titles are paragraphs, not headings.
   Styling uses the classes `pd-h-zone`, `pd-h-host`, `pd-h-conn`,
   `pd-h-combo` and `pd-sub`, never the tag.
-- Project and user lists flow inline; the U+00B7 separator follows every item but the
-  last (`li:not(:last-child)::after`), so a wrapped line never starts with a dot.
+- User lists flow inline; the U+00B7 separator follows every item but the last
+  (`li:not(:last-child)::after`), so a wrapped line never starts with a dot. Project names
+  in the host panel stand one to a line.
 - Code-delivery edges: "HACS: code, unsigned" from a GitHub node into Core; for apps whose
   release is attested, "App image: attested" into the app container.
 
@@ -1136,8 +1139,8 @@ Implemented in `sitelib/diagram.py`:
   LAN when a `card` project is in scope; one node per distinct far end (`to`) per zone;
   GitHub (Vendor cloud zone) only as the source of a code-delivery edge. `integration`,
   `analysis` and `docs` projects leave from Core. Every declared transport is exactly one
-  edge (`kind`, `label` or the far end, `projects`, `aux`). The model feeds the panel, the
-  text table and the Reaches lines (`reach_summary`, `reach_line`).
+  edge (`kind`, `label` or the far end, `projects`, `aux`). The model feeds the panel
+  and the text table.
 - Code-delivery edges (kinds `hacs` and `attested`): `hacs` when an `integration` or `card`
   in scope has `facts.repos.<repo>.paths["hacs.json"]` true; `attested` when an `app` in
   scope has `release.attested` true. The collector adds `hacs.json` to the checked `paths`
@@ -1161,15 +1164,14 @@ Implemented in `sitelib/diagram.py`:
   inline-size`) and the layout queries it, not the viewport. Panels are 1px `--rule-strong`
   boxes, the host 2px `--ink`; zone headings are small, muted, weight 600; a section
   heading holds the line sample, the title and a right-aligned muted count; far ends are
-  weight 600 ink; project lists are muted and inline with a U+00B7 drawn by
-  `li + li::before`; `pd-opt` and `pd-tag` are small bordered labels. Line samples are CSS
+  weight 600 ink; user lists are muted and inline; `pd-opt` and `pd-tag` are small bordered labels. Line samples are CSS
   borders on `.pd-line-<kind>`: serial 4px solid `--muted`, ble 2px dotted `--muted`,
   lan_tcp 2px solid `--muted`, lan_udp 2px dashed `--muted`, cloud_https 5px double
   `--ink`, hacs 2px dashed `--ink`, attested 2px solid `--ink`.
 - Below 56rem of figure width everything stacks in DOM order and the boundary is a
   horizontal 2px dashed `--boundary` rule with its label right-aligned. In an
   `@container (min-width: 56rem)` rule `.pd` is a grid of five tracks
-  (`minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.2fr) 1.25rem minmax(0,1.2fr)`, aligned start),
+  (`minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.2fr) 1.25rem minmax(0,1.2fr)`, stretched to one height),
   each part placed in its own column so an omitted zone leaves its track empty. One
   connector per side panel is drawn by a pseudo-element across the gap toward the host
   (devices and LAN 2px `--muted`; the cloud connector crosses the boundary to the LAN as
@@ -1178,14 +1180,14 @@ Implemented in `sitelib/diagram.py`:
   does not strike through it. Project name lists (`pd-users`, `pd-names`) use a 0.5rem row gap and
   inline-block links with block padding for tap spacing.
 - Forced colours: line samples, connectors and the boundary set `forced-color-adjust:
-  none` and `CanvasText` borders. The home hero shows the diagram full width; the
-  security page uses the full main width.
+  none` and `CanvasText` borders. The diagram uses the full
+  main width.
 
 ## Visual system
 
 - Ground pure white, dark theme near-black; near-black ink; one muted ink;
-  hairline rules; one deep link colour; the trust-boundary red as the single
-  sharp accent. Red is reserved for the trust boundary and no status uses it.
+  hairline rules; one deep link colour; a navy cover ground on the home page and as a band
+  across the top of every other page; the trust-boundary red as the single sharp accent. Red is reserved for the trust boundary and no status uses it.
   Status colours each pair with a word and a shape so colour is never the only
   signal. Each shape is a border-only `::before` on `.status` (no backgrounds, so it
   prints and survives forced colours, where it takes `CanvasText`): enforced a filled
@@ -1214,6 +1216,8 @@ Implemented in `sitelib/diagram.py`:
   `"IBM Plex Sans", "Plex Sans Fallback", system-ui, "Segoe UI", Roboto, sans-serif`
   and `"IBM Plex Mono", "Plex Mono Fallback", ui-monospace, "Cascadia Mono", Menlo,
   Consolas, monospace`. Body uses `--sans`; `code` and `pre` use `--mono`.
+- Scale: the cover name is 4rem (3.25rem from 40rem, 2.5rem below), H1 2.5rem, H2 1.625rem,
+  H3 1.25rem; sections have 4rem of padding from 64rem and 2.5rem below.
 - Layout: 72rem maximum width, 12-column grid, prose at most 68ch with an
   evidence rail beside it on wide screens; ruled rows, no cards, shadows, icons
   or gradients; H2s are sentence-case statements. Works at 360px wide with no
@@ -1226,20 +1230,20 @@ Implemented in `sitelib/diagram.py`:
   `--status-*` set to `#000`, so a dark-mode reader prints black on white; `@page` sets
   margins `15mm 16mm 16mm` and no size. Body is 9.5pt/1.38 Plex Sans, code 8.5pt Plex
   Mono, links black and not underlined.
-  - The index prints as a resume: the nav, skip link, hero diagram, `#claims`,
-    `#how`, `#contact` and the footer `ul.meta` list are hidden; the hero,
-    About (Experience) with career and the Work rows (`break-inside: avoid`) stay, in that
-    order. The projects page prints normally. `.print-hide` is `display: none` in print; the contact section carries
-    `<p class="note print-hide">` saying the page prints as a resume.
+  - The index prints as a resume: `.cover-said`, Experience, Risk decisions and Work stay. The
+    header, the checkable side of the cover, `#claims`, `#writing`, `#how`, `#contact`,
+    kickers, the work introduction, project summaries and `.print-hide` are hidden, and no link address is appended
+    after the cover. Risk decisions start the second page. The `--cover-*` tokens take the light values, so it prints dark on white.
+    The projects page prints normally.
   - `main a[href^="http"]` prints its address after the text in 8pt mono; root-relative
     links inside `main section` and `main article` print
-    `https://trooperthorn.github.io` plus the path; `mailto:` links, the brand and the
-    breadcrumb print nothing extra.
+    `https://trooperthorn.github.io` plus the path; `mailto:` links, the brand, the
+    breadcrumb and the register map print nothing extra.
   - Project and security pages print as an evidence binder: one column, rails inline,
     claims `break-inside: avoid`, and each Code and Test permalink in full at 7pt mono.
     The panel prints as it is, and its two `<details>` (the text table and "Inside the
     host") print open (`::details-content` made visible), so the binder carries every
-    connection with its ports. The index hides the hero diagram to keep the resume short.
+    connection with its ports.
 
 - Share card: `static/og-card.png` (1200x630) is rendered from `docs/og-card.svg`
   (not published; its two font `url()` values point at `../static/fonts/`) and pinned in

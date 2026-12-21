@@ -4,6 +4,7 @@ kind = "integration"
 origin = "original"
 tier = "featured"
 order = 1
+discipline = "Access control and audit"
 
 summary = "A Home Assistant integration that adds a security operations panel: account and session control, a hash-chained audit log, detections and risk scores, advisory vulnerability and code findings, and optional host firewall changes through a companion app."
 page_title = "HA SOC: security operations panel for Home Assistant"
@@ -11,7 +12,7 @@ description = "A Home Assistant integration that adds account and session contro
 
 problem = "Home Assistant runs locks, cameras and alarm panels, yet the only lever it gives an owner over what an account can reach is whether that account is an administrator, and it keeps no audit trail that an owner could check for tampering. Several of the finer controls it appears to offer, such as hiding a dashboard, only change what a screen shows. HA SOC adds the missing security operations layer, and its security notes say which of its controls the server enforces and which only change the screen."
 
-why = "It gates its own commands on the server, keeps a tamper-evident audit trail, and says which of its controls are enforced and which are cosmetic, on a platform whose only access lever is whether an account is an administrator."
+why = "Home Assistant has one access lever and no tamper-evident audit trail. I built a security console that checks access to its own commands on the server and keeps a hash-chained audit log, and I say which controls are enforced and which are only cosmetic."
 
 built = [
   "A sidebar panel in TypeScript and Lit, backed by its own WebSocket API and versioned storage. Every command checks the caller in the server-side handler: {n:ha_Int_soc.probes.ws_soc_access} handlers use `require_soc_access` (an administrator, plus HA SOC's access level, which defaults to owner-only and is treated as owner-only while HA SOC is not loaded), {n:ha_Int_soc.probes.ws_owner} use `require_owner`, and only `ha_soc/access/info` and `ha_soc/version/get` accept any administrator, so a blocked administrator can see why.",
@@ -87,6 +88,7 @@ path = "docs/security.md"
 [[docs]]
 label = "Threat model"
 path = "docs/THREAT-MODEL.md"
+record = true
 
 [[docs]]
 label = "Security policy"
@@ -95,6 +97,17 @@ path = "SECURITY.md"
 [[docs]]
 label = "NIST SP 800-53 and SOC 2 crosswalk (documentation, not a certification)"
 path = "docs/NIST-SOC2-CONTROL-MATRIX.md"
+record = true
+
+[[docs]]
+label = "Compliance evidence plan and monthly repository evidence workflow"
+path = "docs/COMPLIANCE-EVIDENCE-PLAN.md"
+record = true
+
+[[docs]]
+label = "Security work plan and decision register"
+path = "docs/HA-SOC-Security-Work-Plan.md"
+record = true
 
 [[docs]]
 label = "CEF syslog export schema"
@@ -149,6 +162,7 @@ control = "access"
 status = "enforced"
 rank = 1
 text = "Under the default access level, every handler behind `require_soc_access` ({n:ha_Int_soc.probes.ws_soc_access} of them) refuses administrators other than the owner, and it refuses non-administrators at every access level. The check runs in the server-side WebSocket handler, so it holds for a client that never opens the panel."
+brief = "By default, the server refuses protected security console commands from every administrator except the owner."
 code = { path = "custom_components/ha_soc/websocket_api.py", anchor = "def require_soc_access(func):" }
 test = { path = "tests/test_access_control.py", name = "test_non_owner_admin_blocked_by_default" }
 
@@ -174,6 +188,7 @@ control = "audit"
 status = "enforced"
 rank = 4
 text = "Changing a field of a written audit record without recomputing its hash makes chain verification fail with `hash_mismatch` at that record's sequence number. Each record stores the `SHA-256` of the previous hash plus its own sorted-key JSON, and verification recomputes the chain from the files on disk rather than from memory."
+brief = "Editing a written audit record without rebuilding its hash is detected, and the check names the record that changed."
 code = { path = "custom_components/ha_soc/audit.py", anchor = "def _sync_verify_chain(self) -> dict[str, Any]:" }
 test = { path = "tests/test_audit_durability.py", name = "test_edited_record_still_fails_verify" }
 

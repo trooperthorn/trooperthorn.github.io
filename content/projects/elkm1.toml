@@ -5,11 +5,12 @@ origin = "rework"
 upstream_ref = "Home Assistant core `elkm1` integration at release 2026.8.0 (Apache-2.0), and the `elkm1-lib` protocol library 2.2.15 (MIT), which this repository first pinned as a dependency and then ported into `helpers/elk/` on 2026-09-05. The repository is licensed under Apache-2.0, and its `NOTICE.md` credits both sources and lists the Elk Products material (the logo, ElkRP reference tables and ElkRP identifiers) that the project license does not cover."
 tier = "featured"
 order = 3
+discipline = "Physical security"
 summary = "Home Assistant integration for Elk-M1 Gold and M1EZ8 alarm panels over a direct serial or USB-serial cable, with a separate, on-demand app for installer programming."
 page_title = "Elk-M1 alarm panel integration for Home Assistant"
 description = "Home Assistant integration for Elk-M1 Gold and M1EZ8 alarm panels over a serial cable, with a code required on every disarm and bypass."
 problem = "An Elk-M1 alarm panel accepts commands over a serial text protocol with no login of its own, and only a few commands carry a user code (mainly arm, disarm and zone bypass), so the software on the other end of the cable decides how carefully those codes are handled. Earlier versions of this integration also offered a network path that defaulted to TLS 1.0 with OpenSSL's security floor turned off, and let a disarm sent without a code fall back to a PIN stored in the settings. This project owns the protocol, limits the integration's connection to a physical cable, and refuses any disarm or bypass that arrives without a code instead of filling one in from the stored PIN."
-why = "An alarm panel is a physical security boundary, so the integration keeps the panel's own code checks intact instead of working around them: no network path in the integration, a code on every disarm and bypass, and no way for text to carry a second command to the panel."
+why = "An alarm panel is a physical security boundary. I removed the integration's network path to it, required a code on every disarm and bypass, and made sure text from a caller cannot carry a second command to the panel."
 built = [
   "Carries its own port of `elkm1-lib` in `helpers/elk/`, with frame extraction in `helpers/framing.py`, since that dependency was removed on 2026-09-05, and maintains it there: framing, checksums, encoders and decoders, and typed areas, zones, outputs, tasks and thermostats. Encoders the pinned 2.2.15 release lacked (`kc`, `rr`, `st`, indexed `ld`) were added, built from the manufacturer's protocol document and checked against replies from a real panel.",
   "The protocol has no command to query or set the baud rate, so on connect the host opens the port at each of the {n:ha_int_elkm1.probes.baud_rates} rates the panel can be set to, fastest first, pauses half a second after each open because some adapters reset when DTR toggles, and accepts a rate only when a real `vn` version reply decodes. The winning rate is saved on the config entry and tried first on reconnect. Data then arrives push-first from the panel's change broadcasts, a configurable poll is only a fallback, and two status polls in a row that time out force the port closed and reopened, because a link that goes quiet without raising an error gives the reconnect loop nothing to react to.",
@@ -57,7 +58,6 @@ kind = "lan_tcp"
 to = "Elk-M1 panel (through an M1XEP)"
 label = "Elk Programmer app only: optional plain TCP to the non-secure port, not the default, not qualified on a panel"
 aux = true
-reach = false
 
 [[docs]]
 label = "README"
@@ -87,6 +87,7 @@ control = "access"
 status = "enforced"
 rank = 2
 text = "A disarm of an armed area that arrives with no code, an empty code or a code of 0 is refused before any frame is built, even with stored-PIN arming turned on: `parse_user_code` rejects 0, and `_resolve_code` lets the stored PIN stand in only for an arm request."
+brief = "A request to disarm an armed area without a code is refused before anything is sent to the panel."
 code = { path = "custom_components/elkm1/coordinator.py", anchor = 'if arming and self._allow_stored_pin_for_arm and self._pin:' }
 test = { path = "tests/test_coordinator.py", name = "test_disarm_never_falls_back_to_the_stored_pin" }
 

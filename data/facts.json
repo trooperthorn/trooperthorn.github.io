@@ -1,19 +1,19 @@
 {
   "aggregates": {
-    "actions_sha_pinned": 32,
+    "actions_sha_pinned": 33,
     "attestation": 13,
     "bandit": 22,
     "codeql": 28,
     "dependabot": 32,
-    "featured_test_functions": 3094,
+    "featured_test_functions": 2916,
     "grype_gate": 5,
-    "public_repos": 75,
+    "public_repos": 80,
     "sbom": 12,
     "security_md": 31,
-    "shown_repos": 36,
-    "with_workflows": 36
+    "shown_repos": 35,
+    "with_workflows": 35
   },
-  "collected_at": "2026-12-08T22:09:27Z",
+  "collected_at": "2026-12-21T04:45:02Z",
   "owner": "trooperthorn",
   "public_repos": [
     "HA-net-snmpd",
@@ -24,7 +24,6 @@
     "HA_int_MA-UI",
     "OSH-A-ORG-2",
     "PyVantagePro",
-    "SolarWinds_OrionGuides",
     "SupportArticles-docs",
     "TrueNAS_DigiKam",
     "Web-Documentation",
@@ -36,12 +35,14 @@
     "ha-SmartHub_coop-electric-usage",
     "ha-homekit-pro",
     "ha_Int_soc",
+    "ha_app_chrony",
     "ha_app_config_sync",
-    "ha_app_dynglance",
     "ha_app_grafana",
     "ha_app_kiosk",
     "ha_app_music_assistant",
+    "ha_app_nuglance",
     "ha_app_piper_gpu",
+    "ha_app_searxng",
     "ha_app_tar1090",
     "ha_app_technitium_dns",
     "ha_app_viofo",
@@ -70,7 +71,9 @@
     "ha_int_event_scout",
     "ha_int_kidde",
     "ha_int_mdm",
+    "ha_int_monarchmoney",
     "ha_int_monoprice_6chan",
+    "ha_int_moonC",
     "ha_int_mopeka",
     "ha_int_music_assistant",
     "ha_int_phyn",
@@ -78,6 +81,7 @@
     "ha_int_solaredge",
     "ha_int_ventilation",
     "ha_int_yamaha_ynca",
+    "ha_native_panel",
     "homeassistant-ollama-addon",
     "hostwatch",
     "konnected-security",
@@ -89,7 +93,8 @@
     "sip",
     "swis-live-poller",
     "thermal-control-linux",
-    "trooperthorn-hacs",
+    "trooperthorn-HA-Marketplace",
+    "trooperthorn.github.io",
     "win-task-inspector"
   ],
   "repos": {
@@ -346,7 +351,7 @@
       "first_commit_date": "2022-04-22",
       "fork": {
         "ahead": 124,
-        "behind": 843,
+        "behind": 909,
         "diff_complete": true,
         "merge_base": "ce95e2865e66e20a163c291c9ce3032e72ce9113",
         "parent": "music-assistant/frontend",
@@ -572,190 +577,6 @@
         "test.yml"
       ]
     },
-    "SolarWinds_OrionGuides": {
-      "anchors": {
-        "grafana-bound-variables.code": {
-          "end": 90,
-          "path": "apps/grafana-swis-datasource/src/bindVariables.ts",
-          "start": 90,
-          "url": "https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/41c6b4a4c7610be689797de8be6baac1d9fa662a/apps/grafana-swis-datasource/src/bindVariables.ts#L90"
-        },
-        "grafana-bound-variables.test": {
-          "end": 59,
-          "path": "apps/grafana-swis-datasource/src/bindVariables.test.ts",
-          "start": 59,
-          "url": "https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/41c6b4a4c7610be689797de8be6baac1d9fa662a/apps/grafana-swis-datasource/src/bindVariables.test.ts#L59"
-        },
-        "mcp-read-doc-allowlist.code": {
-          "end": 160,
-          "path": "tools/mcp_server.py",
-          "start": 151,
-          "url": "https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/41c6b4a4c7610be689797de8be6baac1d9fa662a/tools/mcp_server.py#L151-L160"
-        },
-        "mcp-read-doc-allowlist.test": {
-          "end": 2049,
-          "path": "tools/test_tools.py",
-          "start": 2045,
-          "url": "https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/41c6b4a4c7610be689797de8be6baac1d9fa662a/tools/test_tools.py#L2045-L2049"
-        },
-        "poller-audit-refuses-dtd.code": {
-          "end": 26,
-          "path": "tools/audit_device_pollers.py",
-          "start": 23,
-          "url": "https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/41c6b4a4c7610be689797de8be6baac1d9fa662a/tools/audit_device_pollers.py#L23-L26"
-        },
-        "poller-audit-refuses-dtd.test": {
-          "end": 2157,
-          "path": "tools/test_tools.py",
-          "start": 2154,
-          "url": "https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/41c6b4a4c7610be689797de8be6baac1d9fa662a/tools/test_tools.py#L2154-L2157"
-        }
-      },
-      "app_configs": [],
-      "commits": {
-        "agent_authored": 46,
-        "agent_coauthored": 43,
-        "bot": 0,
-        "other": 0,
-        "owner": 153,
-        "total": 199,
-        "upstream": 0
-      },
-      "controls": {
-        "actions_sha_pinned": false,
-        "attestation": false,
-        "bandit": false,
-        "codeql": false,
-        "dependabot": false,
-        "grype_gate": false,
-        "sbom": false,
-        "security_md": false
-      },
-      "coverage_gate": null,
-      "created_at": "2026-08-21T15:07:26Z",
-      "default_branch": "main",
-      "first_commit_date": "2026-08-21",
-      "fork": null,
-      "headings": {},
-      "html_url": "https://github.com/trooperthorn/SolarWinds_OrionGuides",
-      "hygiene": [
-        {
-          "path": "apps/disa-stig-conversion-tool/test_disa_stig_tool.py",
-          "rule": "rfc1918"
-        },
-        {
-          "path": "apps/grafana-swis-datasource/.config/types/webpack-plugins.d.ts",
-          "rule": "rfc1918"
-        },
-        {
-          "path": "apps/porter/Porter.Tests/NodesCpTests.cs",
-          "rule": "rfc1918"
-        },
-        {
-          "path": "docs/automation/discovery.md",
-          "rule": "rfc1918"
-        },
-        {
-          "path": "docs/automation/high-availability.md",
-          "rule": "rfc1918"
-        },
-        {
-          "path": "docs/automation/node-management.md",
-          "rule": "rfc1918"
-        },
-        {
-          "path": "docs/modules/agents.md",
-          "rule": "rfc1918"
-        },
-        {
-          "path": "docs/modules/ipam.md",
-          "rule": "rfc1918"
-        },
-        {
-          "path": "docs/modules/nta.md",
-          "rule": "rfc1918"
-        },
-        {
-          "path": "docs/modules/srm.md",
-          "rule": "rfc1918"
-        },
-        {
-          "path": "docs/modules/vman.md",
-          "rule": "internal_host"
-        },
-        {
-          "path": "docs/swis/crud.md",
-          "rule": "internal_host"
-        },
-        {
-          "path": "docs/swis/crud.md",
-          "rule": "rfc1918"
-        },
-        {
-          "path": "docs/swis/invoke-verbs.md",
-          "rule": "rfc1918"
-        },
-        {
-          "path": "docs/swis/rest-api.md",
-          "rule": "internal_host"
-        },
-        {
-          "path": "docs/swis/uris.md",
-          "rule": "internal_host"
-        },
-        {
-          "path": "docs/webui/ncm-change-template-language.md",
-          "rule": "rfc1918"
-        },
-        {
-          "path": "reports/orion-wireless-heatmaps-2026-09-10.md",
-          "rule": "internal_host"
-        }
-      ],
-      "images": {},
-      "license_holders": [],
-      "manifest": null,
-      "paths": {
-        "AGENTS.md": true,
-        "CONTRIBUTING.md": true,
-        "README.md": true,
-        "apps/grafana-swis-datasource/README.md": true,
-        "apps/grafana-swis-datasource/src/bindVariables.test.ts": true,
-        "apps/grafana-swis-datasource/src/bindVariables.ts": true,
-        "apps/porter/README.md": true,
-        "docs/guides/building-integrations.md": true,
-        "docs/reference/documentation-audit-2026-09-18.md": true,
-        "docs/reference/unverified.md": true,
-        "tools/README.md": true,
-        "tools/audit_device_pollers.py": true,
-        "tools/mcp_server.py": true,
-        "tools/test_tools.py": true
-      },
-      "probes": {
-        "gate_cases": 10,
-        "schema_edges": 2992,
-        "schema_entities": 2067,
-        "schema_verbs": 1021,
-        "stig_tests": 162,
-        "toolchain_tests": 228
-      },
-      "pushed_at": "2026-12-07T12:55:48Z",
-      "quality": null,
-      "release": null,
-      "sha": "41c6b4a4c7610be689797de8be6baac1d9fa662a",
-      "tests": {
-        "files": 4,
-        "fork_added_functions": null,
-        "functions": 417,
-        "method": "python-ast+js-regex"
-      },
-      "workflows": [
-        "dashboard-porter.yml",
-        "pages.yml",
-        "porter.yml",
-        "validate.yml"
-      ]
-    },
     "decluttering-card": {
       "anchors": {},
       "app_configs": [],
@@ -941,94 +762,94 @@
     "ha_Int_soc": {
       "anchors": {
         "admin-targets.code": {
-          "end": 303,
+          "end": 336,
           "path": "custom_components/ha_soc/websocket_api.py",
-          "start": 289,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/websocket_api.py#L289-L303"
+          "start": 322,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/custom_components/ha_soc/websocket_api.py#L322-L336"
         },
         "admin-targets.test": {
           "end": 246,
           "path": "tests/test_access_control.py",
           "start": 166,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_access_control.py#L166-L246"
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/tests/test_access_control.py#L166-L246"
         },
         "audit-chain.code": {
-          "end": 2252,
+          "end": 2261,
           "path": "custom_components/ha_soc/audit.py",
-          "start": 2142,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/audit.py#L2142-L2252"
+          "start": 2151,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/custom_components/ha_soc/audit.py#L2151-L2261"
         },
         "audit-chain.test": {
           "end": 146,
           "path": "tests/test_audit_durability.py",
           "start": 128,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_audit_durability.py#L128-L146"
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/tests/test_audit_durability.py#L128-L146"
         },
         "audit-redaction.code": {
-          "end": 420,
+          "end": 423,
           "path": "custom_components/ha_soc/audit.py",
-          "start": 382,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/audit.py#L382-L420"
+          "start": 385,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/custom_components/ha_soc/audit.py#L385-L423"
         },
         "audit-redaction.test": {
           "end": 266,
           "path": "tests/test_audit_integrity.py",
           "start": 243,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_audit_integrity.py#L243-L266"
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/tests/test_audit_integrity.py#L243-L266"
         },
         "mfa-policy.code": {
-          "end": 96,
+          "end": 173,
           "path": "custom_components/ha_soc/mfa_policy.py",
-          "start": 30,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/mfa_policy.py#L30-L96"
+          "start": 107,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/custom_components/ha_soc/mfa_policy.py#L107-L173"
         },
         "mfa-policy.test": {
-          "end": 107,
+          "end": 114,
           "path": "tests/test_mfa_policy.py",
-          "start": 87,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_mfa_policy.py#L87-L107"
+          "start": 94,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/tests/test_mfa_policy.py#L94-L114"
         },
         "probe-pairing.code": {
           "end": 418,
           "path": "custom_components/ha_soc/probe.py",
           "start": 372,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/probe.py#L372-L418"
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/custom_components/ha_soc/probe.py#L372-L418"
         },
         "probe-pairing.test": {
           "end": 346,
           "path": "tests/test_firewall_addon_protocol.py",
           "start": 297,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_firewall_addon_protocol.py#L297-L346"
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/tests/test_firewall_addon_protocol.py#L297-L346"
         },
         "scanner-advisory.code": {
           "end": 852,
           "path": "custom_components/ha_soc/scanner.py",
           "start": 797,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/scanner.py#L797-L852"
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/custom_components/ha_soc/scanner.py#L797-L852"
         },
         "ws-fail-closed.code": {
-          "end": 264,
+          "end": 297,
           "path": "custom_components/ha_soc/websocket_api.py",
-          "start": 240,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/websocket_api.py#L240-L264"
+          "start": 273,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/custom_components/ha_soc/websocket_api.py#L273-L297"
         },
         "ws-fail-closed.test": {
           "end": 303,
           "path": "tests/test_lifecycle.py",
           "start": 256,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_lifecycle.py#L256-L303"
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/tests/test_lifecycle.py#L256-L303"
         },
         "ws-gating.code": {
-          "end": 264,
+          "end": 297,
           "path": "custom_components/ha_soc/websocket_api.py",
-          "start": 240,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/custom_components/ha_soc/websocket_api.py#L240-L264"
+          "start": 273,
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/custom_components/ha_soc/websocket_api.py#L273-L297"
         },
         "ws-gating.test": {
           "end": 78,
           "path": "tests/test_access_control.py",
           "start": 71,
-          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/c66b982d738f8681d17909eb4b07428ea736667d/tests/test_access_control.py#L71-L78"
+          "url": "https://github.com/trooperthorn/ha_Int_soc/blob/fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3/tests/test_access_control.py#L71-L78"
         }
       },
       "app_configs": [
@@ -1053,11 +874,11 @@
       ],
       "commits": {
         "agent_authored": 71,
-        "agent_coauthored": 103,
-        "bot": 104,
+        "agent_coauthored": 114,
+        "bot": 117,
         "other": 0,
-        "owner": 162,
-        "total": 337,
+        "owner": 173,
+        "total": 361,
         "upstream": 0
       },
       "controls": {
@@ -1196,6 +1017,10 @@
           "rule": "rfc1918"
         },
         {
+          "path": "custom_components/ha_soc/frontend/src/views/dashboard-view.ts",
+          "rule": "internal_host"
+        },
+        {
           "path": "custom_components/ha_soc/frontend/src/views/network-view.ts",
           "rule": "rfc1918"
         },
@@ -1210,6 +1035,10 @@
         {
           "path": "custom_components/ha_soc/frontend/src/views/settings-view.ts",
           "rule": "rfc1918"
+        },
+        {
+          "path": "custom_components/ha_soc/geoip.py",
+          "rule": "internal_host"
         },
         {
           "path": "custom_components/ha_soc/health.py",
@@ -1292,6 +1121,10 @@
           "rule": "rfc1918"
         },
         {
+          "path": "docs/reports/ntp-daemon-comparison-2026-12-12.md",
+          "rule": "rfc1918"
+        },
+        {
           "path": "ha_soc_probe/CHANGELOG.md",
           "rule": "rfc1918"
         },
@@ -1326,6 +1159,10 @@
         {
           "path": "tests/test_firewall.py",
           "rule": "ula"
+        },
+        {
+          "path": "tests/test_geoip.py",
+          "rule": "rfc1918"
         },
         {
           "path": "tests/test_health_sprint4.py",
@@ -1541,7 +1378,7 @@
         "requirements": [
           "asyncssh>=2.24.0,<3"
         ],
-        "version": "2026.12.08.2"
+        "version": "2026.12.20.1"
       },
       "paths": {
         "SECURITY.md": true,
@@ -1551,6 +1388,7 @@
         "custom_components/ha_soc/scanner.py": true,
         "custom_components/ha_soc/websocket_api.py": true,
         "docs/CEF-SCHEMA.md": true,
+        "docs/COMPLIANCE-EVIDENCE-PLAN.md": true,
         "docs/HA-SOC-Security-Work-Plan.md": true,
         "docs/NIST-SOC2-CONTROL-MATRIX.md": true,
         "docs/THREAT-MODEL.md": true,
@@ -1565,23 +1403,23 @@
       },
       "probes": {
         "scanner_rules": 10,
-        "ws_owner": 59,
-        "ws_soc_access": 66
+        "ws_owner": 66,
+        "ws_soc_access": 70
       },
-      "pushed_at": "2026-12-08T18:39:30Z",
+      "pushed_at": "2026-12-21T04:28:33Z",
       "quality": null,
       "release": {
         "assets": [
           {
-            "digest": "sha256:3a3f146e43f84ec5ead99f72b321745fbdb482f851e9de969eee6f7c2dcc8426",
+            "digest": "sha256:8f7cd3940892bb7f3fad3203b2696934ae38ab0cc7003508870cd397b27c68fa",
             "name": "SHA256SUMS"
           },
           {
-            "digest": "sha256:96e78d39885b810535056988760a546a189e9cbd616c06e4c5a0987ab8cd5b35",
+            "digest": "sha256:1a24bf2c4de0b0b45d67ad42179e87597dafb0588102d3d63eb2c95b03c6769c",
             "name": "ha_soc.spdx.json"
           },
           {
-            "digest": "sha256:ccbf4ed2337109877632139011d722e3486e968bb70dd071adf2bad5dce38f71",
+            "digest": "sha256:76cd5d163c91332d9ba7fe8cba531693e0adfef31c4d3f9e577bde5cad93e2e6",
             "name": "ha_soc.zip"
           }
         ],
@@ -1589,14 +1427,14 @@
         "has_sbom": true,
         "has_sha256sums": true,
         "immutable": true,
-        "published_at": "2026-12-08T18:39:35Z",
-        "tag": "v2026.12.08.2"
+        "published_at": "2026-12-20T23:10:17Z",
+        "tag": "v2026.12.20.1"
       },
-      "sha": "c66b982d738f8681d17909eb4b07428ea736667d",
+      "sha": "fce837f7014f8232d9b1a7e3066fdf3c3bb0d8a3",
       "tests": {
-        "files": 111,
+        "files": 117,
         "fork_added_functions": null,
-        "functions": 1525,
+        "functions": 1633,
         "method": "python-ast"
       },
       "workflows": [
@@ -1665,7 +1503,7 @@
         "docs/security.md": true
       },
       "probes": {},
-      "pushed_at": "2026-12-08T05:01:47Z",
+      "pushed_at": "2026-12-21T04:38:30Z",
       "quality": null,
       "release": {
         "assets": [],
@@ -1697,7 +1535,7 @@
           "end": 235,
           "path": "grafana/rootfs/run.sh",
           "start": 235,
-          "url": "https://github.com/trooperthorn/ha_app_grafana/blob/ae5a72183d461cb9508481bca2baf26e232e62ac/grafana/rootfs/run.sh#L235"
+          "url": "https://github.com/trooperthorn/ha_app_grafana/blob/ecdd8ebc9cd740b89afccd62789ba9cf06ec669e/grafana/rootfs/run.sh#L235"
         }
       },
       "app_configs": [
@@ -1711,10 +1549,10 @@
       "commits": {
         "agent_authored": 16,
         "agent_coauthored": 10,
-        "bot": 7,
+        "bot": 10,
         "other": 0,
         "owner": 14,
-        "total": 37,
+        "total": 40,
         "upstream": 0
       },
       "controls": {
@@ -1845,7 +1683,7 @@
       "probes": {
         "datasource_plugins": 7
       },
-      "pushed_at": "2026-12-08T14:49:13Z",
+      "pushed_at": "2026-12-21T04:41:44Z",
       "quality": null,
       "release": {
         "assets": [],
@@ -1856,7 +1694,7 @@
         "published_at": "2026-09-18T02:50:16Z",
         "tag": "v2026.09.17.5"
       },
-      "sha": "ae5a72183d461cb9508481bca2baf26e232e62ac",
+      "sha": "ecdd8ebc9cd740b89afccd62789ba9cf06ec669e",
       "tests": {
         "files": 0,
         "fork_added_functions": null,
@@ -1877,37 +1715,37 @@
           "end": 849,
           "path": "wayland-kiosk/rest_server.py",
           "start": 820,
-          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0c3eefb4a365b02098a6e2d31b87466045bea0d8/wayland-kiosk/rest_server.py#L820-L849"
+          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0a3acec70a8099dc79faf1adb819740277105939/wayland-kiosk/rest_server.py#L820-L849"
         },
         "control-api-auth.test": {
           "end": 201,
           "path": "tests/test_security.py",
           "start": 197,
-          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0c3eefb4a365b02098a6e2d31b87466045bea0d8/tests/test_security.py#L197-L201"
+          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0a3acec70a8099dc79faf1adb819740277105939/tests/test_security.py#L197-L201"
         },
         "navigation-exact-hosts.code": {
           "end": 34,
           "path": "wayland-kiosk/browser_policy.py",
           "start": 11,
-          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0c3eefb4a365b02098a6e2d31b87466045bea0d8/wayland-kiosk/browser_policy.py#L11-L34"
+          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0a3acec70a8099dc79faf1adb819740277105939/wayland-kiosk/browser_policy.py#L11-L34"
         },
         "navigation-exact-hosts.test": {
           "end": 84,
           "path": "tests/test_security.py",
           "start": 80,
-          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0c3eefb4a365b02098a6e2d31b87466045bea0d8/tests/test_security.py#L80-L84"
+          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0a3acec70a8099dc79faf1adb819740277105939/tests/test_security.py#L80-L84"
         },
         "privilege-drop.code": {
           "end": 120,
           "path": "wayland-kiosk/prepare_runtime.py",
           "start": 108,
-          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0c3eefb4a365b02098a6e2d31b87466045bea0d8/wayland-kiosk/prepare_runtime.py#L108-L120"
+          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0a3acec70a8099dc79faf1adb819740277105939/wayland-kiosk/prepare_runtime.py#L108-L120"
         },
         "privilege-drop.test": {
           "end": 130,
           "path": "tests/test_hardening.py",
           "start": 120,
-          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0c3eefb4a365b02098a6e2d31b87466045bea0d8/tests/test_hardening.py#L120-L130"
+          "url": "https://github.com/trooperthorn/ha_app_kiosk/blob/0a3acec70a8099dc79faf1adb819740277105939/tests/test_hardening.py#L120-L130"
         }
       },
       "app_configs": [
@@ -1921,11 +1759,11 @@
       ],
       "commits": {
         "agent_authored": 0,
-        "agent_coauthored": 24,
-        "bot": 26,
+        "agent_coauthored": 25,
+        "bot": 28,
         "other": 0,
-        "owner": 153,
-        "total": 179,
+        "owner": 154,
+        "total": 182,
         "upstream": 0
       },
       "controls": {
@@ -1968,7 +1806,6 @@
       "manifest": null,
       "paths": {
         "NOTICE.md": true,
-        "README.md": true,
         "docs/decisions.md": true,
         "docs/design.md": true,
         "docs/security.md": true,
@@ -1979,7 +1816,7 @@
         "wayland-kiosk/rest_server.py": true
       },
       "probes": {},
-      "pushed_at": "2026-12-08T15:57:56Z",
+      "pushed_at": "2026-12-20T19:36:18Z",
       "quality": null,
       "release": {
         "assets": [],
@@ -1987,10 +1824,10 @@
         "has_sbom": false,
         "has_sha256sums": false,
         "immutable": false,
-        "published_at": "2026-12-08T15:57:58Z",
-        "tag": "v2026.12.08.2"
+        "published_at": "2026-12-14T22:14:37Z",
+        "tag": "v2026.12.14.1"
       },
-      "sha": "0c3eefb4a365b02098a6e2d31b87466045bea0d8",
+      "sha": "0a3acec70a8099dc79faf1adb819740277105939",
       "tests": {
         "files": 10,
         "fork_added_functions": null,
@@ -2011,25 +1848,25 @@
           "end": 29,
           "path": "music_assistant_lm/Dockerfile",
           "start": 29,
-          "url": "https://github.com/trooperthorn/ha_app_music_assistant/blob/02deec25813e2793a3cf22bddc40d28ea6ef66df/music_assistant_lm/Dockerfile#L29"
+          "url": "https://github.com/trooperthorn/ha_app_music_assistant/blob/240d9a2c960d60b960d1492ced4d0fcbfeb77561/music_assistant_lm/Dockerfile#L29"
         },
         "base-image-digests.test": {
           "end": 178,
           "path": "tests/test_sync_upstream.py",
           "start": 164,
-          "url": "https://github.com/trooperthorn/ha_app_music_assistant/blob/02deec25813e2793a3cf22bddc40d28ea6ef66df/tests/test_sync_upstream.py#L164-L178"
+          "url": "https://github.com/trooperthorn/ha_app_music_assistant/blob/240d9a2c960d60b960d1492ced4d0fcbfeb77561/tests/test_sync_upstream.py#L164-L178"
         },
         "frontend-attestation.code": {
-          "end": 295,
+          "end": 297,
           "path": "scripts/sync_upstream.py",
-          "start": 264,
-          "url": "https://github.com/trooperthorn/ha_app_music_assistant/blob/02deec25813e2793a3cf22bddc40d28ea6ef66df/scripts/sync_upstream.py#L264-L295"
+          "start": 266,
+          "url": "https://github.com/trooperthorn/ha_app_music_assistant/blob/240d9a2c960d60b960d1492ced4d0fcbfeb77561/scripts/sync_upstream.py#L266-L297"
         },
         "frontend-attestation.test": {
           "end": 263,
           "path": "tests/test_sync_upstream.py",
           "start": 253,
-          "url": "https://github.com/trooperthorn/ha_app_music_assistant/blob/02deec25813e2793a3cf22bddc40d28ea6ef66df/tests/test_sync_upstream.py#L253-L263"
+          "url": "https://github.com/trooperthorn/ha_app_music_assistant/blob/240d9a2c960d60b960d1492ced4d0fcbfeb77561/tests/test_sync_upstream.py#L253-L263"
         }
       },
       "app_configs": [
@@ -2049,11 +1886,11 @@
       ],
       "commits": {
         "agent_authored": 6,
-        "agent_coauthored": 41,
-        "bot": 117,
+        "agent_coauthored": 43,
+        "bot": 122,
         "other": 0,
-        "owner": 63,
-        "total": 186,
+        "owner": 65,
+        "total": 193,
         "upstream": 0
       },
       "controls": {
@@ -2092,7 +1929,7 @@
       "probes": {
         "server_patches": 16
       },
-      "pushed_at": "2026-12-08T03:55:21Z",
+      "pushed_at": "2026-12-21T04:32:37Z",
       "quality": null,
       "release": {
         "assets": [],
@@ -2100,10 +1937,10 @@
         "has_sbom": false,
         "has_sha256sums": false,
         "immutable": true,
-        "published_at": "2026-12-08T03:55:23Z",
-        "tag": "v2026.12.07.1"
+        "published_at": "2026-12-14T22:14:45Z",
+        "tag": "v2026.12.14.1"
       },
-      "sha": "02deec25813e2793a3cf22bddc40d28ea6ef66df",
+      "sha": "240d9a2c960d60b960d1492ced4d0fcbfeb77561",
       "tests": {
         "files": 11,
         "fork_added_functions": null,
@@ -2131,11 +1968,11 @@
       ],
       "commits": {
         "agent_authored": 0,
-        "agent_coauthored": 20,
-        "bot": 18,
+        "agent_coauthored": 21,
+        "bot": 21,
         "other": 0,
-        "owner": 22,
-        "total": 40,
+        "owner": 23,
+        "total": 44,
         "upstream": 0
       },
       "controls": {
@@ -2190,7 +2027,7 @@
         "NOTICE.md": true
       },
       "probes": {},
-      "pushed_at": "2026-12-08T17:55:32Z",
+      "pushed_at": "2026-12-20T22:22:08Z",
       "quality": null,
       "release": {
         "assets": [],
@@ -2198,10 +2035,10 @@
         "has_sbom": false,
         "has_sha256sums": false,
         "immutable": false,
-        "published_at": "2026-12-08T17:55:35Z",
-        "tag": "v2026.12.08.1"
+        "published_at": "2026-12-14T06:05:15Z",
+        "tag": "v2026.12.08.2"
       },
-      "sha": "e087f966f737c7fa576d5409ac854ab404eee8d2",
+      "sha": "346b5c998e1a15e2ed88c4b7eba1e0370fadd9fa",
       "tests": {
         "files": 0,
         "fork_added_functions": null,
@@ -2340,63 +2177,63 @@
           "end": 164,
           "path": "src/cards/calendar/changes.js",
           "start": 164,
-          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/cards/calendar/changes.js#L164"
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/94861fc703b6a468f3dbcd41160ad524576b78e1/src/cards/calendar/changes.js#L164"
         },
         "calendar-text-escaped.test": {
           "end": 171,
           "path": "src/cards/calendar/changes.escape.test.js",
           "start": 171,
-          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/cards/calendar/changes.escape.test.js#L171"
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/94861fc703b6a468f3dbcd41160ad524576b78e1/src/cards/calendar/changes.escape.test.js#L171"
         },
         "friendly-name-escaped.code": {
           "end": 415,
           "path": "src/tools/utils.js",
           "start": 415,
-          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/tools/utils.js#L415"
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/94861fc703b6a468f3dbcd41160ad524576b78e1/src/tools/utils.js#L415"
         },
         "friendly-name-escaped.test": {
           "end": 48,
           "path": "src/fork/escape-text.test.js",
           "start": 48,
-          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/fork/escape-text.test.js#L48"
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/94861fc703b6a468f3dbcd41160ad524576b78e1/src/fork/escape-text.test.js#L48"
         },
         "media-metadata-escaped.code": {
           "end": 159,
           "path": "src/cards/media-player/changes.js",
           "start": 159,
-          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/cards/media-player/changes.js#L159"
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/94861fc703b6a468f3dbcd41160ad524576b78e1/src/cards/media-player/changes.js#L159"
         },
         "media-metadata-escaped.test": {
           "end": 20,
           "path": "src/cards/media-player/changes.escape.test.js",
           "start": 20,
-          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/cards/media-player/changes.escape.test.js#L20"
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/94861fc703b6a468f3dbcd41160ad524576b78e1/src/cards/media-player/changes.escape.test.js#L20"
         },
         "state-line-escaped.code": {
           "end": 158,
           "path": "src/components/base-card/state-line.js",
           "start": 158,
-          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/components/base-card/state-line.js#L158"
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/94861fc703b6a468f3dbcd41160ad524576b78e1/src/components/base-card/state-line.js#L158"
         },
         "state-line-escaped.test": {
           "end": 65,
           "path": "src/fork/escape-text.test.js",
           "start": 65,
-          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/6a8aa5906be587f75916d6f886612826f6ffe86c/src/fork/escape-text.test.js#L65"
+          "url": "https://github.com/trooperthorn/ha_card_bubble/blob/94861fc703b6a468f3dbcd41160ad524576b78e1/src/fork/escape-text.test.js#L65"
         }
       },
       "app_configs": [],
       "commits": {
         "agent_authored": 0,
-        "agent_coauthored": 22,
+        "agent_coauthored": 23,
         "bot": 0,
         "other": 0,
-        "owner": 29,
-        "total": 1478,
+        "owner": 30,
+        "total": 1479,
         "upstream": 1449
       },
       "controls": {
-        "actions_sha_pinned": false,
+        "actions_sha_pinned": true,
         "attestation": false,
         "bandit": false,
         "codeql": true,
@@ -2410,15 +2247,15 @@
       "default_branch": "main",
       "first_commit_date": "2023-08-18",
       "fork": {
-        "ahead": 29,
+        "ahead": 30,
         "behind": 0,
         "diff_complete": true,
         "merge_base": "2c3b43d1168ca05701be15fd96e416609601ecfa",
         "parent": "Clooos/Bubble-Card",
         "parent_branch": "main",
         "shortstat": {
-          "deletions": 4562,
-          "files": 61,
+          "deletions": 4706,
+          "files": 63,
           "insertions": 7178
         }
       },
@@ -2442,7 +2279,7 @@
         "src/tools/utils.js": true
       },
       "probes": {},
-      "pushed_at": "2026-12-07T03:26:03Z",
+      "pushed_at": "2026-12-14T21:57:52Z",
       "quality": null,
       "release": {
         "assets": [],
@@ -2453,7 +2290,7 @@
         "published_at": "2026-12-07T03:26:07Z",
         "tag": "v2026.12.06.1"
       },
-      "sha": "6a8aa5906be587f75916d6f886612826f6ffe86c",
+      "sha": "94861fc703b6a468f3dbcd41160ad524576b78e1",
       "tests": {
         "files": 108,
         "fork_added_functions": 40,
@@ -2461,11 +2298,9 @@
         "method": "js-regex"
       },
       "workflows": [
-        "action.yml",
         "prepare-release.yml",
         "release.yml",
         "security.yaml",
-        "stale.yaml",
         "validate.yaml"
       ]
     },
@@ -2475,10 +2310,10 @@
       "commits": {
         "agent_authored": 0,
         "agent_coauthored": 11,
-        "bot": 1,
+        "bot": 2,
         "other": 0,
         "owner": 11,
-        "total": 104,
+        "total": 105,
         "upstream": 92
       },
       "controls": {
@@ -2496,7 +2331,7 @@
       "default_branch": "main",
       "first_commit_date": "2019-03-11",
       "fork": {
-        "ahead": 12,
+        "ahead": 13,
         "behind": 52,
         "diff_complete": true,
         "merge_base": "4d5777bd95300ad468e80822aeda45d8fa918912",
@@ -2531,16 +2366,16 @@
         "hacs.json": true
       },
       "probes": {},
-      "pushed_at": "2026-12-08T14:56:05Z",
+      "pushed_at": "2026-12-14T06:03:53Z",
       "quality": null,
       "release": {
         "assets": [
           {
-            "digest": "sha256:c1d3ba77ae5f67da8e20512b00be4ddfb085166e6ab4ef756cbbdfae72de803a",
+            "digest": "sha256:c5e6e7313386ed5756064a0fa968c7a5efd49d69d6a92f0a38e1ddb8ecf1be3c",
             "name": "config-template-card.js"
           },
           {
-            "digest": "sha256:42ee53ba0252b7c4db9766579561280b0bb5bc0cea51d65d8d3b7db63d2c278c",
+            "digest": "sha256:0a1159c59a357ac0c34f7008bf3983c6f090dd6710c285af4e44bbc79a4f0608",
             "name": "config-template-card.js.sha256"
           }
         ],
@@ -2548,10 +2383,10 @@
         "has_sbom": false,
         "has_sha256sums": false,
         "immutable": false,
-        "published_at": "2026-12-07T03:43:25Z",
-        "tag": "2026.12.06.1"
+        "published_at": "2026-12-14T06:03:57Z",
+        "tag": "2026.12.08.1"
       },
-      "sha": "12c996885816100bde3396e2ac16c4c8fe745bc4",
+      "sha": "1b6033bb67c2c24973c25b6a25aa8ee291595ca1",
       "tests": {
         "files": 1,
         "fork_added_functions": 34,
@@ -2571,29 +2406,29 @@
           "end": 330,
           "path": "src/keypad-card.ts",
           "start": 330,
-          "url": "https://github.com/trooperthorn/ha_card_keypad/blob/22a2cfe616f5268c3289f3a6d6ceacd25ec4616f/src/keypad-card.ts#L330"
+          "url": "https://github.com/trooperthorn/ha_card_keypad/blob/c52e5ff617faf83ee1984930ab1fae565ab43bb8/src/keypad-card.ts#L330"
         },
         "no-stored-code.code": {
           "end": 86,
           "path": "src/config.ts",
           "start": 86,
-          "url": "https://github.com/trooperthorn/ha_card_keypad/blob/22a2cfe616f5268c3289f3a6d6ceacd25ec4616f/src/config.ts#L86"
+          "url": "https://github.com/trooperthorn/ha_card_keypad/blob/c52e5ff617faf83ee1984930ab1fae565ab43bb8/src/config.ts#L86"
         },
         "no-stored-code.test": {
           "end": 97,
           "path": "tests/config.test.ts",
           "start": 97,
-          "url": "https://github.com/trooperthorn/ha_card_keypad/blob/22a2cfe616f5268c3289f3a6d6ceacd25ec4616f/tests/config.test.ts#L97"
+          "url": "https://github.com/trooperthorn/ha_card_keypad/blob/c52e5ff617faf83ee1984930ab1fae565ab43bb8/tests/config.test.ts#L97"
         }
       },
       "app_configs": [],
       "commits": {
         "agent_authored": 0,
         "agent_coauthored": 11,
-        "bot": 49,
+        "bot": 62,
         "other": 0,
         "owner": 12,
-        "total": 61,
+        "total": 74,
         "upstream": 0
       },
       "controls": {
@@ -2628,12 +2463,12 @@
         "tests/config.test.ts": true
       },
       "probes": {},
-      "pushed_at": "2026-12-08T16:08:24Z",
+      "pushed_at": "2026-12-20T22:01:53Z",
       "quality": null,
       "release": {
         "assets": [
           {
-            "digest": "sha256:a9e57671057381218a8e5b34454f705b818a85d83fa320f61ca79b62592ea049",
+            "digest": "sha256:31971621845f1939007961cbc9e20939f1e79f189ddb9c2d1a4cbfd7d846d0c2",
             "name": "keypad-card.js"
           }
         ],
@@ -2641,10 +2476,10 @@
         "has_sbom": false,
         "has_sha256sums": false,
         "immutable": false,
-        "published_at": "2026-12-08T16:08:28Z",
-        "tag": "v2026.12.08.4"
+        "published_at": "2026-12-20T22:01:57Z",
+        "tag": "v2026.12.20.2"
       },
-      "sha": "22a2cfe616f5268c3289f3a6d6ceacd25ec4616f",
+      "sha": "c52e5ff617faf83ee1984930ab1fae565ab43bb8",
       "tests": {
         "files": 1,
         "fork_added_functions": null,
@@ -2664,10 +2499,10 @@
       "commits": {
         "agent_authored": 6,
         "agent_coauthored": 12,
-        "bot": 60,
+        "bot": 72,
         "other": 0,
         "owner": 15,
-        "total": 81,
+        "total": 93,
         "upstream": 0
       },
       "controls": {
@@ -2697,12 +2532,12 @@
         "hacs.json": true
       },
       "probes": {},
-      "pushed_at": "2026-12-08T15:58:44Z",
+      "pushed_at": "2026-12-20T22:23:54Z",
       "quality": null,
       "release": {
         "assets": [
           {
-            "digest": "sha256:14acf005a1a2978020741cd455698a9c881a665ee00580efad71f266fbe70e34",
+            "digest": "sha256:b9306a3dbbe7c164447028074d913c68c08bbfad16325ac598fd564080edf917",
             "name": "music-flow-card.js"
           }
         ],
@@ -2710,10 +2545,10 @@
         "has_sbom": false,
         "has_sha256sums": false,
         "immutable": false,
-        "published_at": "2026-12-08T15:58:49Z",
-        "tag": "v2026.12.08.4"
+        "published_at": "2026-12-20T22:23:59Z",
+        "tag": "v2026.12.20.3"
       },
-      "sha": "bf5ebfa8212e8d94f3afa41fcb713d8cba4d7d4c",
+      "sha": "f10717c1d25ddc5e30d67c3cf09f0f8db8fd8713",
       "tests": {
         "files": 5,
         "fork_added_functions": null,
@@ -2733,35 +2568,35 @@
           "end": 133,
           "path": "src/map-url.ts",
           "start": 133,
-          "url": "https://github.com/trooperthorn/ha_card_weatherwise/blob/87b8a5960cd3cae0d533fdb3d02196bfa478ad8e/src/map-url.ts#L133"
+          "url": "https://github.com/trooperthorn/ha_card_weatherwise/blob/72e94c257219be804dd0447bdd9a19e664fc73c0/src/map-url.ts#L133"
         },
         "map-param-allowlist.test": {
           "end": 48,
           "path": "tests/display.test.ts",
           "start": 48,
-          "url": "https://github.com/trooperthorn/ha_card_weatherwise/blob/87b8a5960cd3cae0d533fdb3d02196bfa478ad8e/tests/display.test.ts#L48"
+          "url": "https://github.com/trooperthorn/ha_card_weatherwise/blob/72e94c257219be804dd0447bdd9a19e664fc73c0/tests/display.test.ts#L48"
         },
         "map-url-origin.code": {
           "end": 99,
           "path": "src/map-url.ts",
           "start": 99,
-          "url": "https://github.com/trooperthorn/ha_card_weatherwise/blob/87b8a5960cd3cae0d533fdb3d02196bfa478ad8e/src/map-url.ts#L99"
+          "url": "https://github.com/trooperthorn/ha_card_weatherwise/blob/72e94c257219be804dd0447bdd9a19e664fc73c0/src/map-url.ts#L99"
         },
         "map-url-origin.test": {
           "end": 56,
           "path": "tests/display.test.ts",
           "start": 56,
-          "url": "https://github.com/trooperthorn/ha_card_weatherwise/blob/87b8a5960cd3cae0d533fdb3d02196bfa478ad8e/tests/display.test.ts#L56"
+          "url": "https://github.com/trooperthorn/ha_card_weatherwise/blob/72e94c257219be804dd0447bdd9a19e664fc73c0/tests/display.test.ts#L56"
         }
       },
       "app_configs": [],
       "commits": {
         "agent_authored": 0,
-        "agent_coauthored": 9,
-        "bot": 24,
+        "agent_coauthored": 10,
+        "bot": 32,
         "other": 0,
-        "owner": 9,
-        "total": 33,
+        "owner": 10,
+        "total": 42,
         "upstream": 0
       },
       "controls": {
@@ -2794,7 +2629,7 @@
         "tests/display.test.ts": true
       },
       "probes": {},
-      "pushed_at": "2026-12-08T16:55:51Z",
+      "pushed_at": "2026-12-20T22:19:58Z",
       "quality": null,
       "release": {
         "assets": [
@@ -2810,7 +2645,7 @@
         "published_at": "2026-10-01T02:25:57Z",
         "tag": "v2026.09.30.4"
       },
-      "sha": "87b8a5960cd3cae0d533fdb3d02196bfa478ad8e",
+      "sha": "72e94c257219be804dd0447bdd9a19e664fc73c0",
       "tests": {
         "files": 5,
         "fork_added_functions": null,
@@ -2830,23 +2665,23 @@
           "end": 72,
           "path": "custom_components/cast/probe.py",
           "start": 51,
-          "url": "https://github.com/trooperthorn/ha_int_Gcast/blob/3a35f9dba5592d0d82e202c0ec9dded9d2dcd5cc/custom_components/cast/probe.py#L51-L72"
+          "url": "https://github.com/trooperthorn/ha_int_Gcast/blob/3d41ba842721c2f024b59e6a415dc0a0021935e3/custom_components/cast/probe.py#L51-L72"
         },
         "probe-token.test": {
           "end": 39,
           "path": "tests/test_probe.py",
           "start": 18,
-          "url": "https://github.com/trooperthorn/ha_int_Gcast/blob/3a35f9dba5592d0d82e202c0ec9dded9d2dcd5cc/tests/test_probe.py#L18-L39"
+          "url": "https://github.com/trooperthorn/ha_int_Gcast/blob/3d41ba842721c2f024b59e6a415dc0a0021935e3/tests/test_probe.py#L18-L39"
         }
       },
       "app_configs": [],
       "commits": {
         "agent_authored": 0,
         "agent_coauthored": 20,
-        "bot": 33,
+        "bot": 36,
         "other": 0,
         "owner": 21,
-        "total": 54,
+        "total": 57,
         "upstream": 0
       },
       "controls": {
@@ -2968,7 +2803,7 @@
         "tests/test_probe.py": true
       },
       "probes": {},
-      "pushed_at": "2026-12-08T16:12:53Z",
+      "pushed_at": "2026-12-20T20:09:15Z",
       "quality": {
         "done": 46,
         "exempt": 8,
@@ -2996,7 +2831,7 @@
         "published_at": "2026-12-08T16:12:59Z",
         "tag": "2026.12.08.2"
       },
-      "sha": "3a35f9dba5592d0d82e202c0ec9dded9d2dcd5cc",
+      "sha": "3d41ba842721c2f024b59e6a415dc0a0021935e3",
       "tests": {
         "files": 16,
         "fork_added_functions": null,
@@ -3017,17 +2852,17 @@
           "end": 85,
           "path": "custom_components/swis/api.py",
           "start": 53,
-          "url": "https://github.com/trooperthorn/ha_int_SWIS/blob/139596f8ae3f75cdfc145b765bab9be382c49d4f/custom_components/swis/api.py#L53-L85"
+          "url": "https://github.com/trooperthorn/ha_int_SWIS/blob/b489bb06bc2e77f96c89deb696a184a755ad7880/custom_components/swis/api.py#L53-L85"
         }
       },
       "app_configs": [],
       "commits": {
         "agent_authored": 7,
-        "agent_coauthored": 11,
-        "bot": 39,
+        "agent_coauthored": 12,
+        "bot": 42,
         "other": 0,
-        "owner": 16,
-        "total": 62,
+        "owner": 17,
+        "total": 66,
         "upstream": 0
       },
       "controls": {
@@ -3078,7 +2913,7 @@
         "hacs.json": true
       },
       "probes": {},
-      "pushed_at": "2026-12-07T14:38:37Z",
+      "pushed_at": "2026-12-20T19:53:39Z",
       "quality": null,
       "release": {
         "assets": [],
@@ -3089,7 +2924,7 @@
         "published_at": "2026-12-07T13:13:42Z",
         "tag": "v2026.12.07.1"
       },
-      "sha": "139596f8ae3f75cdfc145b765bab9be382c49d4f",
+      "sha": "b489bb06bc2e77f96c89deb696a184a755ad7880",
       "tests": {
         "files": 3,
         "fork_added_functions": null,
@@ -3110,23 +2945,23 @@
           "end": 395,
           "path": "custom_components/airthings_local/client.py",
           "start": 371,
-          "url": "https://github.com/trooperthorn/ha_int_airthings/blob/11cf6457d77cb23fa6e6e9a05463d14d1c9f8be6/custom_components/airthings_local/client.py#L371-L395"
+          "url": "https://github.com/trooperthorn/ha_int_airthings/blob/b2f367ad84525f3771760a1c2873dbe2447b3bd5/custom_components/airthings_local/client.py#L371-L395"
         },
         "atom-frame-validation.test": {
           "end": 189,
           "path": "tests/components/airthings_local/test_decoders.py",
           "start": 187,
-          "url": "https://github.com/trooperthorn/ha_int_airthings/blob/11cf6457d77cb23fa6e6e9a05463d14d1c9f8be6/tests/components/airthings_local/test_decoders.py#L187-L189"
+          "url": "https://github.com/trooperthorn/ha_int_airthings/blob/b2f367ad84525f3771760a1c2873dbe2447b3bd5/tests/components/airthings_local/test_decoders.py#L187-L189"
         }
       },
       "app_configs": [],
       "commits": {
         "agent_authored": 2,
-        "agent_coauthored": 15,
-        "bot": 47,
+        "agent_coauthored": 16,
+        "bot": 50,
         "other": 0,
-        "owner": 18,
-        "total": 67,
+        "owner": 19,
+        "total": 71,
         "upstream": 0
       },
       "controls": {
@@ -3177,7 +3012,7 @@
         "tests/components/airthings_local/test_decoders.py": true
       },
       "probes": {},
-      "pushed_at": "2026-12-07T14:38:51Z",
+      "pushed_at": "2026-12-20T19:58:40Z",
       "quality": null,
       "release": {
         "assets": [],
@@ -3188,7 +3023,7 @@
         "published_at": "2026-12-07T13:13:57Z",
         "tag": "v2026.12.07.1"
       },
-      "sha": "11cf6457d77cb23fa6e6e9a05463d14d1c9f8be6",
+      "sha": "b2f367ad84525f3771760a1c2873dbe2447b3bd5",
       "tests": {
         "files": 3,
         "fork_added_functions": null,
@@ -3209,23 +3044,23 @@
           "end": 118,
           "path": "custom_components/bond_pro/__init__.py",
           "start": 58,
-          "url": "https://github.com/trooperthorn/ha_int_bond/blob/fb3bd24ad1de8cbaff4d5fc17e2c5e1a38aa669b/custom_components/bond_pro/__init__.py#L58-L118"
+          "url": "https://github.com/trooperthorn/ha_int_bond/blob/d8a6373e9c49a0bb5c3c60bc3912a2da802c0d6d/custom_components/bond_pro/__init__.py#L58-L118"
         },
         "reauth-on-rejected-token.test": {
           "end": 61,
           "path": "tests/test_init.py",
           "start": 48,
-          "url": "https://github.com/trooperthorn/ha_int_bond/blob/fb3bd24ad1de8cbaff4d5fc17e2c5e1a38aa669b/tests/test_init.py#L48-L61"
+          "url": "https://github.com/trooperthorn/ha_int_bond/blob/d8a6373e9c49a0bb5c3c60bc3912a2da802c0d6d/tests/test_init.py#L48-L61"
         }
       },
       "app_configs": [],
       "commits": {
         "agent_authored": 0,
         "agent_coauthored": 11,
-        "bot": 35,
+        "bot": 40,
         "other": 0,
-        "owner": 13,
-        "total": 48,
+        "owner": 14,
+        "total": 54,
         "upstream": 0
       },
       "controls": {
@@ -3263,7 +3098,7 @@
         "iot_class": "local_push",
         "quality_scale": null,
         "requirements": [],
-        "version": "2026.12.07.1"
+        "version": "2026.12.12.1"
       },
       "paths": {
         "NOTICE.md": true,
@@ -3273,7 +3108,7 @@
         "tests/test_init.py": true
       },
       "probes": {},
-      "pushed_at": "2026-12-07T14:38:58Z",
+      "pushed_at": "2026-12-20T20:06:51Z",
       "quality": {
         "done": 47,
         "exempt": 0,
@@ -3285,14 +3120,14 @@
         "has_sbom": false,
         "has_sha256sums": false,
         "immutable": false,
-        "published_at": "2026-12-07T13:12:54Z",
-        "tag": "v2026.12.07.1"
+        "published_at": "2026-12-12T18:28:03Z",
+        "tag": "v2026.12.12.1"
       },
-      "sha": "fb3bd24ad1de8cbaff4d5fc17e2c5e1a38aa669b",
+      "sha": "d8a6373e9c49a0bb5c3c60bc3912a2da802c0d6d",
       "tests": {
-        "files": 8,
+        "files": 9,
         "fork_added_functions": null,
-        "functions": 52,
+        "functions": 57,
         "method": "python-ast"
       },
       "workflows": [
@@ -3308,11 +3143,11 @@
       "app_configs": [],
       "commits": {
         "agent_authored": 0,
-        "agent_coauthored": 9,
-        "bot": 4,
+        "agent_coauthored": 10,
+        "bot": 5,
         "other": 0,
-        "owner": 33,
-        "total": 54,
+        "owner": 34,
+        "total": 56,
         "upstream": 17
       },
       "controls": {
@@ -3330,7 +3165,7 @@
       "default_branch": "main",
       "first_commit_date": "2023-12-29",
       "fork": {
-        "ahead": 37,
+        "ahead": 39,
         "behind": 0,
         "diff_complete": true,
         "merge_base": "2101d1661c69423f940384029ddff94404c6a917",
@@ -3353,14 +3188,14 @@
         "iot_class": "cloud_polling",
         "quality_scale": null,
         "requirements": [],
-        "version": "2026.12.08.2"
+        "version": "2026.12.14.1"
       },
       "paths": {
         "SECURITY.md": true,
         "hacs.json": true
       },
       "probes": {},
-      "pushed_at": "2026-12-08T15:28:57Z",
+      "pushed_at": "2026-12-14T22:08:14Z",
       "quality": null,
       "release": {
         "assets": [],
@@ -3368,10 +3203,10 @@
         "has_sbom": false,
         "has_sha256sums": false,
         "immutable": true,
-        "published_at": "2026-12-08T15:29:00Z",
-        "tag": "2026.12.08.2"
+        "published_at": "2026-12-14T22:08:17Z",
+        "tag": "2026.12.14.1"
       },
-      "sha": "1e79388daeeb81c7d30629bd377d422ee7317552",
+      "sha": "43d9b5e48bbd10e8d1c24f3988d6655e30161c8c",
       "tests": {
         "files": 8,
         "fork_added_functions": 42,
@@ -3392,53 +3227,53 @@
           "end": 165,
           "path": "custom_components/dashboard_editor/yaml_files.py",
           "start": 152,
-          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/custom_components/dashboard_editor/yaml_files.py#L152-L165"
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/2db00d62b5b4dd35a641f5211798584f6b97c723/custom_components/dashboard_editor/yaml_files.py#L152-L165"
         },
         "include-confinement.test": {
           "end": 56,
           "path": "tests/test_yaml_files.py",
           "start": 47,
-          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/tests/test_yaml_files.py#L47-L56"
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/2db00d62b5b4dd35a641f5211798584f6b97c723/tests/test_yaml_files.py#L47-L56"
         },
         "include-symlink-confinement.code": {
           "end": 165,
           "path": "custom_components/dashboard_editor/yaml_files.py",
           "start": 152,
-          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/custom_components/dashboard_editor/yaml_files.py#L152-L165"
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/2db00d62b5b4dd35a641f5211798584f6b97c723/custom_components/dashboard_editor/yaml_files.py#L152-L165"
         },
         "secret-tags-refused.code": {
           "end": 307,
           "path": "custom_components/dashboard_editor/yaml_files.py",
           "start": 281,
-          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/custom_components/dashboard_editor/yaml_files.py#L281-L307"
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/2db00d62b5b4dd35a641f5211798584f6b97c723/custom_components/dashboard_editor/yaml_files.py#L281-L307"
         },
         "secret-tags-refused.test": {
           "end": 44,
           "path": "tests/test_yaml_files.py",
           "start": 40,
-          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/tests/test_yaml_files.py#L40-L44"
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/2db00d62b5b4dd35a641f5211798584f6b97c723/tests/test_yaml_files.py#L40-L44"
         },
         "secrets-file-include-refused.code": {
           "end": 205,
           "path": "custom_components/dashboard_editor/yaml_files.py",
           "start": 183,
-          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/custom_components/dashboard_editor/yaml_files.py#L183-L205"
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/2db00d62b5b4dd35a641f5211798584f6b97c723/custom_components/dashboard_editor/yaml_files.py#L183-L205"
         },
         "secrets-file-include-refused.test": {
           "end": 95,
           "path": "tests/test_yaml_files.py",
           "start": 87,
-          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/21d45c78886f0cd45c997ae6d41f7e45e4a4226b/tests/test_yaml_files.py#L87-L95"
+          "url": "https://github.com/trooperthorn/ha_int_dashboard_editor/blob/2db00d62b5b4dd35a641f5211798584f6b97c723/tests/test_yaml_files.py#L87-L95"
         }
       },
       "app_configs": [],
       "commits": {
         "agent_authored": 0,
-        "agent_coauthored": 8,
-        "bot": 57,
+        "agent_coauthored": 10,
+        "bot": 66,
         "other": 0,
-        "owner": 10,
-        "total": 67,
+        "owner": 12,
+        "total": 78,
         "upstream": 0
       },
       "controls": {
@@ -3476,7 +3311,7 @@
         "requirements": [
           "ruamel.yaml==0.19.1"
         ],
-        "version": "2026.12.07.4"
+        "version": "2026.12.20.1"
       },
       "paths": {
         "custom_components/dashboard_editor/yaml_files.py": true,
@@ -3486,7 +3321,7 @@
         "tests/test_yaml_files.py": true
       },
       "probes": {},
-      "pushed_at": "2026-12-08T03:56:37Z",
+      "pushed_at": "2026-12-20T20:53:30Z",
       "quality": {
         "done": 17,
         "exempt": 31,
@@ -3495,15 +3330,15 @@
       "release": {
         "assets": [
           {
-            "digest": "sha256:7170ca812776805a51a7e766c0246ad41c17ceecdabbf472a1b2f452a8c13fa0",
+            "digest": "sha256:d0cf7f5835c3b6bf9ea3d6851455bf841d7576786fe0410402b0287271f8e722",
             "name": "SHA256SUMS"
           },
           {
-            "digest": "sha256:15770b954e59173c041b4eccb47af287641db83ea358472c122112824f55bf52",
+            "digest": "sha256:5bc21e370473c7b94dc2babf4dfdc1c612cbbd2dcef7db34067c1a87007357d9",
             "name": "dashboard_editor.zip"
           },
           {
-            "digest": "sha256:e6a4a0cbc71fbb9813fba4c65941a2df21411624f9df8cf68fcf8fda86924695",
+            "digest": "sha256:24d378aa49bf2ccde18dde583c6e9e534987ae5298597f3cb941e6082ae5cff1",
             "name": "dashboard_editor.zip.spdx.json"
           }
         ],
@@ -3511,14 +3346,14 @@
         "has_sbom": true,
         "has_sha256sums": true,
         "immutable": true,
-        "published_at": "2026-12-08T03:56:41Z",
-        "tag": "v2026.12.07.4"
+        "published_at": "2026-12-20T20:53:34Z",
+        "tag": "v2026.12.20.1"
       },
-      "sha": "21d45c78886f0cd45c997ae6d41f7e45e4a4226b",
+      "sha": "2db00d62b5b4dd35a641f5211798584f6b97c723",
       "tests": {
         "files": 7,
         "fork_added_functions": null,
-        "functions": 62,
+        "functions": 68,
         "method": "python-ast"
       },
       "workflows": [
@@ -3535,23 +3370,23 @@
           "end": 314,
           "path": "custom_components/davis_vantage/config_flow.py",
           "start": 255,
-          "url": "https://github.com/trooperthorn/ha_int_davis/blob/a7ffd88703baab17adfde6fb20a8338e0afd5e1b/custom_components/davis_vantage/config_flow.py#L255-L314"
+          "url": "https://github.com/trooperthorn/ha_int_davis/blob/92258ad6d74fa38353e602910481a0ce3ae93ac3/custom_components/davis_vantage/config_flow.py#L255-L314"
         },
         "reconfigure-same-usb-logger.test": {
           "end": 196,
           "path": "tests/test_config_flow.py",
           "start": 162,
-          "url": "https://github.com/trooperthorn/ha_int_davis/blob/a7ffd88703baab17adfde6fb20a8338e0afd5e1b/tests/test_config_flow.py#L162-L196"
+          "url": "https://github.com/trooperthorn/ha_int_davis/blob/92258ad6d74fa38353e602910481a0ce3ae93ac3/tests/test_config_flow.py#L162-L196"
         }
       },
       "app_configs": [],
       "commits": {
         "agent_authored": 24,
-        "agent_coauthored": 11,
-        "bot": 39,
+        "agent_coauthored": 12,
+        "bot": 41,
         "other": 0,
-        "owner": 29,
-        "total": 92,
+        "owner": 30,
+        "total": 95,
         "upstream": 0
       },
       "controls": {
@@ -3594,7 +3429,7 @@
         "tests/test_config_flow.py": true
       },
       "probes": {},
-      "pushed_at": "2026-12-08T13:50:35Z",
+      "pushed_at": "2026-12-20T19:55:01Z",
       "quality": null,
       "release": {
         "assets": [
@@ -3618,7 +3453,7 @@
         "published_at": "2026-12-08T13:50:40Z",
         "tag": "v2026.12.08.1"
       },
-      "sha": "a7ffd88703baab17adfde6fb20a8338e0afd5e1b",
+      "sha": "92258ad6d74fa38353e602910481a0ce3ae93ac3",
       "tests": {
         "files": 15,
         "fork_added_functions": null,
@@ -3639,79 +3474,79 @@
           "end": 50,
           "path": "elk_programmer_app/Dockerfile",
           "start": 50,
-          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/elk_programmer_app/Dockerfile#L50"
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/1c79a7aec3063aef57e166c39d3070f33027de06/elk_programmer_app/Dockerfile#L50"
         },
         "diagnostics-redaction.code": {
           "end": 106,
           "path": "custom_components/elkm1/diagnostics.py",
           "start": 41,
-          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/custom_components/elkm1/diagnostics.py#L41-L106"
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/1c79a7aec3063aef57e166c39d3070f33027de06/custom_components/elkm1/diagnostics.py#L41-L106"
         },
         "diagnostics-redaction.test": {
           "end": 50,
           "path": "tests/test_diagnostics.py",
           "start": 11,
-          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/tests/test_diagnostics.py#L11-L50"
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/1c79a7aec3063aef57e166c39d3070f33027de06/tests/test_diagnostics.py#L11-L50"
         },
         "disarm-needs-caller-code.code": {
           "end": 882,
           "path": "custom_components/elkm1/coordinator.py",
           "start": 870,
-          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/custom_components/elkm1/coordinator.py#L870-L882"
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/1c79a7aec3063aef57e166c39d3070f33027de06/custom_components/elkm1/coordinator.py#L870-L882"
         },
         "disarm-needs-caller-code.test": {
           "end": 1552,
           "path": "tests/test_coordinator.py",
           "start": 1538,
-          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/tests/test_coordinator.py#L1538-L1552"
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/1c79a7aec3063aef57e166c39d3070f33027de06/tests/test_coordinator.py#L1538-L1552"
         },
         "frames-printable-ascii.code": {
           "end": 146,
           "path": "custom_components/elkm1/helpers/elk/connection.py",
           "start": 132,
-          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/custom_components/elkm1/helpers/elk/connection.py#L132-L146"
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/1c79a7aec3063aef57e166c39d3070f33027de06/custom_components/elkm1/helpers/elk/connection.py#L132-L146"
         },
         "frames-printable-ascii.test": {
           "end": 271,
           "path": "tests/test_elk_connection.py",
           "start": 267,
-          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/tests/test_elk_connection.py#L267-L271"
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/1c79a7aec3063aef57e166c39d3070f33027de06/tests/test_elk_connection.py#L267-L271"
         },
         "network-entries-refused.code": {
           "end": 130,
           "path": "custom_components/elkm1/__init__.py",
           "start": 86,
-          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/custom_components/elkm1/__init__.py#L86-L130"
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/1c79a7aec3063aef57e166c39d3070f33027de06/custom_components/elkm1/__init__.py#L86-L130"
         },
         "network-entries-refused.test": {
           "end": 103,
           "path": "tests/test_init.py",
           "start": 86,
-          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/tests/test_init.py#L86-L103"
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/1c79a7aec3063aef57e166c39d3070f33027de06/tests/test_init.py#L86-L103"
         },
         "programmer-write-needs-current-copy.code": {
           "end": 135,
           "path": "src/elk_programmer/protocol/sync.py",
           "start": 108,
-          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/src/elk_programmer/protocol/sync.py#L108-L135"
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/1c79a7aec3063aef57e166c39d3070f33027de06/src/elk_programmer/protocol/sync.py#L108-L135"
         },
         "programmer-write-needs-current-copy.test": {
           "end": 132,
           "path": "tests_programmer/test_sync.py",
           "start": 109,
-          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/tests_programmer/test_sync.py#L109-L132"
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/1c79a7aec3063aef57e166c39d3070f33027de06/tests_programmer/test_sync.py#L109-L132"
         },
         "write-log-masks-codes.code": {
           "end": 94,
           "path": "custom_components/elkm1/helpers/elk/connection.py",
           "start": 90,
-          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/custom_components/elkm1/helpers/elk/connection.py#L90-L94"
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/1c79a7aec3063aef57e166c39d3070f33027de06/custom_components/elkm1/helpers/elk/connection.py#L90-L94"
         },
         "write-log-masks-codes.test": {
           "end": 290,
           "path": "tests/test_elk_connection.py",
           "start": 274,
-          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/ca6875d4250a5c5509ccb881d36063eec3d67c5d/tests/test_elk_connection.py#L274-L290"
+          "url": "https://github.com/trooperthorn/ha_int_elkm1/blob/1c79a7aec3063aef57e166c39d3070f33027de06/tests/test_elk_connection.py#L274-L290"
         }
       },
       "app_configs": [
@@ -3725,11 +3560,11 @@
       ],
       "commits": {
         "agent_authored": 20,
-        "agent_coauthored": 46,
-        "bot": 52,
+        "agent_coauthored": 47,
+        "bot": 58,
         "other": 4,
-        "owner": 570,
-        "total": 646,
+        "owner": 571,
+        "total": 653,
         "upstream": 0
       },
       "controls": {
@@ -3806,7 +3641,7 @@
       "probes": {
         "baud_rates": 9
       },
-      "pushed_at": "2026-12-08T14:34:50Z",
+      "pushed_at": "2026-12-20T20:40:54Z",
       "quality": {
         "done": 46,
         "exempt": 6,
@@ -3846,7 +3681,7 @@
         "published_at": "2026-12-08T14:34:55Z",
         "tag": "v2026.12.08.1"
       },
-      "sha": "ca6875d4250a5c5509ccb881d36063eec3d67c5d",
+      "sha": "1c79a7aec3063aef57e166c39d3070f33027de06",
       "tests": {
         "files": 52,
         "fork_added_functions": null,
@@ -3902,7 +3737,7 @@
       "first_commit_date": "2020-03-14",
       "fork": {
         "ahead": 85,
-        "behind": 8,
+        "behind": 29,
         "diff_complete": true,
         "merge_base": "11db03e9eb3f255a879e9ac133e1de77316cae4e",
         "parent": "magico13/ha-emporia-vue",
@@ -3973,23 +3808,23 @@
           "end": 202,
           "path": "custom_components/event_scout/sources/vendor_email.py",
           "start": 143,
-          "url": "https://github.com/trooperthorn/ha_int_event_scout/blob/bab8f978f9b8e1df59f44dcd56534104a544360a/custom_components/event_scout/sources/vendor_email.py#L143-L202"
+          "url": "https://github.com/trooperthorn/ha_int_event_scout/blob/119681bf9b5c4e2a5eae6ce0de9e1f00afd855ec/custom_components/event_scout/sources/vendor_email.py#L143-L202"
         },
         "mailbox-unchanged-unless-mark-seen.test": {
           "end": 166,
           "path": "tests/test_vendor_email_mock_server.py",
           "start": 145,
-          "url": "https://github.com/trooperthorn/ha_int_event_scout/blob/bab8f978f9b8e1df59f44dcd56534104a544360a/tests/test_vendor_email_mock_server.py#L145-L166"
+          "url": "https://github.com/trooperthorn/ha_int_event_scout/blob/119681bf9b5c4e2a5eae6ce0de9e1f00afd855ec/tests/test_vendor_email_mock_server.py#L145-L166"
         }
       },
       "app_configs": [],
       "commits": {
         "agent_authored": 0,
-        "agent_coauthored": 8,
-        "bot": 33,
+        "agent_coauthored": 10,
+        "bot": 35,
         "other": 0,
-        "owner": 8,
-        "total": 41,
+        "owner": 10,
+        "total": 45,
         "upstream": 0
       },
       "controls": {
@@ -4032,7 +3867,7 @@
         "tests/test_vendor_email_mock_server.py": true
       },
       "probes": {},
-      "pushed_at": "2026-12-08T14:45:58Z",
+      "pushed_at": "2026-12-20T19:36:17Z",
       "quality": {
         "done": 41,
         "exempt": 10,
@@ -4047,7 +3882,7 @@
         "published_at": "2026-12-08T14:46:03Z",
         "tag": "2026.12.07.1"
       },
-      "sha": "bab8f978f9b8e1df59f44dcd56534104a544360a",
+      "sha": "119681bf9b5c4e2a5eae6ce0de9e1f00afd855ec",
       "tests": {
         "files": 20,
         "fork_added_functions": null,
@@ -4205,83 +4040,83 @@
           "end": 98,
           "path": "android/app/src/main/java/com/trooperthorn/localmdm/Policy.kt",
           "start": 98,
-          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/android/app/src/main/java/com/trooperthorn/localmdm/Policy.kt#L98"
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/afdcf788337549e44b5e30b65b71b74c25b0a0cc/android/app/src/main/java/com/trooperthorn/localmdm/Policy.kt#L98"
         },
         "brick-guard-ha.code": {
           "end": 118,
           "path": "custom_components/local_mdm/policy.py",
           "start": 65,
-          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/custom_components/local_mdm/policy.py#L65-L118"
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/afdcf788337549e44b5e30b65b71b74c25b0a0cc/custom_components/local_mdm/policy.py#L65-L118"
         },
         "brick-guard-ha.test": {
           "end": 27,
           "path": "tests/test_policy.py",
           "start": 25,
-          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/tests/test_policy.py#L25-L27"
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/afdcf788337549e44b5e30b65b71b74c25b0a0cc/tests/test_policy.py#L25-L27"
         },
         "diagnostics-redaction.code": {
           "end": 30,
           "path": "custom_components/local_mdm/diagnostics.py",
           "start": 17,
-          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/custom_components/local_mdm/diagnostics.py#L17-L30"
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/afdcf788337549e44b5e30b65b71b74c25b0a0cc/custom_components/local_mdm/diagnostics.py#L17-L30"
         },
         "diagnostics-redaction.test": {
           "end": 151,
           "path": "tests/test_round_trip.py",
           "start": 142,
-          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/tests/test_round_trip.py#L142-L151"
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/afdcf788337549e44b5e30b65b71b74c25b0a0cc/tests/test_round_trip.py#L142-L151"
         },
         "dpc-bearer-token.code": {
           "end": 45,
           "path": "android/app/src/main/java/com/trooperthorn/localmdm/HttpServer.kt",
           "start": 45,
-          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/android/app/src/main/java/com/trooperthorn/localmdm/HttpServer.kt#L45"
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/afdcf788337549e44b5e30b65b71b74c25b0a0cc/android/app/src/main/java/com/trooperthorn/localmdm/HttpServer.kt#L45"
         },
         "reauth-same-device.code": {
           "end": 287,
           "path": "custom_components/local_mdm/config_flow.py",
           "start": 263,
-          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/custom_components/local_mdm/config_flow.py#L263-L287"
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/afdcf788337549e44b5e30b65b71b74c25b0a0cc/custom_components/local_mdm/config_flow.py#L263-L287"
         },
         "reauth-same-device.test": {
           "end": 81,
           "path": "tests/test_config_flow.py",
           "start": 74,
-          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/tests/test_config_flow.py#L74-L81"
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/afdcf788337549e44b5e30b65b71b74c25b0a0cc/tests/test_config_flow.py#L74-L81"
         },
         "webhook-device-match.code": {
           "end": 349,
           "path": "custom_components/local_mdm/coordinator.py",
           "start": 333,
-          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/custom_components/local_mdm/coordinator.py#L333-L349"
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/afdcf788337549e44b5e30b65b71b74c25b0a0cc/custom_components/local_mdm/coordinator.py#L333-L349"
         },
         "webhook-device-match.test": {
           "end": 128,
           "path": "tests/test_round_trip.py",
           "start": 115,
-          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/tests/test_round_trip.py#L115-L128"
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/afdcf788337549e44b5e30b65b71b74c25b0a0cc/tests/test_round_trip.py#L115-L128"
         },
         "wifi-password-not-in-state.code": {
           "end": 138,
           "path": "custom_components/local_mdm/services.py",
           "start": 114,
-          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/custom_components/local_mdm/services.py#L114-L138"
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/afdcf788337549e44b5e30b65b71b74c25b0a0cc/custom_components/local_mdm/services.py#L114-L138"
         },
         "wifi-password-not-in-state.test": {
           "end": 90,
           "path": "tests/test_wifi_networks.py",
           "start": 68,
-          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/1723aef5a707729b0d97dc0fe6c22d6e6892c8a9/tests/test_wifi_networks.py#L68-L90"
+          "url": "https://github.com/trooperthorn/ha_int_mdm/blob/afdcf788337549e44b5e30b65b71b74c25b0a0cc/tests/test_wifi_networks.py#L68-L90"
         }
       },
       "app_configs": [],
       "commits": {
         "agent_authored": 0,
-        "agent_coauthored": 36,
-        "bot": 41,
+        "agent_coauthored": 37,
+        "bot": 45,
         "other": 0,
-        "owner": 37,
-        "total": 78,
+        "owner": 38,
+        "total": 83,
         "upstream": 0
       },
       "controls": {
@@ -4385,7 +4220,7 @@
         "forbidden_keys": 14,
         "policy_switches": 15
       },
-      "pushed_at": "2026-12-08T15:03:11Z",
+      "pushed_at": "2026-12-20T20:21:57Z",
       "quality": {
         "done": 42,
         "exempt": 3,
@@ -4417,7 +4252,7 @@
         "published_at": "2026-12-08T03:57:50Z",
         "tag": "v2026.12.07.2"
       },
-      "sha": "1723aef5a707729b0d97dc0fe6c22d6e6892c8a9",
+      "sha": "afdcf788337549e44b5e30b65b71b74c25b0a0cc",
       "tests": {
         "files": 10,
         "fork_added_functions": null,
@@ -4797,11 +4632,11 @@
       "app_configs": [],
       "commits": {
         "agent_authored": 1,
-        "agent_coauthored": 15,
+        "agent_coauthored": 16,
         "bot": 9,
         "other": 1,
-        "owner": 18,
-        "total": 120,
+        "owner": 19,
+        "total": 121,
         "upstream": 91
       },
       "controls": {
@@ -4819,7 +4654,7 @@
       "default_branch": "main",
       "first_commit_date": "2023-01-11",
       "fork": {
-        "ahead": 29,
+        "ahead": 30,
         "behind": 6,
         "diff_complete": true,
         "merge_base": "373705c1cea31d8124e00de2be3b6f34477e5ac0",
@@ -4864,7 +4699,7 @@
         "hacs.json": true
       },
       "probes": {},
-      "pushed_at": "2026-12-07T20:56:48Z",
+      "pushed_at": "2026-12-14T21:56:38Z",
       "quality": null,
       "release": {
         "assets": [],
@@ -4875,7 +4710,7 @@
         "published_at": "2026-12-07T20:28:59Z",
         "tag": "v2026.12.07.3"
       },
-      "sha": "800052eec392004684f991a880ad596ae40de667",
+      "sha": "1e9d5a1602aaf26538ce7f4acb173aefa0a874ae",
       "tests": {
         "files": 8,
         "fork_added_functions": 109,
@@ -4896,35 +4731,35 @@
           "end": 224,
           "path": "custom_components/smartcar/webhooks.py",
           "start": 90,
-          "url": "https://github.com/trooperthorn/ha_int_smartcar/blob/376bf9e38960c41e5341ddb4ff1cd9f96803af42/custom_components/smartcar/webhooks.py#L90-L224"
+          "url": "https://github.com/trooperthorn/ha_int_smartcar/blob/e8ab72dd8ad9c84ca880a16386ab7475e53c899a/custom_components/smartcar/webhooks.py#L90-L224"
         },
         "smartcar-webhook-signature.test": {
           "end": 107,
           "path": "tests/test_webhooks.py",
           "start": 67,
-          "url": "https://github.com/trooperthorn/ha_int_smartcar/blob/376bf9e38960c41e5341ddb4ff1cd9f96803af42/tests/test_webhooks.py#L67-L107"
+          "url": "https://github.com/trooperthorn/ha_int_smartcar/blob/e8ab72dd8ad9c84ca880a16386ab7475e53c899a/tests/test_webhooks.py#L67-L107"
         },
         "smartcar-webhook-token-logging.code": {
           "end": 224,
           "path": "custom_components/smartcar/webhooks.py",
           "start": 90,
-          "url": "https://github.com/trooperthorn/ha_int_smartcar/blob/376bf9e38960c41e5341ddb4ff1cd9f96803af42/custom_components/smartcar/webhooks.py#L90-L224"
+          "url": "https://github.com/trooperthorn/ha_int_smartcar/blob/e8ab72dd8ad9c84ca880a16386ab7475e53c899a/custom_components/smartcar/webhooks.py#L90-L224"
         },
         "smartcar-webhook-token-logging.test": {
           "end": 107,
           "path": "tests/test_webhooks.py",
           "start": 67,
-          "url": "https://github.com/trooperthorn/ha_int_smartcar/blob/376bf9e38960c41e5341ddb4ff1cd9f96803af42/tests/test_webhooks.py#L67-L107"
+          "url": "https://github.com/trooperthorn/ha_int_smartcar/blob/e8ab72dd8ad9c84ca880a16386ab7475e53c899a/tests/test_webhooks.py#L67-L107"
         }
       },
       "app_configs": [],
       "commits": {
         "agent_authored": 0,
-        "agent_coauthored": 29,
+        "agent_coauthored": 30,
         "bot": 2,
         "other": 0,
-        "owner": 30,
-        "total": 230,
+        "owner": 31,
+        "total": 231,
         "upstream": 198
       },
       "controls": {
@@ -4942,7 +4777,7 @@
       "default_branch": "main",
       "first_commit_date": "2025-05-02",
       "fork": {
-        "ahead": 32,
+        "ahead": 33,
         "behind": 15,
         "diff_complete": true,
         "merge_base": "6234add90f1ec9a2582ea8d49d0209b2ac9c37a2",
@@ -5021,7 +4856,7 @@
       "probes": {
         "upstream_defects": 7
       },
-      "pushed_at": "2026-12-08T21:09:50Z",
+      "pushed_at": "2026-12-15T07:36:50Z",
       "quality": {
         "done": 45,
         "exempt": 5,
@@ -5049,7 +4884,7 @@
         "published_at": "2026-12-08T16:23:40Z",
         "tag": "2026.12.08.2"
       },
-      "sha": "376bf9e38960c41e5341ddb4ff1cd9f96803af42",
+      "sha": "e8ab72dd8ad9c84ca880a16386ab7475e53c899a",
       "tests": {
         "files": 24,
         "fork_added_functions": 143,
@@ -5073,89 +4908,89 @@
           "end": 25,
           "path": "custom_components/solaredge_v2/api/auth.py",
           "start": 23,
-          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/api/auth.py#L23-L25"
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/6a45fd0ff2649ad373ad7020da3ed4af884b0dee/custom_components/solaredge_v2/api/auth.py#L23-L25"
         },
         "api-key-never-logged.test": {
           "end": 158,
           "path": "tests/test_secrets.py",
           "start": 129,
-          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/tests/test_secrets.py#L129-L158"
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/6a45fd0ff2649ad373ad7020da3ed4af884b0dee/tests/test_secrets.py#L129-L158"
         },
         "diagnostics-redaction.code": {
           "end": 30,
           "path": "custom_components/solaredge_v2/diagnostics.py",
           "start": 17,
-          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/diagnostics.py#L17-L30"
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/6a45fd0ff2649ad373ad7020da3ed4af884b0dee/custom_components/solaredge_v2/diagnostics.py#L17-L30"
         },
         "diagnostics-redaction.test": {
           "end": 150,
           "path": "tests/test_init.py",
           "start": 144,
-          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/tests/test_init.py#L144-L150"
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/6a45fd0ff2649ad373ad7020da3ed4af884b0dee/tests/test_init.py#L144-L150"
         },
         "https-shared-session.code": {
           "end": 39,
           "path": "custom_components/solaredge_v2/__init__.py",
           "start": 20,
-          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/__init__.py#L20-L39"
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/6a45fd0ff2649ad373ad7020da3ed4af884b0dee/custom_components/solaredge_v2/__init__.py#L20-L39"
         },
         "new-grant-must-read-site.code": {
-          "end": 138,
+          "end": 200,
           "path": "custom_components/solaredge_v2/config_flow.py",
-          "start": 125,
-          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/config_flow.py#L125-L138"
+          "start": 187,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/6a45fd0ff2649ad373ad7020da3ed4af884b0dee/custom_components/solaredge_v2/config_flow.py#L187-L200"
         },
         "new-grant-must-read-site.test": {
-          "end": 210,
+          "end": 370,
           "path": "tests/test_config_flow.py",
-          "start": 192,
-          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/tests/test_config_flow.py#L192-L210"
+          "start": 354,
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/6a45fd0ff2649ad373ad7020da3ed4af884b0dee/tests/test_config_flow.py#L354-L370"
         },
         "oauth-tokens-never-logged.code": {
           "end": 214,
           "path": "custom_components/solaredge_v2/api/client.py",
           "start": 192,
-          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/api/client.py#L192-L214"
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/6a45fd0ff2649ad373ad7020da3ed4af884b0dee/custom_components/solaredge_v2/api/client.py#L192-L214"
         },
         "oauth-tokens-never-logged.test": {
           "end": 189,
           "path": "tests/test_secrets.py",
           "start": 162,
-          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/tests/test_secrets.py#L162-L189"
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/6a45fd0ff2649ad373ad7020da3ed4af884b0dee/tests/test_secrets.py#L162-L189"
         },
         "refresh-failure-never-logged.code": {
           "end": 53,
           "path": "custom_components/solaredge_v2/application_credentials.py",
           "start": 34,
-          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/application_credentials.py#L34-L53"
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/6a45fd0ff2649ad373ad7020da3ed4af884b0dee/custom_components/solaredge_v2/application_credentials.py#L34-L53"
         },
         "refresh-failure-never-logged.test": {
           "end": 238,
           "path": "tests/test_secrets.py",
           "start": 193,
-          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/tests/test_secrets.py#L193-L238"
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/6a45fd0ff2649ad373ad7020da3ed4af884b0dee/tests/test_secrets.py#L193-L238"
         },
         "rejected-credentials-reauth.code": {
           "end": 244,
           "path": "custom_components/solaredge_v2/coordinator.py",
           "start": 210,
-          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/custom_components/solaredge_v2/coordinator.py#L210-L244"
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/6a45fd0ff2649ad373ad7020da3ed4af884b0dee/custom_components/solaredge_v2/coordinator.py#L210-L244"
         },
         "rejected-credentials-reauth.test": {
           "end": 289,
           "path": "tests/test_coordinator.py",
           "start": 281,
-          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/744b03eb2ccb4280fd48228c67a1b681898bd76b/tests/test_coordinator.py#L281-L289"
+          "url": "https://github.com/trooperthorn/ha_int_solaredge/blob/6a45fd0ff2649ad373ad7020da3ed4af884b0dee/tests/test_coordinator.py#L281-L289"
         }
       },
       "app_configs": [],
       "commits": {
         "agent_authored": 0,
-        "agent_coauthored": 12,
-        "bot": 31,
+        "agent_coauthored": 13,
+        "bot": 34,
         "other": 1,
-        "owner": 12,
-        "total": 44,
+        "owner": 13,
+        "total": 48,
         "upstream": 0
       },
       "controls": {
@@ -5187,6 +5022,7 @@
           "2026-10-09-core-v1-key-leak-remediation-applied-as-tests-not-code",
           "2026-11-23-test-harness-is-pytest-homeassistant",
           "2026-12-06-unreachable-means-solaredge-gave-no-answer",
+          "2026-12-14-complete-site-access-by-pasting-the-redirect-address",
           "decisions"
         ]
       },
@@ -5227,7 +5063,7 @@
         "tests/test_secrets.py": true
       },
       "probes": {},
-      "pushed_at": "2026-12-08T03:39:25Z",
+      "pushed_at": "2026-12-20T20:11:38Z",
       "quality": {
         "done": 46,
         "exempt": 8,
@@ -5255,11 +5091,11 @@
         "published_at": "2026-11-23T16:10:41Z",
         "tag": "v2026.11.23.1"
       },
-      "sha": "744b03eb2ccb4280fd48228c67a1b681898bd76b",
+      "sha": "6a45fd0ff2649ad373ad7020da3ed4af884b0dee",
       "tests": {
         "files": 7,
         "fork_added_functions": null,
-        "functions": 57,
+        "functions": 65,
         "method": "python-ast"
       },
       "workflows": [
@@ -5298,7 +5134,7 @@
       "first_commit_date": "2019-05-07",
       "fork": {
         "ahead": 21,
-        "behind": 17,
+        "behind": 18,
         "diff_complete": true,
         "merge_base": "76b53984a1f78f2bec3b41f6129043b83aff7362",
         "parent": "mvdwetering/yamaha_ynca",

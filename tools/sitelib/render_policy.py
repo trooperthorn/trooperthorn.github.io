@@ -14,14 +14,17 @@ from sitelib.render import (
     blob_url,
     diagram_html,
     esc,
+    family_claims,
     is_count,
     link,
     num,
     page,
+    register_map_html,
     repo_facts,
     repo_url,
     section,
     shown,
+    supply_line,
     toc_html,
 )
 from sitelib.render_project import as_dict, claim_item
@@ -59,6 +62,7 @@ REASON_TEXT = {
         "Is a fork with no commits of its own on its default branch, so it is not shown here."
     ),
     "docs-only": "Holds documentation and examples with no code, so it is not shown here.",
+    "not-reviewed": "Has not been reviewed for this site yet, so it is not shown here.",
 }
 
 AUTHORSHIP_ROWS = (
@@ -140,7 +144,8 @@ def disclosure_html(ctx: Context) -> str:
         f'<p class="actions"><a href="{esc(contact)}">{esc(DISCLOSURE_CONTACT_LABEL)}</a> '
         f'<a href="{esc(SECURITY_TXT_PATH)}">{esc(DISCLOSURE_FILE_LABEL)}</a></p>'
     )
-    return section("disclosure", esc(DISCLOSURE_HEADING), f"<p>{esc(DISCLOSURE_TEXT)}</p>\n{links}")
+    inner = f"<p>{esc(DISCLOSURE_TEXT)}</p>\n{links}"
+    return section("disclosure", esc(DISCLOSURE_HEADING), inner, "Report a problem")
 
 
 def definitions_html() -> str:
@@ -150,7 +155,7 @@ def definitions_html() -> str:
         for key, (label, symbol, text) in STATUS_INFO.items()
     )
     heading = "Each status defines what a claim does and does not guarantee"
-    return section("statuses", heading, f'<dl class="legend">{items}</dl>')
+    return section("statuses", heading, f'<dl class="legend">{items}</dl>', "Statuses", wide=True)
 
 
 def register_html(ctx: Context) -> str:
@@ -158,18 +163,19 @@ def register_html(ctx: Context) -> str:
     for family, title in CONTROL_FAMILIES:
         items = [
             claim_item(ctx, slug, project, claim, scope=True)
-            for slug, project in shown(ctx.projects)
-            for claim in project.get("claim", [])
-            if claim.get("control") == family
+            for slug, project, claim in family_claims(ctx, family)
         ]
         if items:
             blocks.append(
-                f'<h3>{esc(title)}</h3>\n<ul class="claims">\n' + "\n".join(items) + "\n</ul>"
+                f'<h3 id="register-{family}">{esc(title)}</h3>\n<ul class="claims">\n'
+                + "\n".join(items)
+                + "\n</ul>"
             )
     if not blocks:
         return section("register", "Claims register", "<p>No claims.</p>")
     heading = "Every claim is listed under the control it concerns"
-    return section("register", heading, "\n".join(blocks))
+    body = "\n".join([register_map_html(ctx), *blocks])
+    return section("register", heading, body, "Register", wide=True)
 
 
 def threat_models(ctx: Context) -> list[tuple[Project, dict[str, Any]]]:
@@ -192,7 +198,7 @@ def threat_html(ctx: Context) -> str:
     heading = (
         "Threat models are linked from the projects that publish them" if items else "Threat models"
     )
-    return section("threat-models", heading, inner)
+    return section("threat-models", heading, inner, "Threat models")
 
 
 def matrix_cell(value: object) -> str:
@@ -226,23 +232,24 @@ def matrix_html(ctx: Context) -> str:
         f'<thead><tr><th scope="col">Project</th>{heads}</tr></thead>\n'
         f"<tbody>\n{chr(10).join(rows)}\n</tbody>\n</table>"
     )
-    return section("controls", CONTROLS_HEADING, table)
+    supply = supply_line(ctx)
+    lead = f'<p class="supply">{supply}</p>\n' if supply else ""
+    return section("controls", CONTROLS_HEADING, lead + table, "Controls", wide=True)
 
 
 def security_page(ctx: Context) -> str:
-    figure = (
-        '<section class="security-diagram" aria-labelledby="diagram-h">\n'
-        f'<h2 id="diagram-h">{DIAGRAM_HEADING}</h2>\n'
-        f'{diagram_html(ctx, "all")}\n</section>'
+    figure = section(
+        "diagram", DIAGRAM_HEADING, diagram_html(ctx, "all"), "Connections", wide=True
     )
     intro = (
         '<section aria-labelledby="top">\n<h1 id="top">Security claims and their evidence</h1>\n'
         "<p>Each claim has one status. A claim is marked Enforced only when a code path and a "
-        "named test both resolve at the pinned commit; everything else says what it is not.</p>\n"
+        "named test both resolve at the pinned commit; everything else says what it is not. The "
+        '<a href="/method.html">method page</a> says how the facts are collected.</p>\n'
         "</section>"
     )
     sections = [
-        definitions_html(), figure, register_html(ctx), threat_html(ctx), matrix_html(ctx),
+        definitions_html(), register_html(ctx), threat_html(ctx), matrix_html(ctx), figure,
         disclosure_html(ctx),
     ]  # fmt: skip
     parts = [intro, toc_html(sections), *sections]
@@ -279,7 +286,7 @@ def authorship_html(ctx: Context) -> str:
     caption = "<caption>Commits across shown repositories</caption>"
     table = f"<table>\n{caption}\n<tbody>{rows}</tbody>\n</table>"
     heading = "Commit authorship is counted by author name pattern"
-    return section("authorship", heading, text + "\n" + table)
+    return section("authorship", heading, text + "\n" + table, "Authorship")
 
 
 def selection_html(ctx: Context) -> str:
@@ -300,7 +307,7 @@ def selection_html(ctx: Context) -> str:
         else ""
     )
     heading = "Every public, non-archived repository is shown or excluded with a reason"
-    return section("selection", heading, text + "\n" + table)
+    return section("selection", heading, text + "\n" + table, "Selection")
 
 
 def verify_html(ctx: Context) -> str:
@@ -335,7 +342,7 @@ def verify_html(ctx: Context) -> str:
     )
     inner = f"{text}\n<pre><code>{esc(commands)}</code></pre>"
     heading = "Anyone can verify the published files against a signed hash list"
-    return section("verify", heading, inner)
+    return section("verify", heading, inner, "Verify")
 
 
 POSTURE_HEADING = (
@@ -402,7 +409,8 @@ def posture_html() -> str:
             "Pages sends <code>Access-Control-Allow-Origin: *</code> on every response.",
         ],
     )
-    return section("site-posture", POSTURE_HEADING, "\n".join([intro, checks, workflows, limits]))
+    inner = "\n".join([intro, checks, workflows, limits])
+    return section("site-posture", POSTURE_HEADING, inner, "Site policy")
 
 
 def method_page(ctx: Context) -> str:

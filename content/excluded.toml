@@ -35,10 +35,16 @@ reason = "not-ready"
 name = "HA-net-snmpd"
 reason = "trivial-fork"
 
+# Fork of the community chrony app. Its README calls it experimental until it has
+# run on a live Home Assistant OS host.
+[[repo]]
+name = "ha_app_chrony"
+reason = "unverified"
+
 # Dashboard app that, besides Ingress, publishes its web UI on a direct host
 # port that does not go through Home Assistant sign-in.
 [[repo]]
-name = "ha_app_dynglance"
+name = "ha_app_nuglance"
 reason = "auth-bypass"
 
 # Early GPU speech synthesis investigation. Its README says it is not yet an
@@ -46,6 +52,11 @@ reason = "auth-bypass"
 [[repo]]
 name = "ha_app_piper_gpu"
 reason = "not-ready"
+
+# Packaging of the official SearXNG image as an app. Not yet reviewed for this site.
+[[repo]]
+name = "ha_app_searxng"
+reason = "not-reviewed"
 
 # Fork of the tar1090 ADS-B web interface. The current tree no longer carries
 # the Kendo UI or advertising files or a default receiver address, but the two
@@ -91,6 +102,17 @@ reason = "not-ready"
 name = "ha_int_LGthinQ"
 reason = "not-ready"
 
+# Fork of a Monarch integration that stores and logs less. Not yet reviewed for
+# this site.
+[[repo]]
+name = "ha_int_monarchmoney"
+reason = "not-reviewed"
+
+# Integration built on an earlier upstream project. Not yet reviewed for this site.
+[[repo]]
+name = "ha_int_moonC"
+reason = "not-reviewed"
+
 # Fork of a Mopeka tank sensor integration. Its own changes rename the domain,
 # set the library requirement and update CI and tests; its README says the
 # sensor code and flows are unchanged from the parent.
@@ -120,6 +142,11 @@ reason = "not-ready"
 [[repo]]
 name = "ha_int_ventilation"
 reason = "unverified"
+
+# Native wall panel for a Raspberry Pi. Its README gives its status as scaffolding.
+[[repo]]
+name = "ha_native_panel"
+reason = "not-ready"
 
 # Index page with HACS one-click links and example YAML packages; no code.
 [[repo]]
@@ -203,10 +230,11 @@ reason = "non-ha"
 name = "thermal-control-linux"
 reason = "non-ha"
 
-# Placeholder HACS repository holding a one-line README and two metadata files.
+# Catalogue that carries release copies of app folders whose source repositories
+# are listed on their own. Not yet reviewed for this site.
 [[repo]]
-name = "trooperthorn-hacs"
-reason = "scaffold"
+name = "trooperthorn-HA-Marketplace"
+reason = "not-reviewed"
 
 # This site's own repository; the site does not list itself as a project.
 [[repo]]

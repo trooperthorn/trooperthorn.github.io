@@ -1,6 +1,7 @@
 """Static stylesheet contract: tokens, theme blocks and contrast on both grounds."""
 
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,18 +10,22 @@ from sitelib import assets
 CSS = (Path(__file__).resolve().parent.parent / "static" / "site.css").read_text(encoding="utf-8")
 
 LIGHT = {
-    "bg": "#ffffff", "ink": "#141414", "muted": "#5c5c5c", "link": "#0a3d8f",
-    "boundary": "#c8102e", "rule-strong": "#767676", "rule": "#dcdcdc", "surface": "#f4f4f4",
+    "bg": "#ffffff", "ink": "#14181f", "muted": "#525a66", "link": "#0b4a7a",
+    "boundary": "#c8102e", "rule-strong": "#6b7380", "rule": "#d9dee4", "surface": "#f3f5f7",
     "status-enforced": "#0b5a2a", "status-best_effort": "#00707f",
     "status-cosmetic": "#6a35b0", "status-advisory": "#7a5c00",
     "status-intent": "#3a3f4a", "status-unverified": "#9a0f66",
 }
 DARK = {
-    "bg": "#111111", "ink": "#ededed", "muted": "#a8a8a8", "link": "#8db4ff",
-    "boundary": "#ff5c66", "rule-strong": "#808080", "rule": "#2e2e2e", "surface": "#1b1b1b",
+    "bg": "#0f1319", "ink": "#eceff3", "muted": "#a9b2be", "link": "#8fc1ee",
+    "boundary": "#ff6b74", "rule-strong": "#7f8896", "rule": "#2a323d", "surface": "#181e27",
     "status-enforced": "#6fcf8a", "status-best_effort": "#4fc3d6",
     "status-cosmetic": "#bfa2f5", "status-advisory": "#e0bd55",
     "status-intent": "#c8ccd4", "status-unverified": "#ff8fc8",
+}
+COVER = {
+    "bg": "#10243b", "ink": "#f2f5f9", "muted": "#b4c1d1", "link": "#a9d0f5",
+    "boundary": "#ff6b74", "rule-strong": "#7489a3", "rule": "#2c4159",
 }
 TEXT = ("ink", "muted", "link", *[n for n in LIGHT if n.startswith("status-")])
 GRAPHIC = ("boundary", "rule-strong")
@@ -51,8 +56,13 @@ class PrintCssTest(unittest.TestCase):
         expected = {
             name: "#000" if name.startswith("status-") else value
             for name, value in site_light.items()
-            if name not in ("sans", "mono")
+            if name not in ("sans", "mono") and not name.startswith("cover-")
         }
+        # On paper the cover takes the page's own light values, so it prints dark on white.
+        expected |= {
+            name: expected[name.removeprefix("cover-")]
+            for name in site_light if name.startswith("cover-")
+        }  # fmt: skip
         self.assertEqual(found, expected)
 
     def test_print_color_scheme_light(self):
@@ -61,10 +71,10 @@ class PrintCssTest(unittest.TestCase):
         self.assertEqual(len(roots), 1)
         self.assertRegex(roots[0], r"(?m)^\s*color-scheme:\s*light\s*;")
 
-    def test_print_does_not_append_href_to_self_reported_mark(self):
+    def test_print_appends_no_href_in_the_resume_sections_or_the_self_reported_mark(self):
         css = assets._COMMENT.sub("", PRINT)
         self.assertRegex(
-            css, r"\.facts \.mark a::after\s*\{\s*content:\s*none\s*;?\s*\}"
+            css, r"\.hero ~ section a::after, \.hero \.mark a::after\s*\{\s*content:\s*none"
         )
 
     def test_home_hide_rule_is_scoped_to_the_home_page(self):
@@ -93,15 +103,14 @@ class PrintCssTest(unittest.TestCase):
 
     def test_print_hides_resume_line(self):
         css = assets._COMMENT.sub("", PRINT)
-        self.assertRegex(css, r"(?m)^\.print-hide\s*\{\s*display:\s*none\s*;?\s*\}")
+        self.assertRegex(css, r"(?m)^\.print-hide[^{}]*\{\s*display:\s*none\s*;?\s*\}")
 
-    def test_print_section_rules_keep_hero_about_work_only(self):
+    def test_print_section_rules_keep_hero_about_risk_and_work_only(self):
         css = assets._COMMENT.sub("", PRINT)
         hidden = set()
         for sel in re.findall(r"([^{}]+)\{[^}]*display:\s*none[^}]*\}", css):
-            hidden.update(re.findall(r"\.hero ~ #([a-z]+)", sel))
-        self.assertEqual(hidden, {"claims", "how", "contact"})
-        self.assertFalse(hidden & {"about", "work"})
+            hidden.update(re.findall(r"\.hero ~ #([a-z]+)\s*(?:,|$)", sel))
+        self.assertEqual(hidden, {"claims", "writing", "how", "contact"})
 
     def test_diagram_details_print_open(self):
         css = assets._COMMENT.sub("", PRINT)
@@ -114,17 +123,21 @@ class PrintCssTest(unittest.TestCase):
     def test_panel_list_separators_never_lead_a_line(self):
         css = assets._COMMENT.sub("", CSS)
         self.assertNotRegex(css, r"\.pd-(users|names) li \+ li::before")
-        for cls in ("pd-users", "pd-names"):
-            after = rf"\.{cls} li:not\(:last-child\)::after[^{{}}]*\{{[^}}]*content:\s*'\\00B7'"
-            self.assertRegex(css, after)
+        self.assertRegex(
+            css, r"\.pd-users li:not\(:last-child\)::after[^{}]*\{[^}]*content:\s*'\\00B7'"
+        )
+        # Project names stand one to a line, so they need no separator.
+        self.assertRegex(css, r"\.pd-names\s*\{[^}]*display:\s*grid")
+        self.assertNotRegex(css, r"\.pd-names li[^{}]*::after")
 
     def test_panel_styles_use_classes_not_heading_tags(self):
         css = assets._COMMENT.sub("", CSS)
         self.assertNotRegex(css, r"\.pd[\w-]*\s+h[1-6]\b")
 
-    def test_print_hides_the_hero_diagram_that_holds_its_heading(self):
+    def test_print_hides_the_checkable_side_of_the_cover(self):
         css = assets._COMMENT.sub("", PRINT)
-        self.assertRegex(css, r"\.hero-diagram[^{}]*\{[^}]*display:\s*none")
+        for name in ("cover-line", "cover-shown"):
+            self.assertRegex(css, rf"\.{name}[^{{}}]*\{{[^}}]*display:\s*none")
 
     def test_panel_tags_at_least_0_75rem(self):
         css = assets._COMMENT.sub("", CSS)
@@ -147,10 +160,6 @@ class PrintCssTest(unittest.TestCase):
                 self.assertNotRegex(body, r"(?<![-\w])border:\s*0", sel)
                 self.assertNotRegex(body, r"(?<![-\w])padding:", sel)
                 self.assertNotRegex(body, r"font-weight", sel)
-
-    def test_reaches_line_prints_at_body_size(self):
-        css = assets._COMMENT.sub("", PRINT)
-        self.assertRegex(css, r"\.row \.reaches[^{}]*\{[^}]*font-size:\s*9\.5pt")
 
     def test_page_rule_sets_margins_and_no_size(self):
         css = assets._COMMENT.sub("", PRINT)
@@ -188,17 +197,11 @@ class SiteCssTest(unittest.TestCase):
             self.assertNotIn("rule-strong", body, selector)
 
     def test_claims_list_is_not_capped_at_68ch(self):
-        # Project pages and the security register use the full width; only the
-        # home page's top-claims list (a sibling of .hero) keeps the prose cap.
         rules = self.rules(r"ul\.claims")
-        wide = [(s, b) for s, b in rules if ".hero" not in s]
-        home = [(s, b) for s, b in rules if ".hero" in s]
-        self.assertTrue(wide)
-        for selector, body in wide:
+        self.assertTrue(rules)
+        for selector, body in rules:
             self.assertNotIn("68ch", body, selector)
             self.assertRegex(body, r"max-width:\s*none")
-        self.assertEqual(len(home), 1)
-        self.assertRegex(home[0][1], r"max-width:\s*68ch")
 
     def test_claim_notes_have_no_explicit_grid_row(self):
         for selector, body in self.rules(r"\.claim.*\.note"):
@@ -217,7 +220,7 @@ class SiteCssTest(unittest.TestCase):
         css = assets._COMMENT.sub("", CSS)
         for key in ("enforced", "best_effort", "cosmetic", "advisory", "intent", "unverified"):
             self.assertRegex(css, rf"\.status-{key}::before\s*\{{", key)
-        self.assertRegex(css, r"\.status::before\s*\{")
+        self.assertRegex(css, r"\.status::before, \.tick::before\s*\{")
         for match in re.finditer(r"([^{}]*\.status[^{}]*)\{([^}]*)\}", css):
             self.assertNotIn("background", match.group(2), match.group(1))
 
@@ -263,7 +266,7 @@ class SiteCssTest(unittest.TestCase):
     def test_status_forced_colours_rules_remain(self):
         css = assets._COMMENT.sub("", CSS)
         forced = " ".join(b for p, b in media_blocks(css) if p == "(forced-colors: active)")
-        self.assertRegex(forced, r"\.status::before\s*\{[^}]*CanvasText")
+        self.assertRegex(forced, r"\.status::before, \.tick::before\s*\{[^}]*CanvasText")
         self.assertRegex(forced, r"\.status-advisory::before\s*\{[^}]*CanvasText")
 
     def test_matrix_cells_are_vertically_centred(self):
@@ -284,39 +287,15 @@ class SiteCssTest(unittest.TestCase):
         for selector, body in rules:
             self.assertNotIn("background", body, selector)
 
-    def test_no_hero_two_track_grid_remains(self):
+    def test_cover_splits_into_columns_only_at_wide(self):
         css = assets._COMMENT.sub("", CSS)
-        self.assertNotRegex(css, r"\.hero\s*\{[^}]*grid-template-columns")
-        self.assertNotRegex(css, r"\.hero\s*\{[^}]*display:\s*grid")
-        self.assertFalse([p for p, _b in media_blocks(css) if "80rem" in p])
-
-    def test_hero_text_grid_only_at_wide(self):
-        css = assets._COMMENT.sub("", CSS)
-        wide = [b for p, b in media_blocks(css) if "min-width: 64rem" in p and ".hero-text" in b]
+        wide = [b for p, b in media_blocks(css) if "min-width: 64rem" in p and "section.hero" in b]
         self.assertEqual(len(wide), 1)
-        self.assertRegex(wide[0], r"\.hero-text\s*\{[^}]*display:\s*grid")
-        outside = css
-        for _p, body in media_blocks(css):
-            outside = outside.replace(body, "")
-        self.assertNotRegex(outside, r"\.hero-text\s*\{[^}]*(display:\s*grid|grid-template)")
-
-    def test_print_hero_text_block(self):
-        css = assets._COMMENT.sub("", PRINT)
-        self.assertRegex(css, r"\.hero-text\s*\{[^}]*display:\s*block")
-
-    def test_focus_separator_is_middle_dot(self):
-        css = assets._COMMENT.sub("", CSS)
-        self.assertRegex(
-            css, r"\.focus span:not\(:last-child\)::after\s*\{[^}]*content:\s*'\\00B7'"
-        )
-        self.assertNotIn("span + span::before", css)
-
-    def test_focus_terms_stack_on_phones(self):
-        css = assets._COMMENT.sub("", CSS)
-        narrow = re.search(r"@media \(max-width: 40rem\) \{\s*\.focus \{[^}]*\}[^@]*", css)
-        self.assertIsNotNone(narrow)
-        self.assertRegex(narrow.group(0), r"\.focus \{[^}]*flex-direction:\s*column")
-        self.assertRegex(narrow.group(0), r"::after\s*\{[^}]*content:\s*none")
+        self.assertRegex(wide[0], r"section\.hero\s*\{[^}]*display:\s*grid")
+        self.assertRegex(wide[0], r"\.cover-line\s*\{[^}]*2px dashed var\(--boundary\)")
+        outside = css.replace(wide[0], "")
+        self.assertNotRegex(outside, r"section\.hero\s*\{[^}]*(display:\s*grid|grid-template)")
+        self.assertRegex(outside, r"\.cover-line\s*\{[^}]*2px dashed var\(--boundary\)")
 
     def test_retired_svg_diagram_selectors_are_gone(self):
         css = assets._COMMENT.sub("", CSS)
@@ -348,7 +327,7 @@ class SiteCssTest(unittest.TestCase):
             r"\.pd\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+minmax\(0,\s*1\.6fr\)"
             r"\s+minmax\(0,\s*1\.2fr\)\s+1\.25rem\s+minmax\(0,\s*1\.2fr\)",
         )
-        self.assertRegex(body, r"\.pd\s*\{[^}]*align-items:\s*start")
+        self.assertRegex(body, r"\.pd\s*\{[^}]*align-items:\s*stretch")
         self.assertNotRegex(outside, r"\.pd\s*\{[^}]*columns:[^;}]*1\.25rem")
         self.assertNotRegex(outside, r"1\.6fr")
 
@@ -394,7 +373,7 @@ class SiteCssTest(unittest.TestCase):
             if re.search(r"td:last-child|th:last-child", selector) and re.search(
                 r"(?<![-\w])width:", body
             ):
-                self.assertIn("index-table", selector)
+                self.assertRegex(selector, r"index-table|risk-table")
 
     def test_project_head_has_top_padding(self):
         css = assets._COMMENT.sub("", CSS)
@@ -437,6 +416,23 @@ class SiteCssTest(unittest.TestCase):
             self.assertEqual(self.light.get(name), value, f"light --{name}")
         for name, value in DARK.items():
             self.assertEqual(self.dark.get(name), value, f"dark --{name}")
+        for name, value in COVER.items():
+            self.assertEqual(self.light.get(f"cover-{name}"), value, f"--cover-{name}")
+        for name in (n for n in DARK if n.startswith("status-")):
+            self.assertEqual(self.light.get(f"cover-{name}"), DARK[name], f"--cover-{name}")
+        self.assertEqual(self.dark.get("cover-bg"), "#16263a")
+
+    def test_contrast_gate_reads_the_cover_ground(self):
+        """A cover token that is too faint is reported in each theme it applies to."""
+        with tempfile.TemporaryDirectory() as tmp:
+            sheet = Path(tmp) / "static" / "site.css"
+            sheet.parent.mkdir()
+            sheet.write_text(CSS.replace("--cover-muted: #b4c1d1", "--cover-muted: #41536a"),
+                             encoding="utf-8")
+            messages = [p.message for p in assets.check_contrast(Path(tmp))]
+        self.assertEqual(len(messages), 2)
+        self.assertTrue(messages[0].startswith("light cover: --muted on --bg is "), messages)
+        self.assertTrue(messages[1].startswith("dark cover: --muted on --bg is "), messages)
 
     def test_contrast_on_bg_and_surface(self):
         for theme, props in (("light", self.light), ("dark", self.dark)):
@@ -505,11 +501,13 @@ class ShellCssTest(unittest.TestCase):
             block,
             r"\.site-footer\s*\{[^}]*display:\s*flex[^}]*justify-content:\s*space-between",
         )
-        self.assertRegex(block, r"\.site-footer a\s*\{[^}]*padding-block:\s*0\.5rem")
+        self.assertRegex(self.css, r"\.site-footer a\s*\{[^}]*padding-block:\s*0\.5rem")
 
-    LONG = r"#register,\s*#controls,\s*\.security-diagram \.diagram-table\s*\{"
+    LONG = r"(?m)^#diagram \.diagram-table\s*\{"
 
-    def test_security_long_sections_use_content_visibility(self):
+    def test_only_the_diagram_table_skips_layout(self):
+        # On a section that holds link targets it would send a fragment link to the wrong place.
+        self.assertEqual(CSS.count("content-visibility: auto"), 1)
         self.assertRegex(
             CSS,
             self.LONG
@@ -522,15 +520,18 @@ class ShellCssTest(unittest.TestCase):
     def test_nav_targets_stay_44px(self):
         self.assertRegex(self.css, r"(?m)^nav a\s*\{[^}]*min-height:\s*2\.75rem")
 
-    def test_no_box_shadow_anywhere(self):
-        self.assertNotIn("box-shadow", self.css)
-        self.assertNotIn("box-shadow", self.print_css)
+    def test_box_shadow_only_extends_the_cover_ground(self):
+        self.assertEqual(
+            re.findall(r"box-shadow:\s*([^;]+);", self.css), ["0 0 0 100vmax var(--bg)"]
+        )
+        self.assertIn("clip-path: inset(", self.css)
+        self.assertEqual(re.findall(r"box-shadow:\s*([^;]+);", self.print_css), ["none"])
 
     def test_current_nav_marked_with_border(self):
         block = self.at("(max-width: 40rem)")
         self.assertRegex(
             block,
-            r'nav a\[aria-current="page"\]\s*\{[^}]*border-bottom-color:\s*var\(--ink\)',
+            r"nav a\[aria-current\]\s*\{[^}]*border-bottom-color:\s*var\(--ink\)",
         )
         self.assertRegex(block, r"nav a\s*\{[^}]*border-bottom:\s*2px solid transparent")
         # Labels keep a column gap on phones; with gap 0 they ran together at 360px.
@@ -540,13 +541,13 @@ class ShellCssTest(unittest.TestCase):
         css = assets._COMMENT.sub("", CSS)
         block = css[css.index("@media (forced-colors: active) {\n  nav a"):]
         self.assertRegex(
-            block, r'nav a:not\(\[aria-current="page"\]\)\s*\{[^}]*border-bottom-color:\s*Canvas'
+            block, r"nav a:not\(\[aria-current\]\)\s*\{[^}]*border-bottom-color:\s*Canvas"
         )
 
     def test_brand_role_hidden_on_phones_and_print(self):
         self.assertRegex(self.at("(max-width: 40rem)"), r"\.brand-role\s*\{\s*display:\s*none")
         self.assertRegex(self.print_css, r"\.brand-role[^{]*\{[^}]*display:\s*none")
-        self.assertRegex(self.css, r"(?m)^body\s*\{[^}]*border-top:\s*3px solid var\(--ink\)")
+        self.assertRegex(self.css, r"(?m)^body\s*\{[^}]*border-top:\s*6px solid var\(--cover-bg\)")
 
 
 if __name__ == "__main__":

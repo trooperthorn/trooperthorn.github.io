@@ -162,6 +162,52 @@ class RuleFixtureTest(PreCase):
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("kiosk", problems[0].file)
 
+    def add_to_site(self, table: str) -> None:
+        path = self.root / "content" / "site.toml"
+        path.write_text(path.read_text("utf-8") + table, encoding="utf-8", newline="\n")
+
+    def test_long_private_description_reported(self):
+        self.add_to_site(
+            '\n[[private]]\nslug = "quiet"\ntitle = "Quiet"\nsummary = "It helps."\n'
+            f'purpose = "It helps."\nfeatures = ["It helps."]\ndescription = "{"word " * 33}"\n'
+        )
+        self.assertIn("private[0]", self.assert_only("DESCRIPTION-LENGTH")[0])
+
+    RISK = (
+        '\n[[risk]]\nrisk = "It could."\ndecision = "accept"\ntreatment = "I accepted it."\n'
+        'remains = "It still could."\nproject = "demo-fork"\n'
+    )
+
+    PRIVATE = (
+        '\n[[private]]\nslug = "quiet"\ntitle = "Quiet"\nsummary = "It helps."\n'
+        'description = "It helps."\npurpose = "{}"\nfeatures = ["{}"]\n'
+    )
+
+    def test_private_entry_may_not_link(self):
+        link = "See [it](https://github.com/trooperthorn/quiet)."
+        self.add_to_site(self.PRIVATE.format("It helps.", link))
+        self.assertIn("private[0].features[0]", self.assert_only("SCHEMA")[0])
+
+    def test_new_prose_fields_are_scanned_for_bare_numbers(self):
+        self.add_to_site(
+            self.PRIVATE.format("It ran 42 checks.", "It helps.")
+            + '\n[[leadership]]\narea = "Budget"\ntext = "I owned 43 budgets."\n'
+            + self.RISK.replace("It could.", "It could, 44 times.").replace("-fork", "-panel")
+        )
+        self.edit(DEMO, self.SUMMARY, self.SUMMARY + 'discipline = "Rule 45"\n')
+        self.edit(DEMO, "rank = 1\n", 'rank = 1\nbrief = "It refuses 46 commands."\n')
+        lines = self.assert_only("BARE-NUMBER")
+        for number in ("42", "43", "44", "45", "46"):
+            self.assertTrue(any(number in line for line in lines), (number, lines))
+
+    def test_risk_row_without_claim_needs_a_project_page(self):
+        self.add_to_site(self.RISK)
+        self.assertIn("needs a claim", self.assert_only("RISK-LINK")[0])
+
+    def test_risk_claim_of_the_wrong_type_is_a_schema_problem(self):
+        self.add_to_site(self.RISK + 'claim = ["x"]\n')
+        self.assertIn("claim", self.assert_only("SCHEMA")[0])
+
     def test_description_at_160_passes(self):
         self.edit(DEMO, self.SUMMARY, self.SUMMARY + f'description = "{"a" * 160}"\n')
         self.assertEqual(run(self.root), (0, []))
