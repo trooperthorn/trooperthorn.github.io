@@ -1,0 +1,120 @@
+# Forgejo port of .github/workflows/refresh.yml, which is disabled on GitHub: the release-bot
+# user opens the pull request here. Deploying stays on GitHub, from the mirrored push.
+name: Refresh facts
+
+on:
+  schedule:
+    # Mondays 06:00 UTC. Weekly keeps facts inside the 21-day freshness window deploy enforces.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Collect, gate and open a pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: https://github.com/actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Keep the current facts for the drift report
+        run: cp data/facts.json "$RUNNER_TEMP/facts-before.json"
+
+      # collect.py sends GITHUB_TOKEN to api.github.com. The job's own token belongs to
+      # Forgejo and must not go there, so this is a read-only GitHub token.
+      - name: Collect
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_READ_TOKEN }}
+        run: |
+          if [ -z "$GITHUB_TOKEN" ]; then
+            echo "::error::Configure the GH_READ_TOKEN secret (a GitHub token with public read access only)."
+            exit 1
+          fi
+          python tools/collect.py
+
+      # ci.yml runs on the pull request too; these add the release-only rules deploy will apply.
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t .
+
+      - name: Pre-build gates
+        run: python tools/check.py --pre --strict
+
+      - name: Build
+        run: python tools/build.py
+
+      - name: Post-build gates
+        run: python tools/check.py --post --strict
+
+      - name: Drift report
+        run: |
+          python tools/drift.py "$RUNNER_TEMP/facts-before.json" data/facts.json > "$RUNNER_TEMP/drift.md"
+          cat "$RUNNER_TEMP/drift.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Look for changes
+        id: changes
+        run: |
+          if git diff --quiet -- data/facts.json; then
+            echo "facts.json is unchanged; nothing to propose."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve the release-bot commit identity
+        if: steps.changes.outputs.changed == 'true'
+        id: bot
+        env:
+          BOT_TOKEN: ${{ secrets.RELEASE_BOT_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$BOT_TOKEN" ]; then
+            echo "::error::Configure the RELEASE_BOT_TOKEN secret (release-bot user, write:repository and read:user)."
+            exit 1
+          fi
+          curl -fsS -o bot.json -H "Authorization: token ${BOT_TOKEN}" "${GITHUB_API_URL}/user"
+          printf 'name=%s\n' "$(python3 -c 'import json; print(json.load(open("bot.json"))["login"])')" >> "$GITHUB_OUTPUT"
+          printf 'email=%s\n' "$(python3 -c 'import json; print(json.load(open("bot.json"))["email"])')" >> "$GITHUB_OUTPUT"
+          rm -f bot.json
+
+      # Never deploys and never merges: the pull request waits for review.
+      - name: Open the pull request
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          TOKEN: ${{ secrets.RELEASE_BOT_TOKEN }}
+          BOT_NAME: ${{ steps.bot.outputs.name }}
+          BOT_EMAIL: ${{ steps.bot.outputs.email }}
+          BRANCH: refresh/${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The token goes to git as an HTTP header through environment config:
+          # never in the remote URL, never written to .git/config.
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.${GITHUB_SERVER_URL}/.extraheader"
+          export GIT_CONFIG_VALUE_0="Authorization: token $TOKEN"
+          git config user.name "$BOT_NAME"
+          git config user.email "$BOT_EMAIL"
+          git switch -c "$BRANCH"
+          git add data/facts.json
+          git commit -m "Refresh collected facts"
+          git push origin "$BRANCH"
+          API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
+          api() {
+            curl -fsS -H "Authorization: token ${TOKEN}" \
+              -H 'Content-Type: application/json' "$@"
+          }
+          api -X POST "$API/pulls" -o /dev/null -d "$(python3 -c \
+            'import json, os; e = os.environ; body = open(e["RUNNER_TEMP"] + "/drift.md", encoding="utf-8").read(); print(json.dumps({"head": e["BRANCH"], "base": "main", "title": "Refresh collected facts", "body": body}))')"

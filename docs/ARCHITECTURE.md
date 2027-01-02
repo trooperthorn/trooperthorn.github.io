@@ -1273,6 +1273,10 @@ these rules line by line, so a change that breaks one fails the unit tests.
   Pages artifact with hidden files (`.nojekyll` is listed in `SHA256SUMS`). The
   deploy job (`pages: write`, `id-token: write`) deploys it. The strict FRESH
   rule means a deploy fails when facts are more than 21 days old.
+- The repository's primary is a Forgejo server; GitHub is its mirror and deploys from
+  the mirrored push. `ci.yml` and `refresh.yml` also exist in `.forgejo/workflows/`.
+  The refresh runs only there, as the `release-bot` user with a read-only GitHub
+  token (`GH_READ_TOKEN`); the GitHub copy below is disabled.
 - `refresh.yml` (Mondays 06:00 UTC, manual; `contents: write`,
   `pull-requests: write`): copies the current facts, runs `collect.py` with the
   job token, then the same gates as deploy, including `--strict`, because a pull
